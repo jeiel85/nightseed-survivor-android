@@ -1,5 +1,52 @@
 # HISTORY.md
 
+## 2026-12-25 (v0.37.0 준비 — Godot 4.7.2 · targetSdk 36 · 16 KB 페이지 · 새 런처 아이콘)
+
+- 날짜: 2026-12-25
+- 작업: Google Play가 받는 업데이트 조건(API 36 타깃, 64비트 16 KB 페이지)을 맞추려고 엔진을 Godot 4.2.2 → 4.7.2로 올림. 런처 아이콘을 새 그림으로 교체. 버전 0.36.0 (41) → 0.37.0 (42). PR #6으로 올렸고 머지·태그·Play 업로드는 하지 않음.
+- 근거 (선택 이유 전체는 `.agent/decisions.md` 2026-12-25):
+  - Play 타깃 API 요구: https://support.google.com/googleplay/android-developer/answer/11926878 (업데이트는 API 36 이상, 연장 기한 2026-11-01). 16 KB: https://developer.android.com/guide/practices/page-sizes (NDK r28 이상이 기본 16 KB 정렬, AGP 8.5.1 이상이 비압축 `.so`를 16 KB로 zip 정렬).
+  - v0.36.0 AAB(Play 빌드 41, 4.2.2) 실측: arm64 `libgodot_android.so`·`libc++_shared.so`의 PT_LOAD 정렬 0x1000 — 4.2.2에 남아서는 16 KB 불가.
+  - Godot 쪽: 16 KB 지원은 4.5(godotengine/godot#106358, NDK r28b), API 36 타깃 템플릿은 4.6.3 / 4.7.x / 4.8(#113761), API 36에서 뒤로 가기가 깨지는 문제 수정(#117653)도 그 버전들에 들어 있음. 4.7.2 템플릿: compileSdk/targetSdk 36, AGP 8.6.1, Gradle 8.11.1, NDK r29로 빌드된 라이브러리.
+  - 정정: 아래 2026-11-04 항목의 "Godot 4.5+에는 엔진 내장 `VirtualJoystick`"은 4.7+가 맞다 (4.6.3까지는 클래스 문서가 없고 4.7부터 있음).
+- 애셋 교체 (AI 생성, ASSET_GUIDE §7 기록):
+  - 도구: Codex CLI `codex exec` + 이미지 생성 (2026-12-25 Play 정체 앱 점검 작업에서 생성). 원본 1024px는 `play_store/launcher_icon_1024.png`.
+  - 프롬프트 요지: "1024x1024 full-bleed, 단색 바탕 #1A1433, 글자·테두리·그림자 없음. 정면을 보는 두건 쓴 픽셀아트 젊은 영웅이 한 손에 빛나는 주황 잔불 씨앗을 들고 있고 어깨 뒤에 창백한 초승달. 피사체는 캔버스 가운데 60% 안. 굵고 단순한 형태, 48px로 줄여도 읽히게. 인디고·달빛 크림·잔불 주황·강철 회색 팔레트의 또렷한 레트로 픽셀아트."
+  - 이유: 기존 아이콘은 16px 방랑자 스프라이트 확대본이라 2026-11 스프라이트 리프레시 뒤의 화풍과 맞지 않았음.
+  - 가공: 원본의 피사체를 감싸는 원을 적응형 아이콘 안전 영역(레이어의 0.275 반지름)에 맞춰 0.81배로 줄이고 나머지는 바탕색 `#170E31`로 채운 레이어 → `icon_adaptive_fg.png`(432), 같은 색 단색 → `icon_adaptive_bg.png`(432), 레이어의 가운데 72/108 → `icon_192.png`.
+- 변경 파일:
+  - `.github/workflows/android-build.yml` — `GODOT_VERSION` 4.7.2-stable, `platforms;android-36` / `build-tools;36.1.0`, `editor_settings-4.7.tres`, 템플릿 libs 경로를 버전 변수로, R8 mapping 경로 `standardRelease`
+  - `godot/android/.build_version`, `godot/android/build/**` — 4.7.2 `android_source.zip`(libs 제외)으로 교체. 다시 넣은 것: `build.gradle`(PGS·AdMob `.aar` 정적 연결, release `minifyEnabled`), `src/main/AndroidManifest.xml`(PGS·AdMob meta-data, cutout 속성), `proguard-rules.pro`, `res/values/game_services_ids.xml`. 추적에서 뺀 것: export가 매번 다시 쓰는 `src/release/AndroidManifest.xml`, `res/mipmap*`, 4.2 템플릿의 splash 리소스
+  - `.gitignore` — 4.7 템플릿 구조의 생성물 경로
+  - `godot/export_presets.cfg` — 두 Android 프리셋 `target_sdk` 35→36, vc 41→42, 0.36.0→0.37.0
+  - `godot/project.godot` (`config/features` 4.7), `godot/scripts/ui/VirtualJoystick.gd` (`class_name TouchJoystick`)
+  - `godot/assets/icons/icon_192.png`, `icon_adaptive_fg.png`, `icon_adaptive_bg.png`, `play_store/launcher_icon_1024.png`, `docs/ASSET_INVENTORY.md`
+  - `README.md`, `docs/releases/README.md` (죽은 웹 링크), `CLAUDE.md` (빌드 메모), `CHANGELOG.md`, `docs/releases/v0.37.0.md`, `play_store/release_notes/v0.37.0.txt`, `.agent/decisions.md`, `.agent/tasks.md`, `.agent/progress.md`, `HISTORY.md`
+- 의존성 변경: Godot 엔진 4.2.2 → 4.7.2, AGP 8.2.0 → 8.6.1, Gradle 8.2 → 8.11.1, Kotlin 1.9.20 → 2.1.21, compileSdk 35 → 36, `androidx.core:core-splashscreen` 1.0.1·`androidx.documentfile` 1.1.0 추가(템플릿), `androidx.fragment` 1.6.2 → 1.8.6. PGS·AdMob 플러그인과 `play-services-games-v2:21.0.0`·`play-services-ads:24.9.0`·`gson:2.11.0`은 그대로.
+- 검증 (CI만. 로컬 Godot/Gradle/에뮬레이터는 돌리지 않음 — 작업 PC 여유 램 2 GB 미만):
+  - CI: 워크플로에 `pull_request` 트리거가 없어 PR 브랜치에서 `workflow_dispatch`로 실행. run 51735968836 (커밋 `ed8f6a5`) 전 단계 성공 — 4.7.2 에디터 임포트 2회, 헤드리스 스모크(메인 메뉴 120프레임 + GameRoot 600프레임, 실패 필터는 손대지 않음) 통과, APK·AAB·Windows·Linux·Web export 성공, APK 서명 검증(v2, 인증서 SHA-256 `b818cf6a…7105`로 이전과 같음), R8 `mapping.txt` 192,757줄 수집.
+  - 산출물 점검 (`_artifacts`에 내려받아 확인): APK `aapt2 dump badging` — versionCode 42 / versionName 0.37.0 / minSdkVersion 24 / **targetSdkVersion 36** / compileSdk 36. arm64 `libgodot_android.so`·`libc++_shared.so` PT_LOAD 정렬 **0x4000**, APK 안에서 비압축·16384 배수 오프셋, `zipalign -c -P 16 -v 4` "Verification successful". AAB도 같은 라이브러리(0x4000)이고 `BundleConfig.pb`의 비압축 네이티브 라이브러리 정렬이 16K(v0.36.0은 미지정). 32비트(armeabi-v7a) 라이브러리는 4 KB 그대로 — 16 KB 요구는 64비트 기기 대상.
+  - 병합된 매니페스트: PGS `APP_ID`·AdMob `APPLICATION_ID` meta-data, 플러그인 등록(`org.godotengine.plugin.v2.GodotPlayGameServices`, `PoingGodotAdMob*`), 세로 고정, `appCategory=game`. dex에 PGS·AdMob 플러그인 클래스와 Play Games·Mobile Ads SDK 클래스 있음. 권한 목록은 v0.36.0 AAB와 같음. 런처 아이콘(`mipmap/icon*`)과 스플래시 아이콘이 새 그림.
+  - 플러그인 `.aar` 정적 대조: 두 플러그인이 참조하는 엔진 클래스·메서드가 4.7.2 `godot-lib`에 모두 있음 (미해결 참조 0).
+  - 크기: AAB 53.5 MB → 65.6 MB, APK 133 MB → 162 MB (엔진 라이브러리가 커짐: arm64 `libgodot_android.so` 57.7 MB → 71.1 MB).
+- 결과: 빌드와 정적 점검은 통과. **기기에서 실행해 본 적은 없음** — 릴리즈 전에 아래 확인이 필요.
+- 후속 작업 (기기 확인 목록):
+  - 업데이트 설치: Play 빌드 41 위에 42를 덮어 설치 → 골드·영구 강화·업적·해금·설정·이어하기 저장이 유지되는지.
+  - 실행: 런처 아이콘(원형·둥근 사각 마스크), 실행 스플래시(새 아이콘 + 바탕색) → 메인 메뉴.
+  - 뒤로 가기: 메인 메뉴, 캐릭터·스테이지 선택, 상점, 설정, 스토리, 도감, 크레딧, 전투 중, 레벨업 카드 표시 중 — Android 16 제스처 내비게이션과 3버튼 모두.
+  - 화면: 세로 고정·몰입 모드, 노치/펀치홀 기기의 HUD 안전 영역(4.2 템플릿 테마에 있던 `shortEdges`가 4.7 템플릿 테마에는 없음), 태블릿·폴더블에서 방향·크기.
+  - 전투 한 판 완주: 터치 조이스틱(멀티터치), 무기 5종·진화, 픽업 글로우 원과 조이스틱 fallback 원의 선 굵기(4.7에서 안티에일리어싱 선이 조금 가늘어짐), 레벨업·결과 화면, 프레임.
+  - 글자: Galmuri 렌더링·윤곽선, 잘림, 숫자 표기에 `.0`이 붙는 곳이 없는지, 한국어/영어 전환.
+  - 소리: 절차 생성 효과음·BGM, 볼륨, 백그라운드 갔다 오기.
+  - Play Games: 로그인, 리더보드 열기·점수 제출, 클라우드 저장. AdMob: 보상형 광고 로드·시청·보상(테스트 ID).
+  - 16 KB 기기: 16 KB 시스템 이미지 에뮬레이터나 개발자 옵션 "16KB 페이지 크기로 부팅" 기기에서 실행 (`adb shell getconf PAGE_SIZE` = 16384).
+  - 웹·PC: main에 머지되면 GitHub Pages `/live/`도 4.7.2 빌드로 바뀜 — 브라우저에서 부팅과 한 판, Windows/Linux 실행 파일 부팅.
+- 후속 작업 (그 밖):
+  - 로컬 4.7.2 에디터로 프로젝트를 한 번 열면 스크립트 `.uid` 파일과 `.import` 갱신분이 생긴다 → 커밋.
+  - Play Console·AdMob에 등록된 개인정보처리방침 주소 `https://jeiel85.github.io/nightseed-survivor/privacy.html`이 저장소 이름 변경 뒤 404다 (살아 있는 주소: `https://jeiel85.github.io/nightseed-survivor-android/privacy.html`). 콘솔 쪽 수정 필요. `branding/index.html`의 canonical·og 주소, `play_store/listing.md`의 기록도 옛 주소.
+  - 스토어 아이콘(`play_store/icon_512.png`, 소개 페이지에도 쓰임)과 PC 아이콘(`icons/icon.png`)은 옛 그림 — 런처 아이콘과 맞출지 결정.
+  - README의 keystore 경로 예시(`secrets\release.keystore`)와 `play_store/listing.md`(v0.15.0 시점 기록)는 낡았다.
+
 ## 2026-11-04 (미릴리즈 — 그래픽 리프레시: Codex로 32px 스프라이트 교체)
 
 - 날짜: 2026-11-04

@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-25 — v0.37.0 준비: Godot 4.7.2 · targetSdk 36 · 16 KB · 새 런처 아이콘
+
+### Status
+
+Play가 API 36 미만 타깃 업데이트를 받지 않아 엔진을 4.2.2 → 4.7.2로 올렸다 (4.2.2 엔진 라이브러리는 4 KB 정렬이라 16 KB 요구도 못 맞춤). gradle 템플릿을 4.7.2 것으로 교체하고 PGS·AdMob 정적 연결과 R8 설정을 다시 넣었다. 런처 아이콘 교체, 버전 0.37.0 (42). PR #6, 머지·태그·Play 업로드 전.
+
+### Completed
+
+- CI: Godot 4.7.2, android-36 / build-tools 36.1.0, R8 mapping 경로 (`standardRelease`)
+- `godot/android/build/` 4.7.2 템플릿 + 커스터마이즈 4곳, `target_sdk` 36, `class_name TouchJoystick`
+- 런처 아이콘 3장 + 원본, README 죽은 링크, CHANGELOG, 릴리즈 노트 2종
+- CI run 51735968836 성공. 산출물: targetSdkVersion 36, arm64 라이브러리 PT_LOAD 0x4000, `zipalign -c -P 16` 통과, 플러그인 클래스·meta-data 있음
+
+### Next
+
+- 실기기 확인 (HISTORY.md 2026-12-25 "기기 확인 목록") — 여기서는 실행하지 않았다
+- 로컬 4.7.2 에디터로 열어 생기는 `.uid` / `.import` 커밋
+- 머지 → 태그 → Play 테스트 트랙 업로드 (AAB + mapping.txt)
+- Play Console·AdMob의 개인정보처리방침 주소(옛 저장소 이름, 404) 수정
+
 ## 2026-06-11 — v0.36.0 난이도 리워크와 화면 통일
 
 ### Status
