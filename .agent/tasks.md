@@ -13,6 +13,7 @@
 - [x] 런처 아이콘 교체 (`icon_192`, `icon_adaptive_fg`, `icon_adaptive_bg`)
 - [x] versionCode 41 → 42, versionName 0.36.0 → 0.37.0
 - [x] `CHANGELOG.md`, `docs/releases/v0.37.0.md`, `play_store/release_notes/v0.37.0.txt`
+- [x] CI 빌드 + 산출물 점검 (targetSdkVersion 36, arm64 라이브러리 16 KB 정렬, 플러그인 포함)
 - [ ] 실기기 확인 (HISTORY.md 2026-12-25 항목의 확인 목록)
 - [ ] 로컬 4.7.2 에디터로 한 번 열어 생기는 `.uid` 파일과 `.import` 갱신분 커밋
 - [ ] PR 머지 → 태그 push → Play 테스트 트랙 업로드
