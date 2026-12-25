@@ -48,7 +48,7 @@ Reason:
 
 ```text
 변경 전 구조: gold, permanent_upgrades, unlocked_*, achievements, stages_cleared, selected_*, difficulty, 언어·음량·진동 설정. 파일에 직접 덮어씀.
-변경 후 구조: 위 키 그대로 + cloud_seen_at(float, 기기 로컬). 쓰기는 save_data.json.tmp → 기존 파일을 save_data.json.bak으로 → 교체.
+변경 후 구조: 위 키 그대로 + cloud_seen_at(float, 기기 로컬). 쓰기는 save_data.json.tmp → 기존 파일을 save_data.json.bak으로(읽을 수 있는 파일일 때만, 깨진 파일은 정상 .bak을 덮지 않고 버림) → 교체.
 마이그레이션 방법: 없음. 키 이름·경로·의미는 그대로이고 cloud_seen_at이 없으면 0으로 읽는다(= 다음 클라우드 스냅샷을 새 소식으로 취급, 이전 버전과 같은 골드 max 병합이 한 번 일어남).
 실패 시 동작: 본 파일이 없거나 JSON이 아니면 .bak을 읽고 본 파일로 되살린다. 둘 다 못 읽으면 기본값으로 시작한다(이전과 같음). 타입이 다른 값은 기본값으로 대체한다.
 롤백 가능 여부: 가능. 이전 버전은 모르는 키(cloud_seen_at)를 무시하고 .bak/.tmp 파일을 읽지 않는다.

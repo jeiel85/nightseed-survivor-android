@@ -4,7 +4,8 @@ extends RefCounted
 ## Crash-safe JSON save files for user://.
 ##
 ## write_json() never truncates the live file in place: it writes `<path>.tmp`,
-## moves the current file to `<path>.bak`, then renames the tmp file over it.
+## moves the current file to `<path>.bak` (only if it still parses — a damaged
+## file never replaces a good backup), then renames the tmp file over it.
 ## If the process dies at any point, either the previous file, its .bak copy,
 ## or the new file is intact. read_json_dict() falls back to the .bak copy when
 ## the main file is missing or does not parse (power loss, full disk), instead
@@ -28,11 +29,17 @@ static func write_json(path: String, data: Dictionary) -> bool:
 		return false
 	if FileAccess.file_exists(path):
 		var bak := path + BAK_SUFFIX
-		if FileAccess.file_exists(bak):
-			DirAccess.remove_absolute(bak)
-		if DirAccess.rename_absolute(path, bak) != OK:
-			# Could not keep a backup — still make room for the new file.
+		if not (_parse_file(path) is Dictionary):
+			# The live file is damaged (read_json_dict() has been serving the
+			# .bak copy). Do not promote it over the good backup: if the
+			# process died before the rename below, neither file would parse.
 			DirAccess.remove_absolute(path)
+		else:
+			if FileAccess.file_exists(bak):
+				DirAccess.remove_absolute(bak)
+			if DirAccess.rename_absolute(path, bak) != OK:
+				# Could not keep a backup — still make room for the new file.
+				DirAccess.remove_absolute(path)
 	var rename_err := DirAccess.rename_absolute(tmp, path)
 	if rename_err != OK:
 		push_warning("SaveFile: rename %s -> %s failed (error %d)" % [tmp, path, rename_err])
