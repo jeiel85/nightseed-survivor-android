@@ -197,10 +197,10 @@
 | `logo/title_en.png` | 640×288 | 메인 메뉴 타이틀 (영어) | |
 | `logo/logo_nightseed_survivor.png` | 600×240 | **어디서도 참조 안 함** | 불투명 흰 배경 98% |
 | `icons/icon.png` | 128 | 프로젝트·PC 아이콘 | 16px 방랑자 스프라이트 확대본 |
-| `icons/icon_192.png` | 192 | Android 아이콘 | 〃 |
-| `icons/icon_adaptive_fg.png` / `_bg.png` | 432 | Android 적응형 아이콘 | 〃 — 캐릭터 재생성 시 같이 갱신 필요 |
+| `icons/icon_192.png` | 192 | Android 아이콘 (적응형 아이콘을 못 쓰는 런처) | 2026-12 새 그림 — 적응형 레이어의 가운데 72/108 |
+| `icons/icon_adaptive_fg.png` / `_bg.png` | 432 | Android 적응형 아이콘. Godot 4.7 템플릿에서는 실행 스플래시의 아이콘·바탕색으로도 쓰임 | 2026-12 새 그림 (두건 쓴 방랑자 + 초승달 + 잔불). 전경은 원본을 안전 영역에 맞춰 줄인 불투명 레이어, 배경은 원본 바탕색 `#170E31` 단색. 원본은 `play_store/launcher_icon_1024.png` |
 
-게임 밖(스토어용, 이번 범위 아님): `play_store/icon_512.png`, `feature_graphic_1024x500.png`, `screenshot_1~5_*.png`, `branding/assets/pages.png`. 스크린샷은 그래픽 교체 후 다시 찍어야 한다(`docs/screenshots/`도 2026-05-15 캡처라 현재 화면과 다름).
+게임 밖(스토어용, 이번 범위 아님): `play_store/icon_512.png`(스토어·소개 페이지 아이콘 — 아직 옛 그림, 런처 아이콘과 다름), `feature_graphic_1024x500.png`, `screenshot_1~5_*.png`, `branding/assets/pages.png`. 스크린샷은 그래픽 교체 후 다시 찍어야 한다(`docs/screenshots/`도 2026-05-15 캡처라 현재 화면과 다름).
 
 ---
 

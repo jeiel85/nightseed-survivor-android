@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: 4.2.2-stable
-  GODOT_BIN_NAME: Godot_v4.2.2-stable_linux.x86_64
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
 
 permissions:
   contents: write
@@ -30,7 +30,8 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          # Matches compileSdk / buildTools in godot/android/build/config.gradle (Godot 4.7.2 template).
+          packages: 'platform-tools platforms;android-36 build-tools;36.1.0'
 
       - name: Cache Godot binary + templates
         id: cache-godot
@@ -75,7 +76,9 @@ jobs:
       - name: Configure Godot editor settings
         run: |
           mkdir -p ~/.config/godot
-          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          # Godot 4.3+ reads editor_settings-<major>.<minor>.tres (4.7.2-stable -> editor_settings-4.7.tres).
+          EDITOR_SETTINGS=~/.config/godot/editor_settings-$(echo "${GODOT_VERSION%%-*}" | cut -d. -f1,2).tres
+          cat > "$EDITOR_SETTINGS" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/java_sdk_path = "${JAVA_HOME}"
@@ -96,7 +99,7 @@ jobs:
       - name: Restore Android build template libs (regenerable, not committed)
         run: |
           cd godot/android/build
-          unzip -q -o ~/.local/share/godot/export_templates/4.2.2.stable/android_source.zip 'libs/*' -d .
+          unzip -q -o ~/.local/share/godot/export_templates/${GODOT_VERSION//-/.}/android_source.zip 'libs/*' -d .
           ls -lh libs/debug libs/release
 
       - name: Make gradlew executable
@@ -166,9 +169,10 @@ jobs:
 
       - name: Collect R8 mapping.txt (deobfuscation file for Play Console)
         run: |
-          # R8 emits mapping.txt to godot/android/build/build/outputs/mapping/release/mapping.txt
-          # when minifyEnabled=true. Bundle the AAB build output here for upload.
-          MAPPING_SRC="godot/android/build/build/outputs/mapping/release/mapping.txt"
+          # R8 emits mapping.txt to godot/android/build/build/outputs/mapping/standardRelease/mapping.txt
+          # when minifyEnabled=true (the Godot 4.7 template builds the "standard" product flavor).
+          # Bundle the AAB build output here for upload.
+          MAPPING_SRC="godot/android/build/build/outputs/mapping/standardRelease/mapping.txt"
           if [ -f "$MAPPING_SRC" ]; then
             cp "$MAPPING_SRC" "build/nightseed-survivor-release.mapping.txt"
             ls -lh build/nightseed-survivor-release.mapping.txt

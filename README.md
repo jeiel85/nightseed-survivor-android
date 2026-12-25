@@ -1,8 +1,8 @@
 # 잔불의 밤 (Nightseed Survivor)
 
-Godot 4.2.2로 제작 중인 2D 오프라인 서바이버라이크. 이동만 조작하고, 자동 발사 무기와 레벨업 선택으로 5분 동안 몰려드는 적을 버팁니다.
+Godot 4.7.2로 제작 중인 2D 오프라인 서바이버라이크. 이동만 조작하고, 자동 발사 무기와 레벨업 선택으로 5분 동안 몰려드는 적을 버팁니다.
 
-[![Build](https://github.com/jeiel85/nightseed-survivor/actions/workflows/android-build.yml/badge.svg)](https://github.com/jeiel85/nightseed-survivor/actions/workflows/android-build.yml)
+[![Build](https://github.com/jeiel85/nightseed-survivor-android/actions/workflows/android-build.yml/badge.svg)](https://github.com/jeiel85/nightseed-survivor-android/actions/workflows/android-build.yml)
 
 ![Nightseed Survivor key visual](docs/images/readme.png)
 
@@ -12,10 +12,10 @@ Godot 4.2.2로 제작 중인 2D 오프라인 서바이버라이크. 이동만 �
 
 | 플랫폼 | 링크 |
 |---|---|
-| Web | https://jeiel85.github.io/nightseed-survivor/ |
-| Google Play | https://play.google.com/store/apps/details?id=com.nightseed.survivor |
-| Android APK | https://github.com/jeiel85/nightseed-survivor/releases/latest |
-| Windows / Linux | https://github.com/jeiel85/nightseed-survivor/releases/latest |
+| Web | https://jeiel85.github.io/nightseed-survivor-android/ |
+| Google Play | 테스트 트랙 단계 — 공개 출시 전이라 스토어 페이지(`com.nightseed.survivor`)는 아직 열리지 않습니다 |
+| Android APK | https://github.com/jeiel85/nightseed-survivor-android/releases/latest |
+| Windows / Linux | https://github.com/jeiel85/nightseed-survivor-android/releases/latest |
 
 GitHub Pages는 브랜딩 페이지와 웹 빌드를 함께 배포합니다. 실제 게임은 웹 페이지의 플레이 버튼 또는 `/live/` 경로에서 실행됩니다.
 
@@ -67,7 +67,7 @@ GitHub Pages는 브랜딩 페이지와 웹 빌드를 함께 배포합니다. 실
 
 ## 알려진 이슈
 
-- Godot 4.2 헤드리스 export 환경에서 Play Games Services / AdMob native `.aar`가 누락되는 문제가 있습니다. GUI 에디터 export 또는 Godot 업그레이드로 해결할 예정입니다.
+- Play Games Services / AdMob native `.aar`는 `godot/android/build/build.gradle`에 직접 연결해 둡니다. Godot 4.2 헤드리스 export에서 플러그인 export 훅이 빠지던 문제의 우회이고, 4.7.2로 올린 뒤에도 그대로 둡니다.
 - Pyromancer의 Fire Wisp 공격 미동작 의심 보고가 있어 v0.26.1 이후 logcat 기반 진단 대상입니다.
 - 현재 AdMob은 테스트 ID 단계입니다. 실제 광고 ID 전환은 Play Console / AdMob 설정이 준비된 뒤 별도 진행합니다.
 
@@ -86,7 +86,7 @@ godot --headless --path godot --quit
 Windows에서 로컬 Godot 실행 파일을 직접 지정하는 경우:
 
 ```powershell
-.\Godot_v4.2.2-stable_win64.exe --path godot
+.\Godot_v4.7.2-stable_win64.exe --path godot
 ```
 
 ## 로컬 빌드
@@ -163,7 +163,7 @@ play_store/                # 스토어 등록정보와 릴리즈 노트
 
 ## 라이선스 / 자산
 
-- 엔진: [Godot Engine 4.2.2](https://godotengine.org/) (MIT)
+- 엔진: [Godot Engine 4.7.2](https://godotengine.org/) (MIT)
 - 스프라이트: Codex(OpenAI) 이미지 생성으로 제작한 픽셀아트 (2026-11). 투사체 fallback 1장만 [Kenney Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) (CC0 1.0)
 - 폰트: [Galmuri](https://github.com/quiple/galmuri) (OFL), [Pretendard](https://github.com/orioncactus/pretendard) (OFL)
 - Play Games Services 플러그인: [godot-sdk-integrations/godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services) (MIT)

@@ -51,7 +51,10 @@
 
 - 처음 export 전: 2-pass 에디터 import 필요 (class_name 캐시) — `--editor --quit-after 250` 두 번
 - Android export 실패 시 verbose 출력이 비어있으면 → `rendering/textures/vram_compression/import_etc2_astc=true` 확인 (Windows 호스트 quirk)
-- gradle build template: `godot/android/build/` 소스만 커밋, `libs/`·`build/`·`assets/`·`.gradle/`는 .gitignore (CI에서 재추출)
+- 엔진은 Godot **4.7.2** — CI의 `GODOT_VERSION`, `godot/android/.build_version`, 로컬 에디터가 같은 버전이어야 한다 (`.build_version`이 다르면 Android export가 거부됨)
+- gradle build template: `godot/android/build/` 소스만 커밋. `libs/`·`build/`·`.gradle/`와 export가 매번 다시 쓰는 것(`src/main/assets/`, `src/debug|release/`, `res/mipmap*/`, `res/drawable*/`, `assetPackInstallTime/build|src/`)은 .gitignore (CI에서 재추출·재생성)
+- 엔진을 올릴 때 템플릿 교체: 새 버전 `android_source.zip`을 `libs/` 빼고 풀어 덮어쓴 뒤 이 프로젝트가 고친 4곳을 다시 넣는다 — `build.gradle`(PGS·AdMob `.aar` 정적 연결, release `minifyEnabled`), `src/main/AndroidManifest.xml`(PGS·AdMob meta-data, cutout), `proguard-rules.pro`, `res/values/game_services_ids.xml`. CI의 SDK 패키지(`platforms;android-NN build-tools;…`)도 `config.gradle`에 맞춘다
+- 엔진 내장 클래스와 같은 `class_name`은 파싱 오류 (4.7에 `VirtualJoystick`이 생겨 조이스틱 스크립트는 `TouchJoystick`)
 - `gradlew` 실행 권한: `git update-index --chmod=+x` 로 100755 보존
 
 ## R8 / Play Console 디오뷰스케이션 파일

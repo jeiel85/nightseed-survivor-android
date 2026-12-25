@@ -13,10 +13,17 @@ godot/android/build/build/
 godot/android/build/.gradle/
 godot/android/build/.gradletasks/
 godot/android/build/.cxx/
-godot/android/build/assets/
-# assetPacks gradle outputs: build.gradle is committed, build/ and src/ are regenerated
-godot/android/build/assetPacks/*/build/
-godot/android/build/assetPacks/*/src/
+# Godot 4.7 template layout. Every export copies the project files into the assets
+# folders (APK: src/main/assets, AAB: the install-time asset pack) and rewrites the
+# build-type manifests, launcher icons and splash icon.
+godot/android/build/src/main/assets/
+godot/android/build/src/debug/
+godot/android/build/src/release/
+godot/android/build/res/mipmap*/
+godot/android/build/res/drawable*/
+# asset pack gradle outputs: build.gradle is committed, build/ and src/ are regenerated
+godot/android/build/assetPackInstallTime/build/
+godot/android/build/assetPackInstallTime/src/
 
 # Build artifacts (root-level only — godot/android/build/ is the gradle template, NOT this)
 /build/

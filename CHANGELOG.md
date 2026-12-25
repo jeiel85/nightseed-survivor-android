@@ -1,5 +1,27 @@
 # CHANGELOG.md
 
+## v0.37.0 - 2026-12-25 (새로 그린 밤, Android 16 대응)
+
+### Changed — 그래픽 리프레시
+
+- 전투 스프라이트 36장을 Kenney 16px 확대본에서 32px급 픽셀아트로 교체했습니다 — 캐릭터 5, 적 9, 무기 아이콘 5, 패시브 아이콘 5, 픽업 2, 바닥 타일 3, 데코 2, HUD/보상 아이콘 5.
+- 무기·적 투사체 전용 스프라이트 5장을 추가했습니다 (달빛 단검, 별 바늘, 가시, 정령의 구, 적 탄환). 없으면 기존 그림으로 fallback합니다.
+- `SpriteArt.gd`를 추가해 스프라이트 배율을 "표시 px" 기준으로 통일했습니다. 16px 원본은 기존 배율을 유지하고, 큰 텍스처는 1:1에 가깝게 맞춥니다.
+- Android 런처 아이콘을 새 그림(두건 쓴 방랑자 + 초승달 + 잔불)으로 교체했습니다. 스토어 아이콘(`play_store/icon_512.png`)과 PC 아이콘은 그대로입니다.
+
+### Fixed
+
+- 바닥 타일·바위를 좌우 반전할 때 마지막 세로줄이 가로 줄무늬로 번지던 문제를 수정했습니다.
+
+### Build / CI
+
+- 엔진을 Godot 4.2.2 → 4.7.2로 올렸습니다. Android 빌드가 API 36(Android 16)을 타깃으로 하고, 64비트 엔진 라이브러리가 16 KB 페이지 정렬로 빌드된 것을 씁니다. Google Play가 2026-11-01부터 API 36 미만 타깃 업데이트를 받지 않기 때문입니다.
+- gradle 빌드 템플릿(`godot/android/build/`)을 4.7.2 것으로 교체했습니다 — AGP 8.6.1, Gradle 8.11.1, compileSdk 36, build-tools 36.1.0. PGS·AdMob `.aar` 정적 연결과 R8 설정, 매니페스트 meta-data는 그대로 옮겼습니다.
+- CI가 `platforms;android-36` / `build-tools;36.1.0`을 설치하고, R8 `mapping.txt`를 `standardRelease` 경로에서 수집합니다.
+- `VirtualJoystick.gd`의 `class_name`을 `TouchJoystick`으로 바꿨습니다 (Godot 4.7 내장 클래스와 이름 충돌).
+- Android / Android AAB `targetSdk`를 35 → 36으로, `versionCode`를 41 → 42로, `versionName`을 0.36.0 → 0.37.0으로 올렸습니다. `minSdk` 24는 그대로입니다.
+- README의 죽은 웹 링크를 현재 저장소 이름 주소로 고쳤습니다.
+
 ## v0.36.0 - 2026-06-11 (난이도 리워크와 화면 통일)
 
 ### Changed — 난이도 리워크
