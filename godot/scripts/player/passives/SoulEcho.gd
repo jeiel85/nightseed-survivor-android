@@ -28,3 +28,7 @@ func _on_hp_changed(current: int, max_val: int) -> void:
 		player.passive_xp_radius_bonus = 0.0
 		weapon_manager.passive_cooldown_mult = 1.0
 	weapon_manager._refresh_weapon_multipliers()
+
+func apply_state(_saved: Dictionary) -> void:
+	# Purely a function of current HP — recompute from the restored values.
+	_on_hp_changed(player.current_hp, player.max_hp)

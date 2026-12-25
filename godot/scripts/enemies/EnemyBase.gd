@@ -85,7 +85,15 @@ func _update_flash(delta: float) -> void:
 func set_target(t: Node2D) -> void:
 	target = t
 
+# Set when the killing blow lands. queue_free() only removes the node at the
+# end of the frame, so a second hit in the same frame (two projectiles, an orb
+# plus an explosion) used to run _die() again: double XP/gold/kill count, and
+# a Splitter spawned its offspring twice.
+var _dead: bool = false
+
 func take_damage(amount: int) -> void:
+	if _dead:
+		return
 	current_hp -= amount
 	_flash_timer = 0.12
 	if is_instance_valid(visual_sprite):
@@ -93,6 +101,7 @@ func take_damage(amount: int) -> void:
 	elif is_instance_valid(visual_body):
 		visual_body.color = Color.WHITE
 	if current_hp <= 0:
+		_dead = true
 		_die()
 
 func _die() -> void:

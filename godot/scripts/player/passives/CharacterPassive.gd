@@ -29,3 +29,15 @@ func setup(p: Player) -> void:
 # Subclasses override.
 func _on_setup() -> void:
 	pass
+
+# --- Run save / resume (RunPersist) ---
+# get_state() returns whatever the passive needs to continue mid-run (stacks,
+# timers, counters). apply_state() is called once after GameRoot has restored
+# the player's stats and weapons; it must leave weapon_manager.passive_*_mult
+# consistent with the restored state. An empty dict (save written before
+# passives were persisted) means "start neutral".
+func get_state() -> Dictionary:
+	return {}
+
+func apply_state(_saved: Dictionary) -> void:
+	pass

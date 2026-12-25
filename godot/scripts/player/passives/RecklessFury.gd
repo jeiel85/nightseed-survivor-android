@@ -39,6 +39,18 @@ func _process(delta: float) -> void:
 		_stacks = 0
 		_refresh_damage()
 
+func get_state() -> Dictionary:
+	return {"stacks": _stacks, "stack_timer": _stack_timer}
+
+func apply_state(state: Dictionary) -> void:
+	_stacks = clampi(int(state.get("stacks", 0)), 0, MAX_STACKS)
+	_stack_timer = clampf(float(state.get("stack_timer", 0.0)), 0.0, STACK_DURATION)
+	if _stack_timer <= 0.0:
+		_stacks = 0
+	# Restoring HP below max is not a hit.
+	_prev_hp = player.current_hp
+	_refresh_damage()
+
 func _refresh_damage() -> void:
 	weapon_manager.passive_damage_mult = 1.0 + float(_stacks) * PER_STACK_BONUS
 	weapon_manager._refresh_weapon_multipliers()

@@ -41,6 +41,22 @@ func _on_weapon_fired() -> void:
 	player.current_hp += heal
 	player.hp_changed.emit(player.current_hp, player.max_hp)
 
+func get_state() -> Dictionary:
+	return {
+		"fire_count": _fire_count,
+		"total_healed": _total_healed,
+		"heal_cap": _heal_cap,
+	}
+
+func apply_state(state: Dictionary) -> void:
+	_fire_count = clampi(int(state.get("fire_count", 0)), 0, FIRES_PER_HEAL - 1)
+	# The cap was fixed from the starting max HP; keep it (Iron Heart raises
+	# max_hp mid-run, so recomputing here would loosen it).
+	if state.has("heal_cap"):
+		_heal_cap = maxi(int(state["heal_cap"]), 0)
+	_total_healed = clampi(int(state.get("total_healed", 0)), 0, _heal_cap)
+	_on_hp_changed(player.current_hp, player.max_hp)
+
 func _on_hp_changed(current: int, max_val: int) -> void:
 	if current < max_val:
 		weapon_manager.passive_cooldown_mult = LOW_HP_CD_MULT

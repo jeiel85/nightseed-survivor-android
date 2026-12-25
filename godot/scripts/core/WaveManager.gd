@@ -19,6 +19,10 @@ var _mini_boss_idx: int = 0
 var _elapsed: float = 0.0
 var _current_wave_idx: int = -1
 var _boss_spawned: bool = false
+# True once the stage boss has died. Saved with the run: enemies are not part
+# of a run save, so a resume past boss_time must bring the boss back unless it
+# was already beaten.
+var boss_defeated: bool = false
 var _spawner: EnemySpawner
 var _stage: Dictionary = {}
 var _waves: Array = []
@@ -67,10 +71,29 @@ func update(delta: float) -> void:
 		_boss_spawned = true
 		var boss_type: String = String(_stage.get("boss_type", "boss"))
 		var bs: PackedScene = _scene_map.get(boss_type, boss_scene)
-		_spawner.spawn_specific(bs)
+		var boss := _spawner.spawn_specific(bs)
+		if boss != null and boss.has_signal("died"):
+			boss.died.connect(_on_boss_died)
 		AudioManager.play("boss_appear", 0.0)
 		AudioManager.play_bgm("boss")
 		boss_spawned.emit()
+
+func _on_boss_died(_xp: int, _gold: int, _pos: Vector2) -> void:
+	boss_defeated = true
+
+# Seeds the timeline from a run save. Wave index is derived from `_elapsed` on
+# the next update(). Mini-boss times already passed are skipped so they don't
+# all fire at once. The boss is different: if the save is past boss_time and
+# the boss was still alive, `_boss_spawned` stays false and the next update()
+# spawns it again (full HP) — otherwise the run would end without a boss fight.
+func restore_state(elapsed: float, was_boss_defeated: bool) -> void:
+	_elapsed = maxf(elapsed, 0.0)
+	_mini_boss_idx = 0
+	while _mini_boss_idx < MINI_BOSS_TIMES.size() \
+			and float(MINI_BOSS_TIMES[_mini_boss_idx]) < _elapsed:
+		_mini_boss_idx += 1
+	boss_defeated = was_boss_defeated
+	_boss_spawned = was_boss_defeated
 
 func _check_wave_transitions() -> void:
 	if _waves.is_empty():

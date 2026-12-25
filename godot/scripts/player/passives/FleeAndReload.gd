@@ -62,3 +62,10 @@ func _apply() -> void:
 			weapon_manager.passive_damage_mult = 1.0
 			weapon_manager.passive_cooldown_mult = 1.0
 	weapon_manager._refresh_weapon_multipliers()
+
+func apply_state(_saved: Dictionary) -> void:
+	# Movement-driven and re-evaluated within 0.3s — resume neutral.
+	_state = State.NEUTRAL
+	_candidate_state = State.NEUTRAL
+	_candidate_timer = 0.0
+	_apply()

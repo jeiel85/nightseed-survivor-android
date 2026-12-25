@@ -78,10 +78,10 @@ func set_wave(pool: Array, interval: float, count: int) -> void:
 		_timer.wait_time = interval
 		_timer.start()
 
-func spawn_specific(scene: PackedScene) -> void:
+func spawn_specific(scene: PackedScene) -> Node:
 	if scene == null or not is_instance_valid(player):
-		return
-	_do_spawn(scene)
+		return null
+	return _do_spawn(scene)
 
 func _on_timer_timeout() -> void:
 	if _enemy_pool.is_empty() or not is_instance_valid(player):
@@ -95,7 +95,7 @@ func _on_timer_timeout() -> void:
 		var scene: PackedScene = _enemy_pool[randi() % _enemy_pool.size()]
 		_do_spawn(scene)
 
-func _do_spawn(scene: PackedScene) -> void:
+func _do_spawn(scene: PackedScene) -> Node:
 	var enemy := scene.instantiate()
 	var angle := randf_range(0.0, TAU)
 	enemy.global_position = player.global_position + Vector2.RIGHT.rotated(angle) * spawn_radius
@@ -103,6 +103,7 @@ func _do_spawn(scene: PackedScene) -> void:
 		enemy.set_target(player)
 	register_enemy(enemy)
 	get_parent().add_child(enemy)
+	return enemy
 
 # Used by Splitter (and any other in-world spawner) to make sure offspring
 # kills also count toward enemy_killed → XP/gold/leaderboards.

@@ -64,6 +64,14 @@ var _newly_finished_campaign: bool = false
 var _revive_used: bool = false
 var _double_gold_used: bool = false
 var _displayed_session_gold: int = 0  # what we showed on the result panel
+# Session gold already added to GameData.gold. The run is banked as soon as the
+# result panel opens (closing the app there used to lose it); later events
+# — Double Gold, a revive followed by more play — only add the difference.
+var _banked_gold: int = 0
+var _leaderboard_submitted: bool = false
+
+# speed_runner: "reach Level 10 in under 3 minutes" (ach_speed_runner_desc).
+const SPEED_RUNNER_SECONDS := 180.0
 
 # Pause menu — built programmatically in _build_pause_menu(). Visible only
 # while paused via Android Back. Distinct from the LevelUpUI pause (which
@@ -123,7 +131,9 @@ func _ready() -> void:
 			_apply_resume(save)
 			resumed = true
 		else:
-			RunPersist.clear()
+			# Unreadable, or saved for another loadout: it cannot be resumed
+			# here. Keep the gold it had collected.
+			RunPersist.discard_and_bank_gold()
 
 	if not resumed:
 		# Story intro only on a fresh run; resuming mid-run shouldn't re-play
@@ -159,6 +169,7 @@ func _play_stage_intro() -> void:
 func _on_boss_spawned() -> void:
 	if not is_instance_valid(story_banner):
 		return
+	Haptics.buzz(Haptics.BOSS_MS)
 	var lines: Array = [{"speaker": "", "text": Localization.tr_key("boss_warning")}]
 	lines.append_array(Story.get_stage_lines(GameData.selected_stage, "boss_intro"))
 	story_banner.play_lines(lines)
@@ -180,12 +191,13 @@ func _on_player_leveled_up(level: int) -> void:
 	hud.set_level(level)
 	level_up_ui.show_for_player(player)
 	AudioManager.play("level_up", -4.0)
+	Haptics.buzz(Haptics.LEVEL_UP_MS)
 	if level == 5 and not _run_damage_taken_at_lv5:
 		_run_lv5_locked = true
 		_try_unlock("untouchable")
 	elif level == 5:
 		_run_lv5_locked = true
-	if level == 10 and _survival_time < 126.0:
+	if level == 10 and _survival_time < SPEED_RUNNER_SECONDS:
 		_try_unlock("speed_runner")
 	if level >= 20:
 		_try_unlock("completionist")
@@ -261,9 +273,11 @@ func _show_result(victory: bool) -> void:
 		_try_unlock("wealthy")
 	if player.weapon_manager.weapons.size() >= 4:
 		_try_unlock("combo_master")
-	# Gold + leaderboard submission are deferred to the Restart/Menu press,
-	# so the rewarded-ad "Double Gold" CTA can still re-render the result
-	# panel before we commit any meta-progress. See _commit_run_results().
+	# Bank the run now. Waiting for the Restart/Menu press lost the gold and
+	# the leaderboard entry when the app was closed on this screen (RunPersist
+	# is already cleared, so nothing else remembers the run). Double Gold and
+	# revive still work: _commit_run_results() only adds what isn't banked yet.
+	_commit_run_results()
 	result_panel.visible = true
 	_refresh_ad_buttons(victory)
 	if is_instance_valid(result_backdrop):
@@ -367,13 +381,12 @@ func _render_stats_with_gold(g: int, time_seconds: int) -> void:
 	# the run's reward is the most prominent stat — UI roadmap Phase UI-5.
 	result_gold_label.text = Localization.tr_key("result_gold_fmt") % g
 
-# How much more gold is needed for the cheapest unmaxed permanent upgrade.
-# Result-panel call site shows a *projected* total (current bank + this
-# session, doubled if the Double Gold rewarded-ad was watched) so the line
-# stays accurate even though we haven't banked the session yet.
+# How much more gold is needed for the cheapest unmaxed permanent upgrade,
+# counting everything this run has earned (doubled once Double Gold is used).
 func _result_next_goal_text() -> String:
-	var session_multiplier: int = 2 if _double_gold_used else 1
-	var expected_total: int = GameData.gold + player.session_gold * session_multiplier
+	# The run is banked when the panel opens, so GameData.gold already holds
+	# it; _unbanked_gold() is only non-zero in the brief gap before a commit.
+	var expected_total: int = GameData.gold + _unbanked_gold()
 	var cheapest: int = -1
 	for key in GameData.permanent_upgrades.keys():
 		var cost: int = GameData.get_upgrade_cost(key)
@@ -431,14 +444,26 @@ func _on_menu_pressed() -> void:
 	get_tree().paused = false
 	Transition.change_scene("res://scenes/ui/MainMenu.tscn")
 
-# Banks the session into meta progress and submits to leaderboards. Called
-# from the Restart/Menu press so the rewarded-ad Double Gold CTA can mutate
-# the banked value before commit, and so a revive doesn't double-bank.
-func _commit_run_results() -> void:
-	var banked: int = player.session_gold
+# Session gold owed to GameData: everything collected (doubled once the
+# Double Gold reward was granted) minus what earlier commits already banked.
+func _unbanked_gold() -> int:
+	var target: int = player.session_gold
 	if _double_gold_used:
-		banked = banked * 2
-	GameData.add_gold(banked)
+		target *= 2
+	return maxi(target - _banked_gold, 0)
+
+# Banks the session into meta progress and submits to leaderboards. Safe to
+# call any number of times: gold is added as a difference against
+# `_banked_gold`, and the leaderboard is submitted once per result (a revive
+# re-arms it because the run's stats keep growing).
+func _commit_run_results() -> void:
+	var owed: int = _unbanked_gold()
+	if owed > 0:
+		_banked_gold += owed
+		GameData.add_gold(owed)
+	if _leaderboard_submitted:
+		return
+	_leaderboard_submitted = true
 	# Submit using the raw run stats (kills/gold/time/difficulty). Score
 	# formula lives in LeaderboardManager and is the same per submission;
 	# Play's "best score" mode means re-submission is safe if the user
@@ -479,6 +504,8 @@ func _on_rewarded_granted(tag: String) -> void:
 	elif tag == AdManager.REWARD_TAG_DOUBLE_GOLD:
 		_double_gold_used = true
 		btn_double_gold.visible = false
+		# Bank the bonus half right away (same reason as in _show_result).
+		_commit_run_results()
 		# Re-render the gold count-up with the doubled amount.
 		_start_gold_count_up(player.session_gold * 2, int(_survival_time))
 		result_next_goal.text = _result_next_goal_text_with_extra(player.session_gold)
@@ -494,6 +521,8 @@ func _on_rewarded_dismissed(_tag: String) -> void:
 func _do_revive() -> void:
 	_revive_used = true
 	_is_game_over = false
+	# The run goes on: its final stats get submitted again at the next result.
+	_leaderboard_submitted = false
 	result_panel.visible = false
 	get_tree().paused = false
 	player.revive(0.5, 3.0)
@@ -563,18 +592,25 @@ func _notification(what: int) -> void:
 		if not (_is_game_over or _is_victory):
 			RunPersist.capture_from(self)
 			RunPersist.commit()
-			# Also flush any pending cloud-save meta. CloudSave debounces
-			# writes; this guarantees one last sync before we lose focus.
-			var cs := get_node_or_null("/root/CloudSave")
-			if cs and cs.has_method("flush"):
-				cs.flush()
+		# Also flush any pending cloud-save meta. CloudSave debounces
+		# writes; this guarantees one last sync before we lose focus —
+		# including on the result panel, where the run was just banked.
+		var cs := get_node_or_null("/root/CloudSave")
+		if cs and cs.has_method("flush"):
+			cs.flush()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		# 앱이 백그라운드에서 돌아온 직후 — 일시정지 메뉴를 강제로 열어 사용자가
 		# 의도적으로 재개 버튼을 누르도록 한다. 백그라운드 진입 시 게임 tree가
 		# 자동으로 paused 되지는 않으므로, 플레이어가 보지 못한 사이 적이 다가오는
 		# 사고를 방지.
-		if not (_is_game_over or _is_victory) and not _pause_open:
-			_open_pause_menu()
+		# 레벨업 카드가 떠 있으면 이미 tree가 멈춰 있고 카드 선택이 곧 재개
+		# 동작이다. 그 위에 일시정지 메뉴(레이어 50)를 덮으면 "계속하기"가
+		# 카드를 띄운 채 게임을 다시 돌리게 되므로 열지 않는다.
+		if _is_game_over or _is_victory or _pause_open:
+			return
+		if is_instance_valid(level_up_ui) and level_up_ui.visible:
+			return
+		_open_pause_menu()
 
 func _build_pause_menu() -> void:
 	if _pause_layer != null:
@@ -659,7 +695,9 @@ func _close_pause_menu() -> void:
 	if _pause_layer == null:
 		return
 	_pause_layer.visible = false
-	get_tree().paused = false
+	# Level-up cards own the pause while they are up; only they may lift it.
+	var level_up_showing: bool = is_instance_valid(level_up_ui) and level_up_ui.visible
+	get_tree().paused = level_up_showing
 	_pause_open = false
 	AudioManager.set_paused(false)
 
@@ -686,72 +724,108 @@ func _save_matches_loadout(save: Dictionary) -> bool:
 		and String(save.get("character", "")) == GameData.selected_character
 	)
 
+# A section of the run save, or {} when it is missing or not an object.
+static func _section(save: Dictionary, key: String) -> Dictionary:
+	var value = save.get(key)
+	if value is Dictionary:
+		return value
+	return {}
+
 func _apply_resume(save: Dictionary) -> void:
-	var p: Dictionary = save.get("player", {})
+	var p: Dictionary = _section(save, "player")
 	player.global_position = Vector2(float(p.get("pos_x", 0.0)), float(p.get("pos_y", 0.0)))
-	player.max_hp = int(p.get("max_hp", player.max_hp))
-	player.current_hp = int(p.get("current_hp", player.current_hp))
+	player.max_hp = maxi(int(p.get("max_hp", player.max_hp)), 1)
+	player.current_hp = clampi(int(p.get("current_hp", player.current_hp)), 1, player.max_hp)
 	player.move_speed = float(p.get("move_speed", player.move_speed))
 	player.xp_radius = float(p.get("xp_radius", player.xp_radius))
-	player.current_xp = int(p.get("current_xp", 0))
-	player.current_level = int(p.get("current_level", 1))
-	player.kill_count = int(p.get("kill_count", 0))
-	player.session_gold = int(p.get("session_gold", 0))
+	player.current_xp = maxi(int(p.get("current_xp", 0)), 0)
+	player.current_level = maxi(int(p.get("current_level", 1)), 1)
+	player.kill_count = maxi(int(p.get("kill_count", 0)), 0)
+	player.session_gold = maxi(int(p.get("session_gold", 0)), 0)
+	# Restoring is not an event. Emitting leveled_up here opened the level-up
+	# cards (a free upgrade on every resume) and replayed its achievements, and
+	# kill_count_changed handed Blade Dance the whole kill total as one streak.
+	# Only the passive listeners that track HP are told; everything else is set
+	# directly, and the signature passive is re-synced below.
 	player.hp_changed.emit(player.current_hp, player.max_hp)
-	player.xp_changed.emit(player.current_xp, player.get_xp_needed())
-	player.leveled_up.emit(player.current_level)
-	player.gold_changed.emit(player.session_gold)
-	player.kill_count_changed.emit(player.kill_count)
 	_restore_weapons(save)
 	_restore_wave_state(save)
-	var flags: Dictionary = save.get("run_flags", {})
+	var flags: Dictionary = _section(save, "run_flags")
 	_run_damage_taken_at_lv5 = bool(flags.get("damage_taken_at_lv5", false))
 	_run_lv5_locked = bool(flags.get("lv5_locked", false))
 	_run_evolved = bool(flags.get("evolved", false))
 	_run_boss_killed = bool(flags.get("boss_killed", false))
 	_revive_used = bool(flags.get("revive_used", false))
 	_double_gold_used = bool(flags.get("double_gold_used", false))
+	_banked_gold = maxi(int(flags.get("banked_gold", 0)), 0)
+	_newly_unlocked_achievements = []
 	var nu = flags.get("newly_unlocked", [])
 	if nu is Array:
-		_newly_unlocked_achievements = nu.duplicate()
+		for ach_key in nu:
+			# The result panel indexes Achievements.DATA with these.
+			if ach_key is String and Achievements.DATA.has(ach_key):
+				_newly_unlocked_achievements.append(ach_key)
 	_survival_time = float(save.get("survival_time", 0.0))
+	GameData.run_elapsed = _survival_time
+	_last_seen_hp = player.current_hp
+	# Signature passive last: it reads the restored player/weapon state and
+	# re-stamps weapon_manager.passive_*_mult from its own saved stacks instead
+	# of trusting a multiplier that belonged to stacks which no longer exist.
+	var wm: WeaponManager = player.weapon_manager
+	wm.passive_damage_mult = 1.0
+	wm.passive_cooldown_mult = 1.0
+	if is_instance_valid(player.character_passive):
+		player.character_passive.apply_state(_section(save, "character_passive"))
+	wm._refresh_weapon_multipliers()
 	hud.set_hp(player.current_hp, player.max_hp)
 	hud.set_level(player.current_level)
 	hud.set_kills(player.kill_count)
 	hud.set_gold(player.session_gold)
 	hud.set_time(_total_time - _survival_time)
 	hud.set_xp(player.current_xp, player.get_xp_needed())
+	# Level-ups that were earned but not chosen when the run was saved (the
+	# cards were open, or queued behind them). These are owed, not free.
+	var owed_level_ups: int = clampi(int(save.get("pending_level_ups", 0)), 0, 20)
+	for _i in range(owed_level_ups):
+		level_up_ui.show_for_player(player)
 
 func _restore_weapons(save: Dictionary) -> void:
-	# Strategy: clear the auto-added starting weapon, then re-add each saved
-	# weapon at its saved level. WeaponManager.add_weapon stamps the
-	# character/passive multipliers — we overwrite those right after with the
-	# saved values so per-level stat growth survives the round-trip.
+	# Strategy: drop the auto-added starting weapon, then rebuild each saved
+	# weapon by replaying its upgrades (WeaponBase.restore_progress). Copying
+	# only base_damage/base_cooldown lost everything upgrade()/evolve() do on
+	# the side — a Lv5 evolved Spirit Orb came back with a single orb.
 	var wm: WeaponManager = player.weapon_manager
 	for w in wm.weapons:
 		if is_instance_valid(w):
 			w.queue_free()
 	wm.weapons.clear()
-	var wm_data: Dictionary = save.get("weapon_manager", {})
+	var wm_data: Dictionary = _section(save, "weapon_manager")
 	wm._init_damage_mult = float(wm_data.get("init_damage_mult", wm._init_damage_mult))
 	wm._init_cooldown_mult = float(wm_data.get("init_cooldown_mult", wm._init_cooldown_mult))
-	wm.passive_damage_mult = float(wm_data.get("passive_damage_mult", wm.passive_damage_mult))
-	wm.passive_cooldown_mult = float(wm_data.get("passive_cooldown_mult", wm.passive_cooldown_mult))
-	var saved_pass: Dictionary = save.get("passives", {})
+	var saved_pass: Dictionary = _section(save, "passives")
 	for key in wm.passives:
-		wm.passives[key] = int(saved_pass.get(key, 0))
-	for w_data in save.get("weapons", []):
+		wm.passives[key] = maxi(int(saved_pass.get(key, 0)), 0)
+	var saved_weapons = save.get("weapons", [])
+	if not (saved_weapons is Array):
+		saved_weapons = []
+	for w_data in saved_weapons:
+		if not (w_data is Dictionary):
+			continue
 		var wname: String = String(w_data.get("name", ""))
+		if wm.has_weapon(wname):
+			continue
 		var w := _create_weapon_by_name(wname)
 		if w == null:
 			continue
 		wm.add_weapon(w)
-		w.level = int(w_data.get("level", 1))
-		w.base_damage = int(w_data.get("base_damage", w.base_damage))
-		w.base_cooldown = float(w_data.get("base_cooldown", w.base_cooldown))
-		w.damage_multiplier = float(w_data.get("damage_multiplier", w.damage_multiplier))
-		w.cooldown_multiplier = float(w_data.get("cooldown_multiplier", w.cooldown_multiplier))
-		w.evolved = bool(w_data.get("evolved", false))
+		w.restore_progress(int(w_data.get("level", 1)), bool(w_data.get("evolved", false)))
+	if wm.weapons.is_empty():
+		# Unreadable weapon list — fall back to the character's starting
+		# weapon rather than resuming unarmed.
+		var ch: Dictionary = Characters.get_data(GameData.selected_character)
+		var fallback := _create_weapon_by_name(String(ch.get("starting_weapon", "Moon Dagger")))
+		if fallback != null:
+			wm.add_weapon(fallback)
 
 func _create_weapon_by_name(wname: String) -> WeaponBase:
 	match wname:
@@ -763,13 +837,8 @@ func _create_weapon_by_name(wname: String) -> WeaponBase:
 	return null
 
 func _restore_wave_state(save: Dictionary) -> void:
-	# WaveManager derives wave index / mini-boss index / boss spawn flag from
-	# `_elapsed` on the next update() tick — we only need to seed the time.
-	wave_manager._elapsed = float(save.get("wave_elapsed", 0.0))
-	# Pre-advance mini-boss index past any times that have already passed so
-	# they don't all re-trigger as the elapsed time crosses them again.
-	while wave_manager._mini_boss_idx < wave_manager.MINI_BOSS_TIMES.size() \
-			and float(wave_manager.MINI_BOSS_TIMES[wave_manager._mini_boss_idx]) < wave_manager._elapsed:
-		wave_manager._mini_boss_idx += 1
-	if wave_manager._elapsed >= wave_manager._boss_time:
-		wave_manager._boss_spawned = true
+	# Saves from before `boss_defeated` existed only have the boss_killed run
+	# flag (set when an enemy worth >= 100 XP dies) — use it as the fallback.
+	var flags: Dictionary = _section(save, "run_flags")
+	var boss_done: bool = bool(save.get("boss_defeated", flags.get("boss_killed", false)))
+	wave_manager.restore_state(float(save.get("wave_elapsed", 0.0)), boss_done)

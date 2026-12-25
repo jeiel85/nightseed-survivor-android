@@ -12,12 +12,18 @@ const WEAPON_DATA: Dictionary = {
 }
 
 const PASSIVE_DATA: Dictionary = {
-	"swift_boots":  {"name_key": "passive_swift_boots_name",  "desc_key": "passive_swift_boots_desc",  "color": Color(0.5, 0.85, 0.5),  "icon": "res://assets/sprites/shop_swift.png",  "roles": ["tag_mobility"],   "per_level": "+20 SPD"},
-	"magnet_charm": {"name_key": "passive_magnet_charm_name", "desc_key": "passive_magnet_charm_desc", "color": Color(0.75, 0.5, 0.95), "icon": "res://assets/sprites/shop_magnet.png", "roles": ["tag_pickup"],     "per_level": "+40 XP radius"},
-	"iron_heart":   {"name_key": "passive_iron_heart_name",   "desc_key": "passive_iron_heart_desc",   "color": Color(1.0, 0.35, 0.35), "icon": "res://assets/sprites/shop_heart.png",  "roles": ["tag_survive"],    "per_level": "+20 Max HP"},
-	"battle_focus": {"name_key": "passive_battle_focus_name", "desc_key": "passive_battle_focus_desc", "color": Color(0.9, 0.7, 0.2),   "icon": "res://assets/sprites/shop_focus.png",  "roles": ["tag_utility"],    "per_level": "-8% CD"},
-	"power_core":   {"name_key": "passive_power_core_name",   "desc_key": "passive_power_core_desc",   "color": Color(1.0, 0.3, 0.65),  "icon": "res://assets/sprites/shop_power.png",  "roles": ["tag_power"],      "per_level": "+15% DMG"},
+	"swift_boots":  {"name_key": "passive_swift_boots_name",  "desc_key": "passive_swift_boots_desc",  "color": Color(0.5, 0.85, 0.5),  "icon": "res://assets/sprites/shop_swift.png",  "roles": ["tag_mobility"],   "per_level_key": "passive_swift_boots_per_level"},
+	"magnet_charm": {"name_key": "passive_magnet_charm_name", "desc_key": "passive_magnet_charm_desc", "color": Color(0.75, 0.5, 0.95), "icon": "res://assets/sprites/shop_magnet.png", "roles": ["tag_pickup"],     "per_level_key": "passive_magnet_charm_per_level"},
+	"iron_heart":   {"name_key": "passive_iron_heart_name",   "desc_key": "passive_iron_heart_desc",   "color": Color(1.0, 0.35, 0.35), "icon": "res://assets/sprites/shop_heart.png",  "roles": ["tag_survive"],    "per_level_key": "passive_iron_heart_per_level"},
+	"battle_focus": {"name_key": "passive_battle_focus_name", "desc_key": "passive_battle_focus_desc", "color": Color(0.9, 0.7, 0.2),   "icon": "res://assets/sprites/shop_focus.png",  "roles": ["tag_utility"],    "per_level_key": "passive_battle_focus_per_level"},
+	"power_core":   {"name_key": "passive_power_core_name",   "desc_key": "passive_power_core_desc",   "color": Color(1.0, 0.3, 0.65),  "icon": "res://assets/sprites/shop_power.png",  "roles": ["tag_power"],      "per_level_key": "passive_power_core_per_level"},
 }
+
+# Localized display name for a weapon key ("Moon Dagger" -> "달의 단검").
+static func weapon_display_name(weapon_key: String) -> String:
+	if WEAPON_DATA.has(weapon_key):
+		return Localization.tr_key(String(WEAPON_DATA[weapon_key]["name_key"]), weapon_key)
+	return weapon_key
 
 const TAG_NEW_COLOR := Color(0.4, 0.85, 1.0, 1.0)
 const TAG_UP_COLOR := Color(1.0, 0.85, 0.45, 1.0)
@@ -39,6 +45,14 @@ var _options: Array = []
 var _player: Player
 var _cards: Array = []
 var _pending_count: int = 0
+# One touch reaches a card twice on Android: once as InputEventScreenTouch and
+# once as the emulated InputEventMouseButton (and the SelectBtn can fire too).
+# `_accepting` makes a shown set of cards resolve exactly once; the short
+# debounce covers the next queued set, which is shown on a deferred call and
+# could otherwise catch the tail of the same touch.
+var _accepting: bool = false
+var _shown_at_msec: int = 0
+const SELECT_DEBOUNCE_MSEC := 180
 
 func _ready() -> void:
 	visible = false
@@ -71,7 +85,14 @@ func _show_next() -> void:
 		title_lbl.text = Localization.tr_key("levelup_title")
 	visible = true
 	get_tree().paused = true
+	_accepting = true
+	_shown_at_msec = Time.get_ticks_msec()
 	_animate_cards_in()
+
+# Level-ups the player still has to choose (including the set on screen).
+# RunPersist saves this so backing out mid-choice doesn't forfeit them.
+func get_pending_count() -> int:
+	return maxi(_pending_count, 0)
 
 func _animate_cards_in() -> void:
 	# Staggered pop-in (scale + fade). We can't tween `position` because cards
@@ -113,8 +134,8 @@ func _generate_options() -> void:
 			priority.append({
 				"id": "evolve:" + w.weapon_name,
 				"kind": "evolve",
-				"title": String(rule["evolved_name"]),
-				"desc": String(rule["desc"]),
+				"title": Evolutions.display_name(w.weapon_name),
+				"desc": Evolutions.display_desc(w.weapon_name),
 				"color": rule["color"],
 				"icon": base_icon,
 				"level_line": Localization.tr_key("levelup_evolve_base_fmt") % Localization.tr_key(String(WEAPON_DATA[w.weapon_name]["name_key"]), w.weapon_name),
@@ -186,7 +207,7 @@ func _generate_options() -> void:
 				"color": pd["color"],
 				"icon": pd.get("icon", ""),
 				"level_line": (Localization.tr_key("levelup_new_passive") if is_new else (Localization.tr_key("levelup_passive_level_fmt") % [p_level, p_level + 1])),
-				"stats": String(pd.get("per_level", "")),
+				"stats": Localization.tr_key(String(pd.get("per_level_key", "")), ""),
 				"roles": (pd.get("roles", []) as Array).duplicate(),
 				"tag_text": (Localization.tr_key("levelup_tag_new") if is_new else (Localization.tr_key("levelup_tag_up_fmt") % (p_level + 1))),
 				"tag_color": TAG_NEW_COLOR if is_new else TAG_UP_COLOR,
@@ -204,7 +225,7 @@ func _generate_options() -> void:
 		"color": Color(1.0, 0.35, 0.35),
 		"icon": "res://assets/sprites/shop_heart.png",
 		"level_line": Localization.tr_key("levelup_new_passive"),
-		"stats": "+20 Max HP",
+		"stats": Localization.tr_key("passive_iron_heart_per_level", "+20 Max HP"),
 		"roles": ["tag_survive"],
 		"tag_text": Localization.tr_key("levelup_tag_new"),
 		"tag_color": TAG_NEW_COLOR,
@@ -425,12 +446,17 @@ func _animate_card_press(idx: int, pressed: bool) -> void:
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tw.tween_property(card, "scale", target, 0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-func _on_card_selected(idx: int) -> void:
-	if idx >= _options.size():
+func _on_card_selected(idx: int, bypass_debounce: bool = false) -> void:
+	if not visible or not _accepting:
 		return
+	if idx < 0 or idx >= _options.size():
+		return
+	if not bypass_debounce and Time.get_ticks_msec() - _shown_at_msec < SELECT_DEBOUNCE_MSEC:
+		return
+	_accepting = false
 	var opt: Dictionary = _options[idx]
 	upgrade_chosen.emit(opt["id"])
-	_pending_count -= 1
+	_pending_count = maxi(_pending_count - 1, 0)
 	if _pending_count > 0:
 		call_deferred("_show_next")
 	else:
