@@ -4,6 +4,28 @@
 > Phase 1~4 로드맵을 작업 단위로 풀어 놓은 운영 목록입니다. 코드 상태를
 > 기준으로 한 마지막 동기화는 v0.23.0 작업 시작 시점입니다.
 
+## 2026-12-26 진행 (v0.38.0 — 완성도 수정)
+
+점검 문서의 결함을 코드로 확인하고 고침. PR #8, 머지·태그·Play 업로드 전.
+
+### fix: 이어하기 · 저장 · 클라우드
+- [x] 이어하기: 무기 성장·진화, 캐릭터 패시브 상태, 대기 중인 레벨업, 보스 처치 여부 저장·복원
+- [x] 저장 파일 원자적 쓰기 + `.bak` 복구 (`SaveFile.gd`)
+- [x] 클라우드 스냅샷에 `stages_cleared`, 읽기 전 쓰기 금지, 이미 본 스냅샷으로 로컬을 되돌리지 않기
+- [x] 결과 화면에서 종료해도 판 골드 유지, '시작' 전 저장된 판 경고
+- [x] 레벨업 카드 중복 선택 방지, 일시정지·레벨업 겹침, `died` 중복, 스피드 러너 기준
+- [x] 진동 설정 연결 (`Haptics.gd`, `VIBRATE` 권한), 크레딧 화면, 한국어 문구
+- [x] `web_extras/privacy.html`, `play_store/listing.md`를 실제 빌드에 맞춤
+- [x] `tests/verify_save_resume.gd`, `scripts/run_headless_tests.sh`, PR용 `tests.yml`
+- [x] versionCode 42 → 43, versionName 0.37.0 → 0.38.0, CHANGELOG·릴리즈 노트 2종
+
+### 남은 것
+- [ ] Android export 확인 — PR에서는 빌드되지 않음. 머지 뒤 `main` 빌드에서 병합 매니페스트에 `android.permission.VIBRATE`가 들어갔는지 확인
+- [ ] 기기 확인 (HISTORY.md 2026-12-26 "기기 확인 목록")
+- [ ] Play Console: 데이터 보안 양식, '광고 포함' 선언, 개인정보처리방침 주소를 `play_store/listing.md`와 맞추기
+- [ ] 제품 결정: 남은 무기 3종 진화, 업적 화면, 광고 유지 여부(유지하면 실제 광고 단위 ID·동의 화면), '부자' 업적 기준(500 골드)
+- [ ] PR 머지 → 태그 push → Play 테스트 트랙 업로드
+
 ## 2026-12-25 진행 (v0.37.0 — Godot 4.7.2 · targetSdk 36 · 새 아이콘)
 
 ### build: Android 16 타깃 + 16 KB 페이지 대응
@@ -17,7 +39,7 @@
 - [ ] 실기기 확인 (HISTORY.md 2026-12-25 항목의 확인 목록)
 - [ ] 로컬 4.7.2 에디터로 한 번 열어 생기는 `.uid` 파일과 `.import` 갱신분 커밋
 - [ ] PR 머지 → 태그 push → Play 테스트 트랙 업로드
-- [ ] Play Console·AdMob에 등록된 개인정보처리방침 주소 확인 (`jeiel85.github.io/nightseed-survivor/privacy.html`은 저장소 이름 변경 뒤 404)
+- [ ] Play Console·AdMob에 등록된 개인정보처리방침 주소를 `https://jeiel85.github.io/nightseed-survivor-android/privacy.html`로 변경 (옛 주소 `…/nightseed-survivor/privacy.html`은 404, 2026-12-26 재확인)
 
 ## 2026-05-25 완료 (v0.34.1 — 스토리 화면 스크롤 안정화)
 

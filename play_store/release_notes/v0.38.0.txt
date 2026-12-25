@@ -1,0 +1,38 @@
+<ko-KR>
+🌙 끊긴 판이 그대로 이어집니다
+
+이어하기
+• 무기 성장·진화와 캐릭터 패시브가 그대로 돌아옵니다
+• 이어 한 직후 레벨업이 한 번 더 뜨던 문제 수정
+• 보스 구간에서 이어 해도 보스가 다시 나옵니다
+• 저장된 판을 지우기 전에 확인합니다
+
+저장
+• 결과 화면에서 앱을 닫아도 골드가 남습니다
+• 클라우드 저장이 클리어 기록을 포함하고, 쓴 골드를 되살리지 않습니다
+• 저장 파일이 깨지면 직전 사본으로 복구합니다
+
+그 밖에
+• 진동 설정이 동작합니다 (피격·레벨업·보스)
+• 레벨업 카드가 두 번 골라지던 문제 수정
+• 한국어 화면의 영어 문구 번역, 크레딧 갱신
+</ko-KR>
+<en-US>
+🌙 Pick up a run where you left it
+
+Continue
+• Weapon growth, evolutions and hero passives come back
+• Fixed the extra level-up after continuing
+• The boss returns if you continue mid-boss
+• Asks before discarding a saved run
+
+Saves
+• Gold is kept if you close the app on the result screen
+• Cloud save includes stage clears and no longer restores spent gold
+• A damaged save is restored from a backup
+
+Also
+• Vibration setting now works
+• Fixed level-up cards being picked twice
+• Updated credits
+</en-US>

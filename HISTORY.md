@@ -1,5 +1,48 @@
 # HISTORY.md
 
+## 2026-12-26 (v0.38.0 준비 — 완성도 수정: 이어하기 · 저장 · 클라우드 · 진동 · 문서 정합)
+
+- 날짜: 2026-12-26
+- 작업: 2026-12-25 완성도 점검에서 나온 결함을 코드로 하나씩 확인한 뒤 고침. 새 콘텐츠·밸런스·엔진 변경 없음. 버전 0.37.0 (42) → 0.38.0 (43). PR #8로 올렸고 머지·태그·Play 업로드는 하지 않음.
+- 고친 것 (결정 배경과 저장 데이터 기록은 `.agent/decisions.md` 2026-12-26):
+  - 이어하기: 복원 뒤 `add_xp(0)` 재평가로 공짜 레벨업이 뜨던 것 → 받지 않은 레벨업 수(`pending_level_ups`)만 저장·복원. 무기는 저장된 레벨·진화를 `upgrade()`/`evolve()` 재생으로 복원(`WeaponBase.restore_progress`). 캐릭터 패시브 상태(`CharacterPassive.get_state/apply_state`) 저장. 보스 처치 여부(`boss_defeated`)를 저장해 처치 전이면 보스를 다시 소환(`WaveManager.restore_state`).
+  - 저장: `SaveFile.gd` — 임시 파일 → `.bak` → 교체, 읽기 실패 시 `.bak` 복구. `GameData.load_data` 타입 검사.
+  - 클라우드: 스냅샷에 `stages_cleared`. 읽기 전 쓰기 금지(로그인 지연 시 재시도). 골드·선택은 이 기기가 모르는 스냅샷(`saved_at > cloud_seen_at`)에서만 받음.
+  - 골드: 결과 화면 진입 때 차액만 반영(`_commit_run_results`, 여러 번 불려도 같음). 2배 보상·부활 뒤에도 차액만. 저장된 판을 버릴 때도 그 판의 골드 반영(`RunPersist.discard_and_bank_gold`).
+  - 메인 메뉴: 저장된 판이 있으면 '시작' 전에 확인 창(있던 문자열 `resume_run_discard` 사용). 언어를 바꾸면 이어하기 버튼 문구도 갱신.
+  - 레벨업: 카드가 뜬 직후 180 ms와 선택 처리 중에는 입력을 받지 않음(터치와 에뮬레이트된 마우스 이벤트가 둘 다 들어와 두 번 골라질 수 있는 구조였음). 일시정지 메뉴와 겹치지 않게 함.
+  - 진동: `Haptics.gd` — 피격 40 ms, 레벨업 60 ms, 보스 경고 220 ms. 설정 토글이 꺼져 있으면 울리지 않음. Android 프리셋에 `permissions/vibrate=true`.
+  - 그 밖: `EnemyBase` 사망 가드, 스피드 러너 기준 126 → 180초, 진화 무기·패시브 수치·캐릭터 능력치·시작 무기 이름 번역, 불씨 정령 설명, 크레딧 화면.
+  - 문서: `godot/web_extras/privacy.html`, `play_store/listing.md`.
+- 점검 문서와 다르게 처리한 것:
+  - 12번 '부자' 업적 기준(한 판 500 골드)은 밸런스 수치라 손대지 않음. 실측 뒤 정할 일.
+  - 진화 무기 '영원의 후광'은 이미 공개된 스토어 문구에 맞춰 '영원의 헤일로'로 둠.
+- 변경 파일:
+  - 새 파일: `godot/scripts/core/SaveFile.gd`, `godot/scripts/core/Haptics.gd`, `godot/tests/verify_save_resume.gd`, `scripts/run_headless_tests.sh`, `.github/workflows/tests.yml`, `docs/releases/v0.38.0.md`, `play_store/release_notes/v0.38.0.txt`
+  - `godot/scripts/core/` — `GameRoot.gd`, `GameData.gd`, `CloudSave.gd`, `RunPersist.gd`, `WaveManager.gd`, `Localization.gd`, `Evolutions.gd`, `Characters.gd`
+  - `godot/scripts/enemies/` (`EnemyBase.gd`, `EnemySpawner.gd`), `godot/scripts/player/` (`Player.gd`, `passives/*.gd`), `godot/scripts/weapons/WeaponBase.gd`
+  - `godot/scripts/ui/` — `LevelUpUI.gd`, `MainMenu.gd`, `CreditsUI.gd`, `CharacterSelect.gd`, `StoryUI.gd`, `SettingsUI.gd`, `godot/scenes/ui/CreditsUI.tscn`
+  - `godot/tests/sim_afk_run.gd`, `.github/workflows/android-build.yml`, `godot/export_presets.cfg`, `godot/project.godot`
+  - `godot/web_extras/privacy.html`, `play_store/listing.md`, `README.md`, `CHANGELOG.md`, `.agent/decisions.md`, `.agent/tasks.md`, `.agent/progress.md`, `HISTORY.md`
+- 의존성 변경: 없음. Android 권한 `android.permission.VIBRATE` 추가.
+- 검증 (CI만. 로컬 Godot은 돌리지 않음 — 작업 PC 여유 램 2 GB 미만):
+  - CI `Tests (headless)` run 51845794932 (커밋 `d6b009d`) 성공: 에디터 임포트 2회, 스모크(메인 메뉴 120프레임 + GameRoot 600프레임), `verify_save_resume` 268개 검사 ALL OK, `verify_ui_wiring` ALL OK, `sim_afk_run`(normal, 8배속, 방치) 결과 줄 출력, 오류 필터에 걸린 줄 0.
+  - 그 앞 run 51845573777은 실패 — 버전 커밋 전이라 `application/config/version`이 비어 있어 새 테스트의 버전 일치 검사 3개가 실패한 것(나머지 265개 통과). 버전 커밋 뒤 통과.
+  - 빌드 워크플로(`android-build.yml`)는 PR 트리거가 없고 수동 실행도 하지 않음 → **APK/AAB/Windows/Linux/Web export는 이 변경으로 만들어 보지 않음.** 병합 매니페스트의 `VIBRATE` 권한도 미확인.
+- 결과: 헤드리스 검증 통과. **기기에서 실행해 본 적은 없음.**
+- 후속 작업 (기기 확인 목록):
+  - 덮어 설치: 빌드 42 위에 43 → 골드·강화·업적·해금·설정·이어하기 저장 유지. `save_data.json.bak` 생성.
+  - 이어하기: 무기 2개 이상(하나는 진화)·패시브 몇 개를 올린 판을 일시정지로 저장 → 앱 종료 → 이어하기. 무기 레벨·진화 효과·패시브·HP·XP·시간이 같은지, 레벨업 카드가 저절로 뜨지 않는지. 캐릭터 5종의 고유 패시브(중첩·쿨다운)가 이어지는지.
+  - 레벨업 카드가 떠 있을 때 앱 종료 → 이어하면 카드가 다시 뜨는지(받지 않은 만큼만).
+  - 보스 등장 뒤 저장 → 이어하면 보스가 다시 나오고 판이 끝나는지. 저주받은 무덤(5분 30초)도.
+  - 레벨업 카드를 한 번 탭 → 한 장만 골라지는지(연속 레벨업 포함). 카드가 떠 있을 때 홈 → 복귀 시 일시정지 메뉴가 겹치지 않는지.
+  - 결과 화면에서 버튼을 누르지 않고 앱 종료 → 다시 켜면 골드가 올라 있는지. 2배 보상 광고 뒤, 부활 뒤 다시 죽었을 때 골드가 두 번 더해지지 않는지.
+  - 저장된 판이 있을 때 '시작' → 확인 창, 취소 시 저장 유지, 확인 시 골드 적립 후 새 판.
+  - 진동: 피격·레벨업·보스 경고에서 울리고 설정을 끄면 안 울리는지. 설치된 앱 권한에 진동이 있는지.
+  - 크레딧: 버전 0.38.0 표시, 개인정보처리방침 링크가 브라우저로 열리는지. 한국어에서 진화 카드·캐릭터 능력치 줄이 잘리지 않는지.
+  - 클라우드: 진행한 기기에서 앱 삭제 → 재설치 → 로그인 뒤 골드·강화·해금·업적·클리어 표시가 돌아오는지. 상점에서 골드를 쓴 직후 앱을 다시 켜도 골드가 되살아나지 않는지. 비행기 모드로 시작했다가 연결해도 빈 상태가 올라가지 않는지.
+  - Play Games 로그인·리더보드 제출, 보상형 광고(테스트 광고) 재생.
+
 ## 2026-12-25 (v0.37.0 준비 — Godot 4.7.2 · targetSdk 36 · 16 KB 페이지 · 새 런처 아이콘)
 
 - 날짜: 2026-12-25
