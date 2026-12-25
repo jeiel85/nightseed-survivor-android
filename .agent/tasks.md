@@ -4,6 +4,20 @@
 > Phase 1~4 로드맵을 작업 단위로 풀어 놓은 운영 목록입니다. 코드 상태를
 > 기준으로 한 마지막 동기화는 v0.23.0 작업 시작 시점입니다.
 
+## 2026-12-25 진행 (v0.37.0 — Godot 4.7.2 · targetSdk 36 · 새 아이콘)
+
+### build: Android 16 타깃 + 16 KB 페이지 대응
+- [x] Godot 4.2.2 → 4.7.2 (CI, `godot/android/build/` 템플릿, `.build_version`)
+- [x] 두 Android 프리셋 `target_sdk` 35 → 36
+- [x] `class_name VirtualJoystick` → `TouchJoystick`
+- [x] 런처 아이콘 교체 (`icon_192`, `icon_adaptive_fg`, `icon_adaptive_bg`)
+- [x] versionCode 41 → 42, versionName 0.36.0 → 0.37.0
+- [x] `CHANGELOG.md`, `docs/releases/v0.37.0.md`, `play_store/release_notes/v0.37.0.txt`
+- [ ] 실기기 확인 (HISTORY.md 2026-12-25 항목의 확인 목록)
+- [ ] 로컬 4.7.2 에디터로 한 번 열어 생기는 `.uid` 파일과 `.import` 갱신분 커밋
+- [ ] PR 머지 → 태그 push → Play 테스트 트랙 업로드
+- [ ] Play Console·AdMob에 등록된 개인정보처리방침 주소 확인 (`jeiel85.github.io/nightseed-survivor/privacy.html`은 저장소 이름 변경 뒤 404)
+
 ## 2026-05-25 완료 (v0.34.1 — 스토리 화면 스크롤 안정화)
 
 ### fix: StoryUI 터치 스크롤 입력 보강

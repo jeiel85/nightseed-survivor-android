@@ -1,5 +1,34 @@
 # Decisions
 
+## 2026-12-25 — Godot 4.7.2 업그레이드 (Android targetSdk 36 · 16 KB 페이지)
+
+### Decision: 엔진을 Godot 4.2.2 → 4.7.2로 올린다
+
+Reason:
+
+- Google Play는 2026-11-01부터 API 36 미만을 타깃으로 한 업데이트를 받지 않고(https://support.google.com/googleplay/android-developer/answer/11926878), API 35 이상 타깃 앱에 64비트 16 KB 페이지 지원을 요구한다(https://developer.android.com/guide/practices/page-sizes).
+- 4.2.2로 만든 v0.36.0 AAB(Play 빌드 41)를 실측하면 `libgodot_android.so`·`libc++_shared.so`(arm64)의 PT_LOAD 정렬이 0x1000(4 KB)이다. 엔진 라이브러리는 미리 빌드돼 오므로 4.2.2에 남아서는 16 KB를 맞출 수 없다. Godot의 16 KB 지원은 NDK r28b로 올린 4.5부터다(godotengine/godot#106358).
+- 4.2.2에서 `target_sdk`만 36으로 올리는 것은 "테스트되지 않음" 경고가 붙는 조합이고, API 36에서 `onBackPressed`가 불리지 않아 엔진의 뒤로 가기 가로채기가 깨진다(godotengine/godot#117653). 이 게임은 모든 화면이 `NOTIFICATION_WM_GO_BACK_REQUEST`로 뒤로 가기를 처리한다.
+- API 36을 타깃으로 하는 공식 템플릿(compileSdk 36, 뒤로 가기 수정 포함)은 4.6.3 / 4.7.x / 4.8이다(godotengine/godot#113761).
+
+### Decision: 4.6.3이나 4.8이 아니라 4.7.2
+
+Reason:
+
+- 소유자 PC에 설치된 에디터·export 템플릿이 4.7.2라서 CI와 로컬이 같은 버전이 된다. 지금까지는 CI 4.2.2 / 로컬 4.7.2로 갈려 있었다.
+- 2026-11-04 그래픽 리프레시 때 이미 4.7.2에서 검증 스크립트와 전투 시뮬레이션을 스크립트 오류 0으로 돌린 적이 있다.
+- 4.6.3은 조건을 채우는 가장 낮은 버전이고 내장 `VirtualJoystick` 충돌도 없지만, CI와 로컬이 계속 갈린다. 4.8은 2026-12-10에 나온 지 2주라 패치 릴리즈가 없다.
+- 4.7.2로 가는 값: `class_name VirtualJoystick` → `TouchJoystick`, 4.7의 선 그리기 변경(안티에일리어싱 깃털 제거로 선이 조금 가늘어짐).
+
+### Decision: PGS·AdMob `.aar` 정적 연결은 4.7.2 템플릿에도 그대로 둔다
+
+Reason:
+
+- 4.2에서 헤드리스 export 훅이 빠져 네이티브 플러그인이 누락된 적이 있어(v0.25~v0.29) CI 빌드가 훅에 기대지 않게 한 구성이다. 훅이 함께 불려도 같은 파일·같은 좌표라 중복되지 않는다.
+- 두 플러그인의 `.aar`가 참조하는 엔진 클래스·메서드(`GodotPlugin`, `SignalInfo`, `Dictionary`, `Godot.getActivity`)는 4.7.2 `godot-lib`에 모두 있다(클래스 파일 대조). 실제 동작은 기기에서 확인해야 한다.
+
+Note: AGENTS.md §9의 "대규모 기술 스택 변경"에 해당한다. Play 업데이트가 막힌 상태를 풀라는 2026-12-25 작업 지시에 따른 것이고, PR 머지가 승인 지점이다.
+
 ## 2026-05-13 — 런타임 스토리 연결
 
 ### Decision: 런타임 대사는 `StoryBanner` 비차단 자막 1종으로 통일
