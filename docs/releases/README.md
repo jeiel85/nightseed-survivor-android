@@ -33,7 +33,7 @@
 - 변경 2
 
 ### 다운로드
-- 🌐 [웹 즉시 플레이](https://jeiel85.github.io/nightseed-survivor/)
+- 🌐 [웹 즉시 플레이](https://jeiel85.github.io/nightseed-survivor-android/)
 - 📦 Play Store 업로드용: `nightseed-survivor-release.aab`
 - 🤖 Android `nightseed-survivor-release.apk`
 - 🪟 Windows `nightseed-survivor.exe`
