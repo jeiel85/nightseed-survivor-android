@@ -47,8 +47,9 @@ const NAV_ICON_PATHS := {
 
 var _resume_btn: Button = null
 var _resume_label: Label = null
-var _quit_layer: CanvasLayer = null
-var _quit_visible: bool = false
+# The confirm dialog on screen, if any (quit app / discard saved run). Built
+# fresh each time it opens, so its text always matches the current language.
+var _dialog_layer: CanvasLayer = null
 
 func _ready() -> void:
 	AudioManager.play_bgm("menu")
@@ -72,9 +73,10 @@ func _ready() -> void:
 	btn_leaderboard.visible = LeaderboardManager.is_supported() or OS.get_name() == "Android"
 	if Localization:
 		Localization.language_changed.connect(_on_language_changed)
-	# Cloud sync: ask PGS for the latest meta snapshot once on first arrival.
-	# Result comes back via _on_cloud_loaded; if a newer snapshot exists we
-	# prompt before overwriting local. No-op on non-Android / not-signed-in.
+	# Cloud sync: CloudSave loads and merges the PGS snapshot itself (it waits
+	# for sign-in). Asking again on each menu arrival is harmless — the merge
+	# is idempotent — and _on_cloud_loaded only repaints the labels.
+	# No-op on non-Android / not-signed-in.
 	var cs := get_node_or_null("/root/CloudSave")
 	if cs:
 		cs.cloud_loaded.connect(_on_cloud_loaded)
@@ -85,8 +87,8 @@ func _notification(what: int) -> void:
 		# 다이얼로그가 이미 떠 있으면 Back은 다이얼로그를 닫는 동작으로 매핑.
 		# (기존 AcceptDialog 시절엔 visible 가드로 빠져나가 다이얼로그가 닫히지 않는
 		#  버그가 있었음 — Back→Back 으로 메뉴에 갇히는 케이스 방지.)
-		if _quit_visible:
-			_close_quit_confirm()
+		if is_instance_valid(_dialog_layer):
+			_close_confirm()
 		else:
 			_show_quit_confirm()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
@@ -264,6 +266,7 @@ func _refresh() -> void:
 	btn_language.text = Localization.current_label()
 	btn_settings.text = Localization.tr_key("btn_settings")
 	btn_credits.text = Localization.tr_key("btn_credits_short")
+	_refresh_resume_cta()
 
 # Show "next upgrade ready" if any shop upgrade is affordable now, otherwise
 # "X gold to next upgrade" using the cheapest upgrade still below max. Falls
@@ -286,14 +289,23 @@ func _next_goal_text() -> String:
 	return Localization.tr_key("menu_next_goal_fmt") % (cheapest - GameData.gold)
 
 func _on_language_changed(_lang: String) -> void:
+	_close_confirm()
 	_refresh()
 
 func _on_play_pressed() -> void:
 	# A fresh "PLAY" press starts a new run — any in-progress save would be
-	# stale or for a different stage/character. Drop it so GameRoot doesn't
-	# silently resume into the wrong loadout.
-	if RunPersist.has_save():
-		RunPersist.clear()
+	# stale or for a different stage/character, so it has to go before
+	# GameRoot loads. That is the player's call, not ours: ask first.
+	if RunPersist.has_save() and not RunPersist.get_save_summary().is_empty():
+		_show_discard_confirm()
+		return
+	_start_new_run()
+
+func _start_new_run() -> void:
+	# Banks whatever the abandoned run had collected, then removes it (also
+	# sweeps an unreadable save file, where there is nothing to bank).
+	_close_confirm()
+	RunPersist.discard_and_bank_gold()
 	Transition.change_scene("res://scenes/main/GameRoot.tscn")
 
 func _on_resume_pressed() -> void:
@@ -386,38 +398,53 @@ func _refresh_resume_cta() -> void:
 	var seconds := int(summary.get("elapsed", 0))
 	_resume_label.text = Localization.tr_key("resume_run_info_fmt") % [stage_name, lvl, seconds / 60, seconds % 60]
 
-# --- Quit confirm dialog (Android Back at top level) ---
+# --- Confirm dialogs (quit app on Android Back / discard saved run) ---
 #
 # 게임 톤에 맞춰 PanelContainer + ButtonStyles 기반 커스텀 모달을 직접 그린다.
 # AcceptDialog는 OS-window 위젯이라 다른 메뉴와 시각적으로 어긋났음.
 # CanvasLayer로 분리해두면 메인 메뉴의 다른 입력을 자연스럽게 차단할 수 있다.
 
 func _show_quit_confirm() -> void:
-	if _quit_layer == null:
-		_build_quit_layer()
-	_quit_layer.visible = true
-	_quit_visible = true
+	_show_confirm(
+		Localization.tr_key("quit_confirm_title"), "",
+		Localization.tr_key("btn_quit_app"),
+		func(): get_tree().quit())
 
-func _close_quit_confirm() -> void:
-	if _quit_layer == null:
-		return
-	_quit_layer.visible = false
-	_quit_visible = false
+func _show_discard_confirm() -> void:
+	var summary := RunPersist.get_save_summary()
+	var seconds := int(summary.get("elapsed", 0))
+	var body: String = Localization.tr_key("resume_run_info_fmt") % [
+		Stages.display_name(String(summary.get("stage", ""))),
+		int(summary.get("level", 1)), seconds / 60, seconds % 60]
+	body += "\n" + Localization.tr_key("resume_run_discard")
+	var kept_gold := int(summary.get("unbanked_gold", 0))
+	if kept_gold > 0:
+		body += "\n" + Localization.tr_key("resume_run_discard_gold_fmt") % kept_gold
+	_show_confirm(
+		Localization.tr_key("resume_run_discard_title"), body,
+		Localization.tr_key("btn_start_new_run"),
+		_start_new_run)
 
-func _build_quit_layer() -> void:
-	_quit_layer = CanvasLayer.new()
-	_quit_layer.layer = 80
-	add_child(_quit_layer)
+func _close_confirm() -> void:
+	if is_instance_valid(_dialog_layer):
+		_dialog_layer.queue_free()
+	_dialog_layer = null
+
+func _show_confirm(title_text: String, body_text: String, confirm_text: String, on_confirm: Callable) -> void:
+	_close_confirm()
+	_dialog_layer = CanvasLayer.new()
+	_dialog_layer.layer = 80
+	add_child(_dialog_layer)
 	# 어두운 dim 배경 — 클릭은 흡수해서 메뉴 버튼이 동시 입력되지 않게 한다.
 	# 다만 dim 클릭만으로 닫히지는 않는다 (의도치 않은 dismiss 방지).
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_quit_layer.add_child(dim)
+	_dialog_layer.add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_quit_layer.add_child(center)
+	_dialog_layer.add_child(center)
 	var panel := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.078, 0.094, 0.137, 0.97)
@@ -432,42 +459,50 @@ func _build_quit_layer() -> void:
 	vbox.add_theme_constant_override("separation", 18)
 	panel.add_child(vbox)
 	var title := Label.new()
-	title.text = Localization.tr_key("quit_confirm_title")
+	title.text = title_text
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(title)
-	# 버튼 묶음 — "취소" 좌측, "종료" 우측 (한국 모바일에서 종료/확정 액션이
+	if body_text != "":
+		var body := Label.new()
+		body.name = "Body"
+		body.text = body_text
+		body.add_theme_font_size_override("font_size", 20)
+		body.add_theme_color_override("font_color", Color(0.85, 0.9, 1, 0.9))
+		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vbox.add_child(body)
+	# 버튼 묶음 — "취소" 좌측, 확정 액션 우측 (한국 모바일에서 종료/확정 액션이
 	# 우측에 놓이는 관습을 따름).
 	var btn_row := HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 14)
 	vbox.add_child(btn_row)
 	var btn_cancel := Button.new()
+	btn_cancel.name = "BtnCancel"
 	btn_cancel.text = Localization.tr_key("btn_cancel")
 	btn_cancel.custom_minimum_size = Vector2(0, 72)
 	btn_cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_cancel.add_theme_font_size_override("font_size", 24)
 	ButtonStyles.apply(btn_cancel, ButtonStyles.NEUTRAL)
-	btn_cancel.pressed.connect(_close_quit_confirm)
+	btn_cancel.pressed.connect(_close_confirm)
 	btn_row.add_child(btn_cancel)
-	var btn_quit := Button.new()
-	btn_quit.text = Localization.tr_key("btn_quit_app")
-	btn_quit.custom_minimum_size = Vector2(0, 72)
-	btn_quit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_quit.add_theme_font_size_override("font_size", 24)
-	ButtonStyles.apply(btn_quit, ButtonStyles.DEFEAT)
-	btn_quit.pressed.connect(func(): get_tree().quit())
-	btn_row.add_child(btn_quit)
+	var btn_confirm := Button.new()
+	btn_confirm.name = "BtnConfirm"
+	btn_confirm.text = confirm_text
+	btn_confirm.custom_minimum_size = Vector2(0, 72)
+	btn_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_confirm.add_theme_font_size_override("font_size", 24)
+	ButtonStyles.apply(btn_confirm, ButtonStyles.DEFEAT)
+	btn_confirm.pressed.connect(on_confirm)
+	btn_row.add_child(btn_confirm)
 
 # --- Cloud-save merge (Phase C) ---
 
 func _on_cloud_loaded(payload: Dictionary) -> void:
+	# CloudSave has already merged the snapshot into GameData
+	# (GameData.apply_cloud_payload) — only the labels need repainting.
 	if payload.is_empty():
 		return
-	# Auto-merge: gold = max, unlocks = union. This is "import what's better"
-	# semantics — strictly additive, never destroys local progress. A future
-	# patch can show a prompt for explicit overwrite, but the safe default
-	# avoids surprising the user when they sign in on a fresh device.
-	GameData.apply_cloud_payload(payload)
 	_refresh()
