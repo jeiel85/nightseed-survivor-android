@@ -27,6 +27,9 @@ var current_level: int = 1
 var kill_count: int = 0
 var session_gold: int = 0
 var _invincible_timer: float = 0.0
+# Signature passive node (null for characters without one). GameRoot/RunPersist
+# read it to save and restore the passive's mid-run state.
+var character_passive: CharacterPassive = null
 
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var aura: Polygon2D = $Visual/Aura
@@ -64,6 +67,7 @@ func _ready() -> void:
 		if passive_node:
 			add_child(passive_node)
 			passive_node.setup(self)
+			character_passive = passive_node
 
 func _create_starting_weapon(weapon_name: String) -> WeaponBase:
 	match weapon_name:
@@ -84,6 +88,12 @@ func _create_passive(id: String) -> CharacterPassive:
 	return null
 
 func _physics_process(delta: float) -> void:
+	if current_hp <= 0:
+		# Downed: no movement and no pickups during the half-second before the
+		# result panel — an XP gem collected here would open the level-up cards
+		# underneath it. revive() puts HP back above 0 and this resumes.
+		velocity = Vector2.ZERO
+		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if input.is_zero_approx():
 		input = TouchInput.move_vector
@@ -150,6 +160,7 @@ func apply_damage(amount: int) -> void:
 	current_hp = maxi(current_hp - amount, 0)
 	_invincible_timer = invincible_duration
 	AudioManager.play("damage", -4.0)
+	Haptics.buzz(Haptics.HIT_MS)
 	hp_changed.emit(current_hp, max_hp)
 	if current_hp <= 0:
 		died.emit()

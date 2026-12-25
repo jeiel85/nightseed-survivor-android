@@ -34,6 +34,7 @@ const STRINGS: Dictionary = {
 	"btn_back_to_menu":    {"en": "← Back to Menu", "ko": "← 메뉴로"},
 	"story_title":         {"en": "Story", "ko": "스토리"},
 	"story_hint":          {"en": "Read unlocked chronicle chapters and their battle records.", "ko": "해금한 장부 챕터와 전투 기록을 읽을 수 있습니다."},
+	"story_locked":        {"en": "LOCKED", "ko": "잠김"},
 	"story_locked_long":   {"en": "Locked — unlock this stage to read its story.", "ko": "이 스테이지를 해금하면 이야기가 열립니다."},
 	"story_locked_prev_stage_fmt": {"en": "Unlocks after clearing %s.", "ko": "「%s」 클리어 후 해금됩니다."},
 	"story_locked_clear_required": {"en": "Clear this stage to reveal the remaining fragment.", "ko": "이 스테이지를 클리어하면 남은 조각이 열립니다."},
@@ -118,6 +119,7 @@ const STRINGS: Dictionary = {
 	"label_cost_fmt":      {"en": "Cost:  %d", "ko": "비용:  %d"},
 	"label_lv_fmt":        {"en": "Lv  %d", "ko": "Lv  %d"},
 	"label_start_fmt":     {"en": "Start:  %s", "ko": "시작 무기:  %s"},
+	"char_stat_summary_fmt": {"en": "HP %d  ·  SPD %d  ·  CD x%.2f  ·  Magnet %d", "ko": "HP %d  ·  속도 %d  ·  쿨다운 x%.2f  ·  자력 %d"},
 	"stage_duration_fmt":  {"en": "Duration: %d:%02d   ·   %d waves", "ko": "시간: %d:%02d   ·   %d 웨이브"},
 
 	# --- Difficulty ---
@@ -160,9 +162,14 @@ const STRINGS: Dictionary = {
 	"weapon_star_needle": {"en": "Star Needle", "ko": "별의 침"},
 	"weapon_desc_moon_dagger": {"en": "Auto-fires at nearest enemy", "ko": "가장 가까운 적에게 자동 발사"},
 	"weapon_desc_spirit_orb":  {"en": "Orbiting damage orbs", "ko": "공전하며 데미지를 주는 구체"},
-	"weapon_desc_fire_wisp":   {"en": "Random area explosions", "ko": "무작위 지역 폭발"},
+	"weapon_desc_fire_wisp":   {"en": "Explosions on enemy clusters", "ko": "적이 몰린 곳에 폭발"},
 	"weapon_desc_thorn_ring":  {"en": "Burst of radial spikes", "ko": "방사형 가시 폭발"},
 	"weapon_desc_star_needle": {"en": "Spread needle volley", "ko": "퍼지는 침 일제발사"},
+	# Evolved forms (Evolutions.RULES name_key / desc_key)
+	"evo_crescent_storm_name": {"en": "Crescent Storm", "ko": "초승달 폭풍"},
+	"evo_crescent_storm_desc": {"en": "3-dagger fan + bonus damage", "ko": "단검 3개를 부채꼴로 발사 · 피해 증가"},
+	"evo_eternal_halo_name":   {"en": "Eternal Halo", "ko": "영원의 헤일로"},
+	"evo_eternal_halo_desc":   {"en": "Twin halo of orbs, bigger orbit", "ko": "구체가 두 배로 늘고 궤도가 넓어짐"},
 
 	# --- Passives ---
 	"passive_swift_boots_name":  {"en": "Swift Boots", "ko": "신속의 부츠"},
@@ -175,6 +182,12 @@ const STRINGS: Dictionary = {
 	"passive_battle_focus_desc": {"en": "All cooldowns -8%", "ko": "모든 쿨다운 -8%"},
 	"passive_power_core_name":   {"en": "Power Core", "ko": "파워 코어"},
 	"passive_power_core_desc":   {"en": "All damage +15%", "ko": "모든 데미지 +15%"},
+	# Per-level gain line on the level-up card
+	"passive_swift_boots_per_level":  {"en": "+20 SPD", "ko": "이동속도 +20"},
+	"passive_magnet_charm_per_level": {"en": "+40 XP radius", "ko": "수집 범위 +40"},
+	"passive_iron_heart_per_level":   {"en": "+20 Max HP", "ko": "최대 HP +20"},
+	"passive_battle_focus_per_level": {"en": "-8% CD", "ko": "쿨다운 -8%"},
+	"passive_power_core_per_level":   {"en": "+15% DMG", "ko": "데미지 +15%"},
 
 	# --- Shop upgrade names + descs (per-level shop) ---
 	"shop_swift_boots_desc":  {"en": "Move Speed +12 per level", "ko": "이동속도 +12/레벨"},
@@ -238,10 +251,31 @@ const STRINGS: Dictionary = {
 	"settings_sfx":         {"en": "SFX",      "ko": "효과음"},
 	"settings_vibration":   {"en": "Vibration","ko": "진동"},
 
+	# --- Credits (v0.38.0) ---
+	"credits_title":          {"en": "NIGHTSEED SURVIVOR", "ko": "잔불의 밤"},
+	"credits_art_header":     {"en": "★ ART", "ko": "★ 그림"},
+	"credits_art_body":       {"en": "Pixel art: made with OpenAI Codex image generation.\nOrb projectile sprite: Kenney — Tiny Dungeon (CC0 1.0).", "ko": "픽셀 아트: OpenAI Codex 이미지 생성으로 제작\n구체 투사체 스프라이트: Kenney Tiny Dungeon (CC0 1.0)"},
+	"credits_font_header":    {"en": "★ FONT", "ko": "★ 글꼴"},
+	"credits_font_body":      {"en": "Galmuri 11 — SIL Open Font License 1.1", "ko": "Galmuri 11 — SIL Open Font License 1.1"},
+	"credits_engine_header":  {"en": "★ ENGINE", "ko": "★ 엔진"},
+	"credits_engine_body":    {"en": "Godot Engine %s\ngodotengine.org — MIT License", "ko": "Godot Engine %s\ngodotengine.org — MIT 라이선스"},
+	"credits_libs_header":    {"en": "★ OPEN SOURCE", "ko": "★ 오픈소스"},
+	"credits_libs_body":      {"en": "Godot AdMob Plugin (Poing Studios) — MIT\nGodot Play Game Services 3.1.0 (Jacob Ibáñez Sánchez) — MIT\ncoi-serviceworker (gzuidhof) — MIT, web build only", "ko": "Godot AdMob Plugin (Poing Studios) — MIT\nGodot Play Game Services 3.1.0 (Jacob Ibáñez Sánchez) — MIT\ncoi-serviceworker (gzuidhof) — MIT, 웹 빌드 전용"},
+	"credits_audio_header":   {"en": "★ AUDIO", "ko": "★ 소리"},
+	"credits_audio_body":     {"en": "All sound effects and music are synthesized at runtime. No external audio assets.", "ko": "효과음과 음악은 모두 실행 중에 합성합니다. 외부 오디오 자산은 없습니다."},
+	"credits_game_header":    {"en": "★ GAME", "ko": "★ 게임"},
+	"credits_game_body":      {"en": "Code & design: jeiel85\nSource: github.com/jeiel85/nightseed-survivor-android", "ko": "코드·디자인: jeiel85\n소스: github.com/jeiel85/nightseed-survivor-android"},
+	"credits_privacy_header": {"en": "★ PRIVACY", "ko": "★ 개인정보"},
+	"credits_privacy_body":   {"en": "The Android build shows optional rewarded ads (Google AdMob) and can sign in to Google Play Games for leaderboards and cloud save.", "ko": "Android 빌드는 선택형 보상 광고(Google AdMob)를 보여 주며, 리더보드와 클라우드 저장을 위해 Google Play Games에 로그인할 수 있습니다."},
+	"credits_privacy_btn":    {"en": "Privacy Policy", "ko": "개인정보처리방침"},
+
 	# --- Run resume / cloud save (v0.29.0) ---
 	"btn_resume_run":       {"en": "▶ Continue run", "ko": "▶ 이어하기"},
 	"resume_run_info_fmt":  {"en": "%s · Lv.%d · %d:%02d", "ko": "%s · Lv.%d · %d:%02d"},
-	"resume_run_discard":   {"en": "Start a new run will discard your saved run.", "ko": "새 게임을 시작하면 이어하기 데이터는 삭제됩니다."},
+	"resume_run_discard":   {"en": "Starting a new run discards this saved run.", "ko": "새 게임을 시작하면 이어하기 데이터는 삭제됩니다."},
+	"resume_run_discard_title": {"en": "Start a new run?", "ko": "새 게임을 시작할까요?"},
+	"resume_run_discard_gold_fmt": {"en": "The %d gold it collected is kept.", "ko": "그 판에서 모은 골드 %d는 적립됩니다."},
+	"btn_start_new_run":    {"en": "New run", "ko": "새 게임"},
 	"cloud_save_title":     {"en": "Cloud save found", "ko": "클라우드 저장 발견"},
 	"cloud_save_msg":       {"en": "A newer cloud save was found. Use it?", "ko": "더 최신인 클라우드 저장이 있습니다. 사용할까요?"},
 	"btn_use_cloud":        {"en": "Use Cloud", "ko": "클라우드 사용"},

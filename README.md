@@ -125,6 +125,15 @@ $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = "<password>"
 |---|---|
 | `main` push | Android / Windows / Linux / Web 빌드, GitHub Pages 배포 |
 | `v*` tag push | 빌드 후 GitHub Release 생성 및 산출물 첨부 |
+| pull request | [tests.yml](.github/workflows/tests.yml) — 헤드리스 스모크와 검증 스크립트만 실행 (export 없음) |
+
+같은 검사를 로컬에서 돌리려면 (Godot 4.7.2 필요):
+
+```bash
+bash scripts/run_headless_tests.sh <godot 실행 파일> all
+```
+
+`godot/tests/verify_save_resume.gd`(저장 파일, 클라우드 병합, 이어하기 왕복), `verify_ui_wiring.gd`, `sim_afk_run.gd`를 돌리고 스크립트 오류가 하나라도 찍히면 실패합니다.
 
 릴리즈 생성:
 

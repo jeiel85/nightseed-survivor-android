@@ -17,13 +17,20 @@ extends Node
 ##   - load_save() reads the file for GameRoot to apply during _ready()
 
 const SAVE_PATH := "user://run_save.json"
+# Schema 1 is still the only layout. Fields added since (character_passive,
+# boss_defeated, pending_level_ups) are optional and read with defaults, so
+# saves written by older builds keep loading.
 const SCHEMA_VERSION := 1
+
+# Where the run save lives. A variable so headless tests can point it at a
+# scratch file instead of the player's real save.
+var save_path: String = SAVE_PATH
 
 var _pending: Dictionary = {}
 var _has_disk_save: bool = false
 
 func _ready() -> void:
-	_has_disk_save = FileAccess.file_exists(SAVE_PATH)
+	_has_disk_save = SaveFile.exists(save_path)
 
 # --- Public API ---
 
@@ -31,18 +38,13 @@ func has_save() -> bool:
 	return _has_disk_save
 
 func load_save() -> Dictionary:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return {}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not f:
-		return {}
-	var txt := f.get_as_text()
-	f.close()
-	var parsed = JSON.parse_string(txt)
-	if not (parsed is Dictionary):
+	var parsed: Dictionary = SaveFile.read_json_dict(save_path)
+	if parsed.is_empty():
 		return {}
 	if int(parsed.get("schema", 0)) != SCHEMA_VERSION:
-		# Future migration point. For now, treat older saves as invalid.
+		# Future migration point. For now, treat other schemas as invalid.
+		return {}
+	if not (parsed.get("player", null) is Dictionary):
 		return {}
 	return parsed
 
@@ -57,6 +59,13 @@ func capture_from(root: Node2D) -> void:
 	var wave_manager = root.get("wave_manager")
 	if player == null or wave_manager == null:
 		return
+	var passive_state: Dictionary = {}
+	if is_instance_valid(player.character_passive):
+		passive_state = player.character_passive.get_state()
+	var level_up_ui = root.get("level_up_ui")
+	var pending_level_ups: int = 0
+	if is_instance_valid(level_up_ui):
+		pending_level_ups = int(level_up_ui.get_pending_count())
 	_pending = {
 		"schema": SCHEMA_VERSION,
 		"saved_at": Time.get_unix_time_from_system(),
@@ -72,7 +81,12 @@ func capture_from(root: Node2D) -> void:
 			"passive_damage_mult": float(player.weapon_manager.passive_damage_mult),
 			"passive_cooldown_mult": float(player.weapon_manager.passive_cooldown_mult),
 		},
+		"character_passive": passive_state,
 		"wave_elapsed": float(wave_manager._elapsed),
+		"boss_defeated": bool(wave_manager.boss_defeated),
+		# Level-ups earned but not yet chosen (cards were on screen or queued
+		# when the run was saved). Re-offered on resume.
+		"pending_level_ups": pending_level_ups,
 		"survival_time": float(root._survival_time),
 		"run_flags": {
 			"damage_taken_at_lv5": bool(root._run_damage_taken_at_lv5),
@@ -81,6 +95,7 @@ func capture_from(root: Node2D) -> void:
 			"boss_killed":         bool(root._run_boss_killed),
 			"revive_used":         bool(root._revive_used),
 			"double_gold_used":    bool(root._double_gold_used),
+			"banked_gold":         int(root._banked_gold),
 			"newly_unlocked":      (root._newly_unlocked_achievements as Array).duplicate(),
 		},
 	}
@@ -88,21 +103,15 @@ func capture_from(root: Node2D) -> void:
 func commit() -> bool:
 	if _pending.is_empty():
 		return false
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not f:
+	if not SaveFile.write_json(save_path, _pending):
 		return false
-	f.store_string(JSON.stringify(_pending))
-	f.close()
 	_has_disk_save = true
 	return true
 
 func clear() -> void:
 	_pending.clear()
 	_has_disk_save = false
-	if FileAccess.file_exists(SAVE_PATH):
-		var d := DirAccess.open("user://")
-		if d:
-			d.remove("run_save.json")
+	SaveFile.remove(save_path)
 
 # --- Capture helpers ---
 
@@ -128,11 +137,15 @@ func _capture_weapons(wm) -> Array:
 		arr.append({
 			"name": String(w.weapon_name),
 			"level": int(w.level),
+			"evolved": bool(w.evolved),
+			# Informational only: restore replays upgrade()/evolve() from
+			# `level` + `evolved` (WeaponBase.restore_progress), which also
+			# rebuilds orb/spike/needle counts and explosion size. The
+			# multipliers are recomputed from passives on resume.
 			"base_damage": int(w.base_damage),
 			"base_cooldown": float(w.base_cooldown),
 			"damage_multiplier": float(w.damage_multiplier),
 			"cooldown_multiplier": float(w.cooldown_multiplier),
-			"evolved": bool(w.evolved),
 		})
 	return arr
 
@@ -149,4 +162,30 @@ func get_save_summary() -> Dictionary:
 		"stage": String(save.get("stage", "")),
 		"level": int(player.get("current_level", 1)),
 		"elapsed": int(save.get("survival_time", 0.0)),
+		"unbanked_gold": unbanked_gold(save),
 	}
+
+# Gold the saved run collected that has not reached GameData yet. A run that
+# hit the result panel banks its gold there; if the player then revived and
+# saved, only the part earned since (and the Double Gold bonus, if it was
+# claimed) is still owed.
+static func unbanked_gold(save: Dictionary) -> int:
+	var player = save.get("player", {})
+	var flags = save.get("run_flags", {})
+	if not (player is Dictionary) or not (flags is Dictionary):
+		return 0
+	var owed: int = maxi(int(player.get("session_gold", 0)), 0)
+	if bool(flags.get("double_gold_used", false)):
+		owed *= 2
+	return maxi(owed - maxi(int(flags.get("banked_gold", 0)), 0), 0)
+
+# Drops the saved run but banks the gold it had collected, so choosing to
+# start over doesn't also throw away what the abandoned run earned. Returns
+# the amount banked.
+func discard_and_bank_gold() -> int:
+	var summary := get_save_summary()
+	var banked: int = int(summary.get("unbanked_gold", 0))
+	clear()
+	if banked > 0:
+		GameData.add_gold(banked)
+	return banked

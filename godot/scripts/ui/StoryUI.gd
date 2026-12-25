@@ -292,7 +292,7 @@ func _add_locked_body(vbox: VBoxContainer, stage_id: String) -> void:
 		vbox.add_child(icon)
 
 	var lock_label := Label.new()
-	lock_label.text = "LOCKED"
+	lock_label.text = Localization.tr_key("story_locked")
 	lock_label.custom_minimum_size = Vector2(0, 36 if lock_texture != null else 58)
 	lock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

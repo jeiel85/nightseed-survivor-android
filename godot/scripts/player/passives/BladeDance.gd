@@ -43,6 +43,23 @@ func _process(delta: float) -> void:
 		_stacks = 0
 		_refresh_damage()
 
+func get_state() -> Dictionary:
+	return {
+		"stacks": _stacks,
+		"stack_remaining": _stack_remaining,
+		"kill_progress": _kill_progress,
+	}
+
+func apply_state(state: Dictionary) -> void:
+	_stacks = clampi(int(state.get("stacks", 0)), 0, MAX_STACKS)
+	_stack_remaining = clampf(float(state.get("stack_remaining", 0.0)), 0.0, STACK_DURATION)
+	if _stack_remaining <= 0.0:
+		_stacks = 0
+	_kill_progress = clampi(int(state.get("kill_progress", 0)), 0, KILLS_PER_STACK - 1)
+	# The restored kill total is not a streak — count new kills from here.
+	_prev_kill_count = player.kill_count
+	_refresh_damage()
+
 func _refresh_damage() -> void:
 	weapon_manager.passive_damage_mult = 1.0 + float(_stacks) * PER_STACK_BONUS
 	weapon_manager._refresh_weapon_multipliers()

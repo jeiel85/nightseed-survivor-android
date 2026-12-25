@@ -61,13 +61,14 @@ func _make_card(key: String) -> PanelContainer:
 	info.add_child(desc_lbl)
 
 	var stats_lbl := Label.new()
-	stats_lbl.text = Localization.tr_key("label_start_fmt") % data["starting_weapon"]
+	stats_lbl.text = Localization.tr_key("label_start_fmt") % LevelUpUI.weapon_display_name(String(data["starting_weapon"]))
 	stats_lbl.add_theme_font_size_override("font_size", 18)
 	stats_lbl.add_theme_color_override("font_color", data["color"])
 	info.add_child(stats_lbl)
 
 	var stat_summary := Label.new()
 	stat_summary.text = Characters.stat_summary(key)
+	stat_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stat_summary.add_theme_font_size_override("font_size", 16)
 	info.add_child(stat_summary)
 

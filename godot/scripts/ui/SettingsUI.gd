@@ -84,9 +84,8 @@ func _on_sfx_changed(v: float) -> void:
 func _on_vibration_toggled(on: bool) -> void:
 	GameData.vibration_enabled = on
 	GameData.save_data()
-	# 체감용 한 번 진동 — 토글 ON일 때만, 그리고 단말이 지원할 때만.
-	if on and OS.has_feature("mobile"):
-		Input.vibrate_handheld(40)
+	# 체감용 한 번 진동 — 토글 ON일 때만 (Haptics가 설정값을 확인한다).
+	Haptics.buzz(Haptics.PREVIEW_MS)
 
 func _on_language_changed(_lang: String) -> void:
 	_apply_localized_text()

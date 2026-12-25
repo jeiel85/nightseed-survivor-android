@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy Policy — 밤의 씨앗: 서바이버 (Nightseed Survivor)</title>
+<title>개인정보처리방침 — 잔불의 밤 (Nightseed Survivor)</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", sans-serif;
          max-width: 720px; margin: 0 auto; padding: 32px 20px 80px;
@@ -23,83 +23,123 @@
 
 <div class="lang-switch"><a href="#ko">한국어</a> · <a href="#en">English</a></div>
 
-<h1 id="ko">개인정보 처리방침 (밤의 씨앗: 서바이버)</h1>
+<h1 id="ko">개인정보처리방침 — 잔불의 밤 (Nightseed Survivor)</h1>
 
-<p><strong>요약:</strong> 밤의 씨앗: 서바이버는 어떠한 개인정보도 수집·저장·공유·전송하지 않습니다.</p>
+<p><strong>요약:</strong> 개발자는 서버를 운영하지 않고, 이용자의 개인정보를 직접 수집하거나 보관하지 않습니다. 다만 <strong>Android 앱</strong>에는 Google의 두 서비스 — 보상형 광고(Google AdMob)와 Google Play Games(로그인·리더보드·클라우드 저장) — 가 들어 있고, 이 서비스를 쓰는 과정에서 Google이 광고 ID 같은 기기 정보와 Play Games 계정 정보를 처리합니다. 웹·Windows·Linux 빌드에는 광고와 Play Games가 없습니다.</p>
 
-<h2>1. 수집하는 정보</h2>
-<p>없음. 본 앱은 사용자 식별 정보, 위치, 연락처, 사진, 마이크/카메라, 클립보드, 광고 ID 등 어떤 종류의 데이터도 수집하지 않습니다.</p>
+<h2>1. 개발자가 직접 수집하는 정보</h2>
+<p>없습니다. 이 게임에는 개발자가 운영하는 서버, 자체 회원 계정, 자체 분석 도구가 없습니다. 이름·이메일·연락처·위치·사진·마이크·카메라 정보를 묻거나 읽지 않습니다.</p>
 
-<h2>2. 저장되는 정보</h2>
-<p>다음 항목만 <strong>사용자 기기 로컬</strong>에 저장됩니다 (Android <code>user://save_data.json</code>):</p>
+<h2>2. 기기에 저장되는 정보</h2>
+<p>게임 진행은 기기 안의 앱 전용 저장 공간에 파일로 저장됩니다.</p>
 <ul>
-  <li>게임 진행 상태: 누적 골드, 영구 업그레이드 레벨, 해금된 캐릭터·스테이지, 업적</li>
-  <li>설정: 선택한 캐릭터·스테이지·난이도, 언어 설정</li>
+  <li><code>save_data.json</code> (과 그 백업 <code>save_data.json.bak</code>): 누적 골드, 영구 강화 레벨, 해금한 캐릭터·스테이지, 스테이지 클리어 기록, 업적, 선택한 캐릭터·스테이지·난이도, 언어·음량·진동 설정</li>
+  <li><code>run_save.json</code> (과 그 백업): 진행 중인 한 판의 상태 — 이어하기용이며 그 판이 끝나면 지워집니다</li>
 </ul>
-<p>이 데이터는 서버로 전송되지 않으며, 앱 삭제 시 함께 삭제됩니다.</p>
+<p>이 파일들은 개발자에게 전송되지 않습니다. 앱 데이터를 지우거나 앱을 삭제하면 함께 지워집니다. Play Games 클라우드 저장을 쓰는 경우의 사본은 4항을 보세요.</p>
 
-<h2>3. 네트워크 통신</h2>
-<p>본 앱은 인터넷에 연결하지 않으며, 외부 서버와 어떠한 통신도 수행하지 않습니다. 오프라인에서 완전하게 동작합니다.</p>
-<p>예외: 향후 Google Play Games Services 리더보드 기능이 활성화되면, Google이 제공하는 인증·점수 동기화 기능에 한해 Google과의 통신이 발생할 수 있습니다 (현재 비활성 상태). 이 경우의 데이터 처리는 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 따릅니다.</p>
+<h2>3. 광고 (Android 앱)</h2>
+<p>Android 앱은 Google Mobile Ads SDK(AdMob)를 사용합니다.</p>
+<ul>
+  <li>광고는 <strong>보상형 광고</strong>뿐입니다. 결과 화면에서 "부활"이나 "골드 2배" 버튼을 직접 눌렀을 때만 재생되고, 배너나 자동으로 뜨는 전면 광고는 없습니다. 광고를 보지 않아도 게임을 끝까지 할 수 있습니다.</li>
+  <li>광고를 미리 준비하기 위해, 앱을 실행하면 SDK가 Google 서버와 통신합니다 (광고를 한 번도 보지 않아도 마찬가지입니다).</li>
+  <li>이 과정에서 Google은 광고 ID, IP 주소(대략적인 위치 추정에 쓰일 수 있음), 기기·앱 정보, 광고 시청·클릭 기록, 진단 정보를 수집·처리할 수 있습니다. 자세한 내용은 <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Google Mobile Ads SDK의 데이터 공개 안내</a>와 <a href="https://policies.google.com/technologies/partner-sites">Google이 파트너 앱의 정보를 사용하는 방법</a>, <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 참고하세요.</li>
+  <li>광고 ID는 Android 설정의 Google 광고 메뉴에서 재설정하거나 삭제할 수 있습니다 (메뉴 위치는 기기마다 다릅니다).</li>
+  <li>앱 안에 별도의 광고 동의 화면은 없습니다.</li>
+  <li>v0.38.0 현재 배포 중인 빌드는 Google이 제공하는 <strong>테스트 광고</strong>만 요청합니다. 실제 광고로 바뀌면 이 문서를 갱신합니다.</li>
+</ul>
 
-<h2>4. 광고·분석</h2>
-<p>광고 SDK, 분석 SDK, 추적 픽셀이 일체 포함되지 않습니다.</p>
+<h2>4. Google Play Games (Android 앱)</h2>
+<p>Android 앱은 Google Play Games 서비스를 사용합니다. 앱을 실행하면 Play Games 로그인 상태를 확인하고, 로그인돼 있을 때만 아래 기능이 동작합니다.</p>
+<ul>
+  <li><strong>리더보드:</strong> 한 판이 끝나면 처치 수·획득 골드·생존 시간·난이도로 계산한 점수를 Play Games 리더보드에 제출합니다. 리더보드에는 Play Games 프로필(게이머 이름·아바타)이 표시될 수 있습니다.</li>
+  <li><strong>클라우드 저장:</strong> 재설치 때 복원할 수 있도록 메타 진행(골드, 영구 강화, 해금한 캐릭터·스테이지, 클리어 기록, 업적, 선택한 캐릭터·스테이지·난이도)을 Play Games 저장된 게임(스냅샷)에 보관합니다. 진행 중인 한 판의 상태는 올리지 않습니다.</li>
+</ul>
+<p>이 데이터는 이용자의 Google 계정에 연결되어 Google이 보관하며, 개발자는 개별 이용자의 계정 정보나 저장 내용에 접근하지 않습니다. Play Games에 로그인하지 않으면 전송되지 않습니다. 저장된 데이터는 Play Games 앱의 설정(계정 및 데이터 삭제)에서 게임별로 지울 수 있습니다. Google의 처리 방식은 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 따릅니다.</p>
 
-<h2>5. 인앱 결제</h2>
-<p>인앱 결제 없음 (전체 무료).</p>
+<h2>5. 네트워크 통신</h2>
+<p>개발자의 서버와는 통신하지 않습니다. Android 앱은 3·4항의 Google 서비스와만 통신하고, 인터넷이 없어도 게임 자체는 그대로 할 수 있습니다 (광고·리더보드·클라우드 저장만 동작하지 않습니다).</p>
+<p>웹 빌드는 GitHub Pages에서 제공되므로 접속할 때 GitHub가 IP 주소 같은 접속 기록을 처리합니다 (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a>). 웹 빌드의 저장 데이터는 브라우저 저장소에만 남습니다.</p>
 
-<h2>6. 어린이 사용</h2>
-<p>본 앱은 만 10세 이상에 적합한 콘텐츠를 포함하며, 어린이의 개인정보를 별도로 수집하지 않습니다.</p>
+<h2>6. 인앱 결제</h2>
+<p>없습니다.</p>
 
-<h2>7. 권한</h2>
-<p>Android 앱이 요청하는 권한: <strong>없음.</strong></p>
-<p>인터넷·위치·저장소·연락처·진동(VIBRATE)·화면 켜기(WAKE_LOCK) 등 어떠한 권한도 요청하지 않습니다. 앱은 자체 샌드박스 안에서만 동작합니다.</p>
+<h2>7. 권한 (Android 앱)</h2>
+<ul>
+  <li>인터넷 접속·네트워크 상태 확인 — 광고와 Play Games에 사용</li>
+  <li>광고 ID (<code>com.google.android.gms.permission.AD_ID</code>) — Google Mobile Ads SDK가 추가</li>
+  <li>진동 (<code>VIBRATE</code>) — 설정의 "진동"을 켰을 때 피격·레벨업·보스 등장에 사용 (v0.38.0부터)</li>
+</ul>
+<p>이 밖에 Google 라이브러리가 스스로 선언하는 기술적 권한이 포함될 수 있습니다. 설치된 버전의 정확한 목록은 Google Play 앱 페이지의 "권한" 항목에서 확인할 수 있습니다. 위치·연락처·사진·카메라·마이크·저장소 권한은 요청하지 않습니다.</p>
 
-<h2>8. 문의</h2>
-<p>본 정책에 대한 문의는 다음 GitHub 저장소의 Issues로 접수해주세요:</p>
+<h2>8. 어린이</h2>
+<p>개발자는 나이를 묻지 않으며 어린이의 개인정보를 따로 수집하지 않습니다. 광고와 Play Games에서 Google이 처리하는 정보는 3·4항과 같습니다.</p>
+
+<h2>9. 변경과 문의</h2>
+<p>앱이 다루는 정보가 달라지면 이 문서를 고치고 아래 날짜를 바꿉니다. 문의는 GitHub 저장소의 Issues로 받습니다:</p>
 <p><a href="https://github.com/jeiel85/nightseed-survivor-android/issues">https://github.com/jeiel85/nightseed-survivor-android/issues</a></p>
 
-<p class="meta">최종 갱신: 2026-05-12 · 적용 버전: v0.15.0 이상</p>
+<p class="meta">최종 갱신: 2026-12-26 · 적용 버전: v0.38.0 이상 (광고와 Play Games는 그 이전 버전부터 Android 앱에 들어 있었습니다)</p>
 
 <hr style="margin: 60px 0; border: 0; border-top: 1px solid #2a2a3c;">
 
-<h1 id="en">Privacy Policy (밤의 씨앗: 서바이버 / Nightseed Survivor)</h1>
+<h1 id="en">Privacy Policy — Nightseed Survivor (잔불의 밤)</h1>
 
-<p><strong>TL;DR:</strong> 밤의 씨앗: 서바이버 (Nightseed Survivor) does not collect, store, share, or transmit any personal data.</p>
+<p><strong>Summary:</strong> The developer runs no servers and does not collect or keep your personal data. The <strong>Android app</strong>, however, includes two Google services — rewarded ads (Google AdMob) and Google Play Games (sign-in, leaderboards, cloud save) — and Google processes device information such as the advertising ID and your Play Games account information when they are used. The web, Windows and Linux builds contain neither ads nor Play Games.</p>
 
-<h2>1. Data we collect</h2>
-<p>None. The app does not collect any user identification, location, contacts, photos, microphone/camera, clipboard, or advertising ID data.</p>
+<h2>1. Data the developer collects</h2>
+<p>None. The game has no developer-run server, no account system of its own and no analytics of its own. It does not ask for or read your name, email, contacts, location, photos, microphone or camera.</p>
 
-<h2>2. Data stored locally</h2>
-<p>Only the following is stored on your device (Android <code>user://save_data.json</code>):</p>
+<h2>2. Data stored on your device</h2>
+<p>Progress is kept as files in the app's private storage.</p>
 <ul>
-  <li>Game progress: gold balance, permanent upgrade levels, unlocked characters/stages, achievements</li>
-  <li>Settings: selected character/stage/difficulty, language</li>
+  <li><code>save_data.json</code> (and its backup <code>save_data.json.bak</code>): gold balance, permanent upgrade levels, unlocked characters and stages, stage clear records, achievements, selected character/stage/difficulty, language, volume and vibration settings</li>
+  <li><code>run_save.json</code> (and its backup): the state of a run in progress, used for "Continue run" and removed when that run ends</li>
 </ul>
-<p>This data never leaves your device and is deleted when the app is uninstalled.</p>
+<p>These files are not sent to the developer. They are removed when you clear the app's data or uninstall it. For the copy kept by Play Games cloud save, see section 4.</p>
 
-<h2>3. Network</h2>
-<p>The app does not connect to the internet and does not communicate with any external server. It is fully offline.</p>
-<p>Exception: If Google Play Games Services leaderboards are activated in a future version, Google may receive authentication and score data per their own data handling. Coverage falls under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Currently inactive.</p>
+<h2>3. Ads (Android app)</h2>
+<p>The Android app uses the Google Mobile Ads SDK (AdMob).</p>
+<ul>
+  <li>The only ads are <strong>rewarded ads</strong>. One plays only when you tap "Revive" or "Double Gold" on the result screen. There are no banners and no ads that open by themselves, and the game can be completed without watching any.</li>
+  <li>To have an ad ready, the SDK contacts Google's servers when the app starts, even if you never watch an ad.</li>
+  <li>In doing so Google may collect and process the advertising ID, IP address (which can be used to estimate general location), device and app information, ad views and clicks, and diagnostics. See <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Google's data disclosure for the Mobile Ads SDK</a>, <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from apps that use its services</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
+  <li>You can reset or delete the advertising ID in the Google ads menu of Android settings (its location differs between devices).</li>
+  <li>The app has no separate ad-consent screen.</li>
+  <li>As of v0.38.0 the distributed build requests Google's <strong>test ads</strong> only. This document will be updated when real ads are enabled.</li>
+</ul>
 
-<h2>4. Ads / Analytics</h2>
-<p>No ad SDKs, no analytics SDKs, no tracking pixels.</p>
+<h2>4. Google Play Games (Android app)</h2>
+<p>The Android app uses Google Play Games services. When the app starts it checks whether you are signed in to Play Games; the features below work only while you are.</p>
+<ul>
+  <li><strong>Leaderboards:</strong> when a run ends, a score computed from kills, gold, survival time and difficulty is submitted to a Play Games leaderboard. Leaderboards may show your Play Games profile (gamer name and avatar).</li>
+  <li><strong>Cloud save:</strong> so progress can be restored after a reinstall, meta progress (gold, permanent upgrades, unlocked characters and stages, clear records, achievements, selected character/stage/difficulty) is stored as a Play Games saved game (snapshot). The state of a run in progress is not uploaded.</li>
+</ul>
+<p>This data is tied to your Google account and held by Google; the developer does not access any individual player's account information or saved data. Nothing is sent if you are not signed in to Play Games. You can delete the stored data per game in the Play Games app settings (delete Play Games account &amp; data). Google's handling is covered by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 
-<h2>5. In-app purchases</h2>
-<p>None. The game is free in its entirety.</p>
+<h2>5. Network</h2>
+<p>The app never talks to a developer server. The Android app communicates only with the Google services in sections 3 and 4, and the game itself plays the same without a connection (only ads, leaderboards and cloud save stop working).</p>
+<p>The web build is served from GitHub Pages, so GitHub processes access records such as your IP address when you open it (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>). The web build's save data stays in browser storage.</p>
 
-<h2>6. Children</h2>
-<p>Content is suitable for ages 10+. We do not knowingly collect data from children.</p>
+<h2>6. In-app purchases</h2>
+<p>None.</p>
 
-<h2>7. Permissions</h2>
-<p>Android permissions requested: <strong>none.</strong></p>
-<p>The app does not request internet, location, storage, contacts, vibration (VIBRATE), or wake-lock (WAKE_LOCK) permissions. It runs entirely within its own sandbox.</p>
+<h2>7. Permissions (Android app)</h2>
+<ul>
+  <li>Internet access and network state — used by ads and Play Games</li>
+  <li>Advertising ID (<code>com.google.android.gms.permission.AD_ID</code>) — added by the Google Mobile Ads SDK</li>
+  <li>Vibration (<code>VIBRATE</code>) — used for hits, level-ups and the boss warning when "Vibration" is on in Settings (from v0.38.0)</li>
+</ul>
+<p>Google's libraries may declare further technical permissions of their own. The exact list for the installed version is shown under "Permissions" on the app's Google Play page. The app does not request location, contacts, photos, camera, microphone or storage permissions.</p>
 
-<h2>8. Contact</h2>
-<p>For inquiries please file an issue on the GitHub repository:</p>
+<h2>8. Children</h2>
+<p>The developer does not ask for your age and does not separately collect children's personal data. What Google processes for ads and Play Games is described in sections 3 and 4.</p>
+
+<h2>9. Changes and contact</h2>
+<p>When what the app handles changes, this document and the date below are updated. For questions, please open an issue on the GitHub repository:</p>
 <p><a href="https://github.com/jeiel85/nightseed-survivor-android/issues">https://github.com/jeiel85/nightseed-survivor-android/issues</a></p>
 
-<p class="meta">Last updated: 2026-05-12 · Applies to: v0.15.0 and later</p>
+<p class="meta">Last updated: 2026-12-26 · Applies to: v0.38.0 and later (ads and Play Games were already part of the Android app in earlier versions)</p>
 
 </body>
 </html>

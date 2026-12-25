@@ -59,6 +59,19 @@ func evolve() -> void:
 	base_damage = int(base_damage * 1.4)
 	base_cooldown = maxf(base_cooldown * 0.85, 0.15)
 
+# Rebuilds a weapon from a run save by replaying its growth. upgrade()/evolve()
+# are deterministic and carry the per-weapon side effects (orb count, spike
+# count, explosion radius, …), so replaying them restores everything a flat
+# stat copy would miss. Call on a freshly created weapon after add_weapon().
+const RESTORE_MAX_LEVEL := 60
+
+func restore_progress(target_level: int, was_evolved: bool) -> void:
+	var goal: int = clampi(target_level, 1, RESTORE_MAX_LEVEL)
+	while level < goal:
+		upgrade()
+	if was_evolved and not evolved:
+		evolve()
+
 func find_nearest_enemy() -> Node2D:
 	var enemies := get_tree().get_nodes_in_group("enemies")
 	var nearest: Node2D = null

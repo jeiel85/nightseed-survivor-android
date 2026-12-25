@@ -30,7 +30,6 @@ theme_override_font_sizes/font_size = 36
 
 [node name="VersionLabel" type="Label" parent="VBox"]
 custom_minimum_size = Vector2(0, 36)
-text = "v0.5.0"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 22
@@ -40,66 +39,68 @@ custom_minimum_size = Vector2(0, 12)
 
 [node name="Scroll" type="ScrollContainer" parent="VBox"]
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="Body" type="VBoxContainer" parent="VBox/Scroll"]
 size_flags_horizontal = 3
 theme_override_constants/separation = 18
 
 [node name="ArtHeader" type="Label" parent="VBox/Scroll/Body"]
-text = "★ ART"
 theme_override_font_sizes/font_size = 26
 
 [node name="ArtBody" type="Label" parent="VBox/Scroll/Body"]
-text = "Sprites: Kenney - Tiny Dungeon
-Source: kenney.nl/assets/tiny-dungeon
-License: Creative Commons Zero (CC0 1.0)
-Free for personal, educational, and commercial use."
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+
+[node name="FontHeader" type="Label" parent="VBox/Scroll/Body"]
+theme_override_font_sizes/font_size = 26
+
+[node name="FontBody" type="Label" parent="VBox/Scroll/Body"]
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 18
 
 [node name="EngineHeader" type="Label" parent="VBox/Scroll/Body"]
-text = "★ ENGINE"
 theme_override_font_sizes/font_size = 26
 
 [node name="EngineBody" type="Label" parent="VBox/Scroll/Body"]
-text = "Godot Engine 4.2.2
-godotengine.org
-License: MIT"
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+
+[node name="LibsHeader" type="Label" parent="VBox/Scroll/Body"]
+theme_override_font_sizes/font_size = 26
+
+[node name="LibsBody" type="Label" parent="VBox/Scroll/Body"]
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 18
 
 [node name="AudioHeader" type="Label" parent="VBox/Scroll/Body"]
-text = "★ AUDIO"
 theme_override_font_sizes/font_size = 26
 
 [node name="AudioBody" type="Label" parent="VBox/Scroll/Body"]
-text = "All sound effects are procedurally generated at runtime
-using AudioStreamWAV + sine/sweep/arpeggio synthesis.
-No external audio assets."
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 18
 
 [node name="GameHeader" type="Label" parent="VBox/Scroll/Body"]
-text = "★ GAME"
 theme_override_font_sizes/font_size = 26
 
 [node name="GameBody" type="Label" parent="VBox/Scroll/Body"]
-text = "Code & design: jeiel85
-Source: github.com/jeiel85/nightseed-survivor-android
-
-Inspired by the survivor / horde-action genre."
 autowrap_mode = 3
 theme_override_font_sizes/font_size = 18
+
+[node name="PrivacyHeader" type="Label" parent="VBox/Scroll/Body"]
+theme_override_font_sizes/font_size = 26
+
+[node name="PrivacyBody" type="Label" parent="VBox/Scroll/Body"]
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 18
+
+[node name="BtnPrivacy" type="Button" parent="VBox/Scroll/Body"]
+custom_minimum_size = Vector2(0, 72)
+theme_override_font_sizes/font_size = 22
 
 [node name="Spacer2" type="Control" parent="VBox/Scroll/Body"]
 custom_minimum_size = Vector2(0, 24)
 
-[node name="ThanksLabel" type="Label" parent="VBox/Scroll/Body"]
-text = "Thanks for playing."
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 22
-
 [node name="BtnBack" type="Button" parent="VBox"]
 custom_minimum_size = Vector2(0, 90)
-text = "Back to Menu"
 theme_override_font_sizes/font_size = 28

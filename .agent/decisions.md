@@ -1,5 +1,82 @@
 # Decisions
 
+## 2026-12-26 — 완성도 수정 (v0.38.0)
+
+### Decision: 이어하기는 무기 수치를 복사하지 않고 성장 과정을 재생해 복원한다
+
+Reason:
+
+- `upgrade()`/`evolve()`는 피해량·쿨다운 말고도 투사체 수, 궤도 반지름, 범위 같은 값을 함께 바꾼다. 저장에서 `base_damage`/`base_cooldown`만 옮기면 그 나머지가 빠진다(5레벨 진화 정령의 구가 구체 하나로 돌아옴).
+- 무기마다 저장할 필드를 늘리는 대신 저장된 `level`·`evolved`로 같은 함수를 다시 부르면(`WeaponBase.restore_progress`) 무기가 늘어도 저장 형식이 그대로다. 진화한 무기는 강화 카드가 더 나오지 않으므로 재생 순서가 실제 순서와 같다.
+- 화면의 적은 여전히 저장하지 않는다. 대신 보스가 나온 뒤 처치 전에 저장된 판은 보스를 다시 소환한다(체력 가득). 보스 체력까지 저장하는 것은 적 저장 전체를 여는 일이라 이번 범위 밖.
+
+### Decision: 클라우드 저장은 "복원용"으로 두고, 골드·선택은 이 기기가 모르는 스냅샷에서만 받는다
+
+Reason:
+
+- 해금·업적·클리어 기록·강화 레벨은 늘기만 하므로 합집합/최댓값 병합이 항상 안전하다.
+- 골드와 선택(캐릭터·스테이지·난이도)은 줄거나 바뀔 수 있다. 전에는 `max(로컬, 클라우드)`라서 상점에서 쓴 골드가 다음 실행 때 되살아났다. 이제 스냅샷의 `saved_at`이 이 기기가 마지막으로 쓰거나 병합한 시각(`cloud_seen_at`)보다 새로울 때만 받는다(재설치 복원, 다른 기기의 저장).
+- 클라우드를 읽기 전에는 쓰지 않는다. 로그인이 늦게 끝나도 새로 설치한 기기의 빈 상태가 기존 스냅샷을 덮지 않게 하기 위해서다. 읽기가 실패하면 간격을 늘려 다시 시도한다.
+- 두 기기를 번갈아 쓰는 실시간 동기화(기기별 골드 증감 합산)는 하지 않는다. 지금 요구는 재설치·기기 교체 복원이고, 그 이상은 서버 없는 구조에서 맞추기 어렵다. 개인정보처리방침과 릴리즈 노트에 이 범위를 적었다.
+- PGS 충돌 콜백 경로는 같은 병합 함수를 쓰지만 기기에서 확인하지 못했다.
+
+### Decision: 판 골드는 결과 화면에 들어갈 때 반영한다
+
+Reason:
+
+- 전에는 결과 화면의 버튼을 눌러야 반영돼서, 결과 화면에서 앱을 닫으면 그 판의 골드가 사라졌다.
+- `_banked_gold`에 이미 반영한 양을 적어 두고 차액만 더한다. 2배 보상·부활 뒤 재사망처럼 같은 판에서 여러 번 불려도 중복되지 않고, 이어하기 저장(`run_flags.banked_gold`)에도 실어 복원 뒤 다시 더하지 않는다.
+- 저장된 판을 메뉴에서 버릴 때도 아직 반영되지 않은 골드를 더한다. 경고 문구에 그 사실을 적는다.
+
+### Decision: 진동 토글은 제거하지 않고 연결한다 (`VIBRATE` 권한 추가)
+
+Reason:
+
+- 연결이 작다: `Input.vibrate_handheld` 호출 세 곳과 프리셋 권한 한 줄. 토글과 저장값은 이미 있었다.
+- AGENTS.md §9의 "새 권한 추가"에 해당한다. 2026-12-26 작업 지시가 "작으면 연결, 아니면 토글 제거"로 범위를 정했고, PR 머지가 승인 지점이다. `VIBRATE`는 설치 때 묻지 않는 일반 권한이고 데이터 접근이 없다.
+
+### Decision: PR에서는 헤드리스 테스트만 돌리고 빌드 워크플로는 수동 실행하지 않는다
+
+Reason:
+
+- `android-build.yml`은 `main` push에서 Pages 배포까지 하는 릴리즈 경로다. 이번 작업 지시가 릴리즈 워크플로 실행을 금했다.
+- 대신 export 없는 `tests.yml`을 PR 트리거로 추가했다. 값: Android export(새 권한 포함)는 머지 뒤 `main` 빌드에서 처음 확인된다.
+
+### 저장 데이터 변경 기록 (AGENTS.md §12)
+
+`user://save_data.json` (메타 진행)
+
+```text
+변경 전 구조: gold, permanent_upgrades, unlocked_*, achievements, stages_cleared, selected_*, difficulty, 언어·음량·진동 설정. 파일에 직접 덮어씀.
+변경 후 구조: 위 키 그대로 + cloud_seen_at(float, 기기 로컬). 쓰기는 save_data.json.tmp → 기존 파일을 save_data.json.bak으로(읽을 수 있는 파일일 때만, 깨진 파일은 정상 .bak을 덮지 않고 버림) → 교체.
+마이그레이션 방법: 없음. 키 이름·경로·의미는 그대로이고 cloud_seen_at이 없으면 0으로 읽는다(= 다음 클라우드 스냅샷을 새 소식으로 취급, 이전 버전과 같은 골드 max 병합이 한 번 일어남).
+실패 시 동작: 본 파일이 없거나 JSON이 아니면 .bak을 읽고 본 파일로 되살린다. 둘 다 못 읽으면 기본값으로 시작한다(이전과 같음). 타입이 다른 값은 기본값으로 대체한다.
+롤백 가능 여부: 가능. 이전 버전은 모르는 키(cloud_seen_at)를 무시하고 .bak/.tmp 파일을 읽지 않는다.
+검증 방법: tests/verify_save_resume.gd의 save-file·meta-save 구간(왕복, 깨진 본 파일 + .bak 복구, 잘못된 타입). 기기에서 빌드 42 → 43 덮어 설치는 미확인.
+```
+
+`user://run_save.json` (이어하기)
+
+```text
+변경 전 구조: schema, saved_at, stage, character, difficulty, player, weapons[{name, level, evolved, …}], passives, weapon_manager, wave_elapsed, survival_time, run_flags.
+변경 후 구조: 위 그대로 + character_passive(dict), boss_defeated(bool), pending_level_ups(int), run_flags.banked_gold(int). schema 번호는 올리지 않음(추가 키만 있고 전부 선택).
+마이그레이션 방법: 없음. 없는 키는 기본값(패시브 초기 상태, 보스 미처치, 대기 레벨업 0, 반영 골드 0)으로 읽는다.
+실패 시 동작: 섹션이 dict가 아니거나 무기 목록을 못 읽으면 캐릭터의 시작 무기로 이어 한다. 파일 자체를 못 읽으면 이어하기 버튼이 나오지 않는다(이전과 같음).
+롤백 가능 여부: 가능. 이전 버전은 추가 키를 읽지 않는다. 단 이전 버전으로 이어 하면 이번에 고친 결함(공짜 레벨업 등)이 다시 나타난다.
+검증 방법: tests/verify_save_resume.gd의 run round-trip·run rules 구간(캡처 → 디스크 → 새 GameRoot에 적용 → 비교, 이전 형식 저장 읽기).
+```
+
+Play Games 스냅샷 `nightseed_meta`
+
+```text
+변경 전 구조: schema 1, saved_at, gold, permanent_upgrades, unlocked_characters, unlocked_stages, achievements, selected_*, difficulty.
+변경 후 구조: 위 그대로 + stages_cleared. schema 1 유지.
+마이그레이션 방법: 없음. stages_cleared가 없는 옛 스냅샷은 로컬 기록을 그대로 둔다. 다음 저장 때 포함돼 올라간다.
+실패 시 동작: 스냅샷을 열지 못하면 읽기 완료로 치지 않아 쓰기가 막힌 채 재시도한다. 열렸는데 내용이 비었거나 JSON이 아니면 병합할 것이 없는 것으로 보고, 로컬 상태가 다음 저장 때 올라간다.
+롤백 가능 여부: 가능. 이전 버전은 stages_cleared를 무시한다.
+검증 방법: tests/verify_save_resume.gd의 cloud-merge·cloud-gate 구간. 실제 Play Games 왕복은 기기에서만 가능하고 미확인.
+```
+
 ## 2026-12-25 — Godot 4.7.2 업그레이드 (Android targetSdk 36 · 16 KB 페이지)
 
 ### Decision: 엔진을 Godot 4.2.2 → 4.7.2로 올린다

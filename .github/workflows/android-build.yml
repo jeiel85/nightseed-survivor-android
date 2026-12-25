@@ -136,6 +136,9 @@ jobs:
           fi
           echo "✓ Headless smoke passed (no runtime errors)."
 
+      - name: Headless tests (save/resume round trip, UI wiring, AFK battle)
+        run: bash scripts/run_headless_tests.sh ~/godot-bin/godot tests
+
       - name: Build release APK
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/.keystore/release.keystore

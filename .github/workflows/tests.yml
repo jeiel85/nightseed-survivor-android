@@ -1,0 +1,62 @@
+name: Tests (headless)
+
+# Runs on every pull request. The release pipeline (android-build.yml) only
+# starts on main / tags and needs the signing secrets; this one needs neither,
+# so a branch can be checked before it is merged.
+on:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Cache Godot binary
+        id: cache-godot
+        uses: actions/cache@v5
+        with:
+          path: ~/godot-bin
+          key: godot-bin-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot binary
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-bin
+          cd ~/godot-bin
+          curl -fL -o godot.zip "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}/${{ env.GODOT_BIN_NAME }}.zip"
+          unzip -q godot.zip
+          mv ${{ env.GODOT_BIN_NAME }} godot
+          chmod +x godot
+          rm godot.zip
+
+      - name: Import project (2 passes for class_name resolution)
+        run: |
+          ~/godot-bin/godot --headless --path godot --editor --quit-after 200 || true
+          ~/godot-bin/godot --headless --path godot --editor --quit-after 200 || true
+
+      - name: Headless smoke + tests
+        run: bash scripts/run_headless_tests.sh ~/godot-bin/godot all
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: headless-logs
+          path: headless-logs/
+          retention-days: 14
+          if-no-files-found: ignore
