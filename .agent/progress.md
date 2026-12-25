@@ -13,7 +13,7 @@
 - 결과 진입 시 골드 반영, '시작' 전 확인 창, 레벨업 입력 잠금, 일시정지 겹침, 진동 연결(`VIBRATE`)
 - 크레딧·번역·개인정보처리방침·스토어 등록정보 기록
 - `tests/verify_save_resume.gd`, `scripts/run_headless_tests.sh`, PR용 `tests.yml`
-- CI `Tests (headless)` run 51845794932 성공 (268개 검사, 스크립트 오류 0)
+- CI `Tests (headless)` run 51846640699 성공 (273개 검사, 스크립트 오류 0). Codex 리뷰 지적 3건 반영
 
 ### Next
 

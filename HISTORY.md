@@ -28,6 +28,8 @@
 - 검증 (CI만. 로컬 Godot은 돌리지 않음 — 작업 PC 여유 램 2 GB 미만):
   - CI `Tests (headless)` run 51845794932 (커밋 `d6b009d`) 성공: 에디터 임포트 2회, 스모크(메인 메뉴 120프레임 + GameRoot 600프레임), `verify_save_resume` 268개 검사 ALL OK, `verify_ui_wiring` ALL OK, `sim_afk_run`(normal, 8배속, 방치) 결과 줄 출력, 오류 필터에 걸린 줄 0.
   - 그 앞 run 51845573777은 실패 — 버전 커밋 전이라 `application/config/version`이 비어 있어 새 테스트의 버전 일치 검사 3개가 실패한 것(나머지 265개 통과). 버전 커밋 뒤 통과.
+  - PR #8의 Codex 자동 리뷰(`c3f4869` 기준) 지적 3건: ① `application/config/version` 없음 → 이미 `d6b009d`에서 추가(수정). ② 깨진 원본이 정상 `.bak`을 덮는 저장 순서 → `3d30dca`에서 수정, 테스트 5개 추가. ③ HISTORY·CHANGELOG·progress 미기록 → `d966c16`에서 기록(수정).
+  - 리뷰 반영 뒤 run 51846640699 (커밋 `3d30dca`) 성공: `verify_save_resume` 273개 검사 ALL OK, 나머지 같음.
   - 빌드 워크플로(`android-build.yml`)는 PR 트리거가 없고 수동 실행도 하지 않음 → **APK/AAB/Windows/Linux/Web export는 이 변경으로 만들어 보지 않음.** 병합 매니페스트의 `VIBRATE` 권한도 미확인.
 - 결과: 헤드리스 검증 통과. **기기에서 실행해 본 적은 없음.**
 - 후속 작업 (기기 확인 목록):
