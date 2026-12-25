@@ -114,7 +114,7 @@ static func display_desc(key: String) -> String:
 
 static func stat_summary(key: String) -> String:
 	var d := get_data(key)
-	return "HP %d  ·  SPD %d  ·  CD x%.2f  ·  Magnet %d" % [
+	return Localization.tr_key("char_stat_summary_fmt", "HP %d  ·  SPD %d  ·  CD x%.2f  ·  Magnet %d") % [
 		int(d["max_hp"]), int(d["move_speed"]), float(d["cooldown_mult"]), int(d["xp_radius"])
 	]
 
