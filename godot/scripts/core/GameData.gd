@@ -22,10 +22,16 @@ var language: String = "auto"
 
 # --- Settings (v0.31.0~) ---
 # Linear 0..1. AudioManager는 시작 시 이 값을 dB로 변환해 적용한다.
-# 진동은 토글만 저장하며 실제 트리거는 SFX 콜사이트에서 GameData.vibration_enabled를 체크.
+# 진동은 Haptics.buzz()가 이 토글을 확인한 뒤 울린다(피격·레벨업·보스 등장).
 var bgm_volume: float = 0.8
 var sfx_volume: float = 0.8
 var vibration_enabled: bool = true
+
+# Unix time (`saved_at`) of the newest cloud snapshot this install has written
+# or merged. 0 = this install has never synced. apply_cloud_payload() uses it
+# to tell a snapshot that carries news (reinstall restore, another device)
+# from a stale copy of what this device already knows. Local-only.
+var cloud_seen_at: float = 0.0
 
 # Transient (not saved): current run elapsed seconds, set by GameRoot each frame.
 # EnemyBase reads this to apply time-based scaling (HP/speed/damage grow over time).
@@ -34,6 +40,10 @@ var run_elapsed: float = 0.0
 const UPGRADE_COSTS: Array = [100, 200, 350, 550, 800, 1100, 1500, 2000, 2600, 3300]
 const UPGRADE_MAX_LEVEL: int = 10
 const SAVE_PATH: String = "user://save_data.json"
+
+# Where the meta save lives. A variable so headless tests can point it at a
+# scratch file instead of the player's real save.
+var save_path: String = SAVE_PATH
 
 func _ready() -> void:
 	load_data()
@@ -132,7 +142,15 @@ func try_unlock_achievement(key: String) -> bool:
 	return true
 
 func save_data() -> void:
-	var data: Dictionary = {
+	_write_local()
+	# Mark cloud-dirty so PGS Snapshots flushes our meta progress within the
+	# throttle window. No-op on non-Android or when not signed in.
+	var cs := get_node_or_null("/root/CloudSave")
+	if cs and cs.has_method("mark_dirty"):
+		cs.mark_dirty()
+
+func _write_local() -> bool:
+	return SaveFile.write_json(save_path, {
 		"gold": gold,
 		"permanent_upgrades": permanent_upgrades.duplicate(),
 		"selected_character": selected_character,
@@ -146,115 +164,161 @@ func save_data() -> void:
 		"bgm_volume": bgm_volume,
 		"sfx_volume": sfx_volume,
 		"vibration_enabled": vibration_enabled,
+		"cloud_seen_at": cloud_seen_at,
+	})
+
+# What goes into the cloud snapshot. Everything apply_cloud_payload() merges
+# must be here — `stages_cleared` used to be missing, so a reinstall lost the
+# clear marks and story unlocks and paid the first-clear bonuses again.
+func build_cloud_payload(saved_at: float) -> Dictionary:
+	return {
+		"schema": 1,
+		"saved_at": saved_at,
+		"gold": gold,
+		"permanent_upgrades": permanent_upgrades.duplicate(),
+		"unlocked_characters": unlocked_characters.duplicate(),
+		"unlocked_stages": unlocked_stages.duplicate(),
+		"stages_cleared": stages_cleared.duplicate(true),
+		"achievements_unlocked": achievements_unlocked.duplicate(),
+		"selected_character": selected_character,
+		"selected_stage": selected_stage,
+		"difficulty": difficulty,
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify(data))
-		file.close()
-	# Mark cloud-dirty so PGS Snapshots flushes our meta progress within the
-	# throttle window. No-op on non-Android or when not signed in.
-	var cs := get_node_or_null("/root/CloudSave")
-	if cs and cs.has_method("mark_dirty"):
-		cs.mark_dirty()
+
+# CloudSave calls this when it hands a snapshot to Play Games, so the copy
+# that comes back on the next load is recognised as our own. Local write only
+# (no mark_dirty — that would schedule another upload for a field the cloud
+# never stores).
+func note_cloud_snapshot_written(saved_at: float) -> void:
+	if saved_at <= cloud_seen_at:
+		return
+	cloud_seen_at = saved_at
+	_write_local()
 
 # Merge a payload coming from PGS cloud into local state, then persist.
-# Policy: gold takes the max; arrays (unlocks/achievements) take the union;
-# permanent_upgrades takes the max per key. Selected character/stage prefer
-# the cloud value only if it's still unlocked locally after the merge.
-func apply_cloud_payload(payload: Dictionary) -> void:
+#
+# Unlocks, achievements, clear records and upgrade levels only ever grow, so
+# they always merge as union / per-key max. Gold and the menu selection can go
+# down or change, so they are taken from the cloud only when the snapshot is
+# news to this install (newer than anything it has written or merged: a
+# reinstall restore, or a snapshot from another device). For a snapshot this
+# device already knows, local is the newer truth — taking max(gold) there
+# brought back gold the player had just spent, and re-adopting the selection
+# undid a character/stage change that had not been uploaded yet.
+#
+# `adopt_selection` lets the caller keep the selection untouched regardless
+# (CloudSave passes false while a run is on screen).
+func apply_cloud_payload(payload: Dictionary, adopt_selection: bool = true) -> void:
 	if payload.is_empty():
 		return
-	gold = maxi(gold, int(payload.get("gold", 0)))
-	var saved_up: Dictionary = payload.get("permanent_upgrades", {})
-	for key in permanent_upgrades:
-		permanent_upgrades[key] = maxi(permanent_upgrades.get(key, 0), int(saved_up.get(key, 0)))
-	var cloud_chars = payload.get("unlocked_characters", [])
-	if cloud_chars is Array:
-		for c in cloud_chars:
-			if not unlocked_characters.has(c):
-				unlocked_characters.append(c)
-	var cloud_stages = payload.get("unlocked_stages", [])
-	if cloud_stages is Array:
-		for s in cloud_stages:
-			if not unlocked_stages.has(s):
-				unlocked_stages.append(s)
-	var cloud_cleared = payload.get("stages_cleared", {})
+	var cloud_saved_at: float = _as_float(payload.get("saved_at"), 0.0)
+	var is_news: bool = cloud_seen_at <= 0.0 or cloud_saved_at > cloud_seen_at
+	if is_news:
+		gold = maxi(gold, _as_int(payload.get("gold"), 0))
+	var saved_up = payload.get("permanent_upgrades")
+	if saved_up is Dictionary:
+		for key in permanent_upgrades:
+			permanent_upgrades[key] = maxi(
+				_as_int(permanent_upgrades.get(key), 0),
+				clampi(_as_int(saved_up.get(key), 0), 0, UPGRADE_MAX_LEVEL))
+	for c in _string_array(payload.get("unlocked_characters")):
+		if not unlocked_characters.has(c):
+			unlocked_characters.append(c)
+	for s in _string_array(payload.get("unlocked_stages")):
+		if not unlocked_stages.has(s):
+			unlocked_stages.append(s)
+	var cloud_cleared = payload.get("stages_cleared")
 	if cloud_cleared is Dictionary:
 		for sid in cloud_cleared.keys():
-			var cloud_diffs = cloud_cleared[sid]
-			if not (cloud_diffs is Array):
-				continue
-			if not stages_cleared.has(sid):
-				stages_cleared[sid] = []
-			var local_arr: Array = stages_cleared[sid]
-			for d in cloud_diffs:
+			var local_arr: Array = stages_cleared.get(sid, [])
+			for d in _string_array(cloud_cleared[sid]):
 				if not local_arr.has(d):
 					local_arr.append(d)
-			stages_cleared[sid] = local_arr
-	var cloud_achs = payload.get("achievements_unlocked", [])
-	if cloud_achs is Array:
-		for a in cloud_achs:
-			if not achievements_unlocked.has(a):
-				achievements_unlocked.append(a)
-	var cs_char: String = String(payload.get("selected_character", ""))
-	if cs_char != "" and unlocked_characters.has(cs_char):
-		selected_character = cs_char
-	var cs_stage: String = String(payload.get("selected_stage", ""))
-	if cs_stage != "" and unlocked_stages.has(cs_stage):
-		selected_stage = cs_stage
-	var cs_diff: String = String(payload.get("difficulty", ""))
-	if cs_diff != "" and Difficulty.DATA.has(cs_diff):
-		difficulty = cs_diff
+			if not local_arr.is_empty():
+				stages_cleared[sid] = local_arr
+	for a in _string_array(payload.get("achievements_unlocked")):
+		if not achievements_unlocked.has(a):
+			achievements_unlocked.append(a)
+	if is_news and adopt_selection:
+		var cs_char: String = _as_string(payload.get("selected_character"), "")
+		if cs_char != "" and unlocked_characters.has(cs_char):
+			selected_character = cs_char
+		var cs_stage: String = _as_string(payload.get("selected_stage"), "")
+		if cs_stage != "" and unlocked_stages.has(cs_stage):
+			selected_stage = cs_stage
+		var cs_diff: String = _as_string(payload.get("difficulty"), "")
+		if cs_diff != "" and Difficulty.DATA.has(cs_diff):
+			difficulty = cs_diff
+	cloud_seen_at = maxf(cloud_seen_at, cloud_saved_at)
 	save_data()
 
 func load_data() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	# SaveFile falls back to the .bak copy when the main file is missing or
+	# unreadable. Every field is type-checked: a hand-edited or damaged file
+	# must not put a String where the game does arithmetic.
+	var result: Dictionary = SaveFile.read_json_dict(save_path)
+	if result.is_empty():
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not file:
-		return
-	var text := file.get_as_text()
-	file.close()
-	var result = JSON.parse_string(text)
-	if result == null or not result is Dictionary:
-		return
-	gold = result.get("gold", 0)
-	var saved: Dictionary = result.get("permanent_upgrades", {})
-	for key in permanent_upgrades:
-		permanent_upgrades[key] = saved.get(key, 0)
-	selected_character = result.get("selected_character", "vagrant")
-	var saved_chars = result.get("unlocked_characters", ["vagrant"])
-	if saved_chars is Array:
-		unlocked_characters = saved_chars.duplicate()
+	gold = maxi(_as_int(result.get("gold"), 0), 0)
+	var saved = result.get("permanent_upgrades")
+	if saved is Dictionary:
+		for key in permanent_upgrades:
+			permanent_upgrades[key] = clampi(_as_int(saved.get(key), 0), 0, UPGRADE_MAX_LEVEL)
+	selected_character = _as_string(result.get("selected_character"), "vagrant")
+	unlocked_characters = _string_array(result.get("unlocked_characters"))
 	if not unlocked_characters.has("vagrant"):
 		unlocked_characters.append("vagrant")
 	if not unlocked_characters.has(selected_character):
 		selected_character = "vagrant"
-	var saved_achs = result.get("achievements_unlocked", [])
-	if saved_achs is Array:
-		achievements_unlocked = saved_achs.duplicate()
-	selected_stage = result.get("selected_stage", "forest")
-	var saved_stages = result.get("unlocked_stages", ["forest"])
-	if saved_stages is Array:
-		unlocked_stages = saved_stages.duplicate()
+	achievements_unlocked = _string_array(result.get("achievements_unlocked"))
+	selected_stage = _as_string(result.get("selected_stage"), "forest")
+	unlocked_stages = _string_array(result.get("unlocked_stages"))
 	if not unlocked_stages.has("forest"):
 		unlocked_stages.append("forest")
 	if not unlocked_stages.has(selected_stage):
 		selected_stage = "forest"
-	var saved_cleared = result.get("stages_cleared", {})
+	stages_cleared = {}
+	var saved_cleared = result.get("stages_cleared")
 	if saved_cleared is Dictionary:
-		stages_cleared = {}
 		for sid in saved_cleared.keys():
-			var diffs = saved_cleared[sid]
-			if diffs is Array:
-				stages_cleared[sid] = diffs.duplicate()
-	difficulty = result.get("difficulty", "normal")
+			var diffs: Array = _string_array(saved_cleared[sid])
+			if not diffs.is_empty():
+				stages_cleared[String(sid)] = diffs
+	difficulty = _as_string(result.get("difficulty"), "normal")
 	if not Difficulty.DATA.has(difficulty):
 		difficulty = "normal"
-	language = result.get("language", "auto")
-	bgm_volume = clampf(float(result.get("bgm_volume", 0.8)), 0.0, 1.0)
-	sfx_volume = clampf(float(result.get("sfx_volume", 0.8)), 0.0, 1.0)
-	vibration_enabled = bool(result.get("vibration_enabled", true))
+	language = _as_string(result.get("language"), "auto")
+	bgm_volume = clampf(_as_float(result.get("bgm_volume"), 0.8), 0.0, 1.0)
+	sfx_volume = clampf(_as_float(result.get("sfx_volume"), 0.8), 0.0, 1.0)
+	var vib = result.get("vibration_enabled")
+	vibration_enabled = vib if vib is bool else true
+	cloud_seen_at = maxf(_as_float(result.get("cloud_seen_at"), 0.0), 0.0)
+
+# --- JSON value coercion (JSON numbers arrive as float; anything else that is
+# not the expected type falls back instead of raising a conversion error) ---
+
+static func _as_int(value, fallback: int) -> int:
+	if value is int or value is float:
+		return int(value)
+	return fallback
+
+static func _as_float(value, fallback: float) -> float:
+	if value is int or value is float:
+		return float(value)
+	return fallback
+
+static func _as_string(value, fallback: String) -> String:
+	if value is String or value is StringName:
+		return String(value)
+	return fallback
+
+static func _string_array(value) -> Array:
+	var out: Array = []
+	if value is Array:
+		for item in value:
+			if (item is String or item is StringName) and not out.has(String(item)):
+				out.append(String(item))
+	return out
 
 func cycle_difficulty() -> String:
 	difficulty = Difficulty.next_key(difficulty)
