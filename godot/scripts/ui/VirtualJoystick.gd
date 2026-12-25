@@ -1,5 +1,7 @@
 extends Control
-class_name VirtualJoystick
+# Godot 4.7 added a built-in VirtualJoystick class, so the global name has to differ.
+# Nothing refers to this script by class name; scenes load it by path.
+class_name TouchJoystick
 
 @export var max_radius: float = 130.0
 @export var handle_radius: float = 52.0

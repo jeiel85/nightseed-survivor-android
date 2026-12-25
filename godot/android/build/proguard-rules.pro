@@ -4,7 +4,7 @@
 # native ↔ Java bridge or the Play Game Services plugin.
 # ============================================================================
 
-# --- Godot Engine (4.2 stable) ---------------------------------------------
+# --- Godot Engine (4.7 stable) ---------------------------------------------
 # The engine's JNI layer reaches into Java classes by fully-qualified name and
 # uses reflection for plugin discovery. Keep the whole namespace.
 -keep class org.godotengine.** { *; }
