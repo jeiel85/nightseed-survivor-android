@@ -12,8 +12,9 @@ extends SceneTree
 ##     kite — dumb flee bot: runs directly away from the nearest enemies,
 ##            models the "casual auto-farm" play the difficulty rework targets
 ##
-## Display-only meta side effects are possible (achievements), but the run
-## result is never committed (we quit before pressing Restart/Menu).
+## The run banks its gold and records achievements/clears like a real one, so
+## both save files are redirected to user://sim_afk/ before the autoloads
+## become ready — a balance run never touches the player's save.
 ## NOTE: autoload singletons are not compile-time identifiers in -s scripts —
 ## access them via /root/<Name> instead.
 
@@ -24,7 +25,19 @@ var _difficulty := "normal"
 func _game_data() -> Node:
 	return root.get_node_or_null("/root/GameData")
 
+const SCRATCH_DIR := "user://sim_afk"
+
 func _initialize() -> void:
+	# Autoload nodes exist here but have not run _ready (load_data) yet.
+	DirAccess.make_dir_recursive_absolute(SCRATCH_DIR)
+	var scratch := DirAccess.open(SCRATCH_DIR)
+	if scratch != null:
+		for f in scratch.get_files():
+			scratch.remove(f)
+	for entry in [["GameData", "save_data.json"], ["RunPersist", "run_save.json"]]:
+		var autoload := root.get_node_or_null(String(entry[0]))
+		if autoload != null:
+			autoload.set("save_path", SCRATCH_DIR + "/" + String(entry[1]))
 	var args := OS.get_cmdline_user_args()
 	var difficulty := "normal"
 	var timescale := 6.0
@@ -59,7 +72,7 @@ func _run() -> void:
 		# Auto-resolve the level-up pause like a lazy player: first card.
 		var lui := gr.get_node_or_null("LevelUpUI")
 		if lui != null and lui.visible and lui.has_method("_on_card_selected"):
-			lui._on_card_selected(0)
+			lui._on_card_selected(0, true)  # true: skip the touch debounce
 			continue
 		var player := gr.get_node_or_null("Player")
 		if _mode == "kite" and player != null:
