@@ -54,6 +54,14 @@ func _ready() -> void:
 	# 한 번 동기화하여 첫 메뉴 BGM이 사용자 설정 볼륨으로 재생되도록 한다.
 	_apply_user_volumes_from_data()
 
+# A stream still playing when the engine shuts down is reported as leaked.
+func _exit_tree() -> void:
+	for p in _players + [_bgm_player]:
+		p.stop()
+		p.stream = null
+	sounds.clear()
+	bgm_streams.clear()
+
 func _apply_user_volumes_from_data() -> void:
 	if GameData == null:
 		return
