@@ -1,5 +1,13 @@
 # HISTORY.md
 
+## 2026-12-27 (광고 제거 구매, 버전 미정)
+
+- 날짜: 2026-12-27
+- 작업: 사용자 승인에 따라 광고 제거 1회 구매와 유럽 광고 동의 창을 넣음. 광고는 전처럼 고를 수 있는 보상형뿐이고 ID는 Google 시험용. PR #11.
+- 변경: `StorePlugin.java`(Google Play 결제와 UMP), `Shop.gd`(autoload), `AdManager.gd`(동의 뒤에 시작, 구매자는 광고 없이 보상, 하루 10번), `SettingsUI.gd`, 결과 화면 버튼 문구, `verify_shop.gd`, 개인정보처리방침·스토어 문구·`ADMOB_SETUP.md`.
+- 발견: `ADMOB_SETUP.md`가 앱 ID를 `config.gd`에서만 바꾸라고 했지만, 실제 빌드에 들어가는 값은 `src/main/AndroidManifest.xml`이라 문서를 고침.
+- 결과: 헤드리스 검사와 화면 확인. 실제 구매는 상품 등록 전이라 확인하지 못함.
+
 ## 2026-12-27 (그림 · 전투 · 화면 전면 개편, 버전 미정)
 
 - 날짜: 2026-12-27

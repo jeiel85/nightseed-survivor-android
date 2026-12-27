@@ -42,10 +42,11 @@
 <p>Android 앱은 Google Mobile Ads SDK(AdMob)를 사용합니다.</p>
 <ul>
   <li>광고는 <strong>보상형 광고</strong>뿐입니다. 결과 화면에서 "부활"이나 "골드 2배" 버튼을 직접 눌렀을 때만 재생되고, 배너나 자동으로 뜨는 전면 광고는 없습니다. 광고를 보지 않아도 게임을 끝까지 할 수 있습니다.</li>
-  <li>광고를 미리 준비하기 위해, 앱을 실행하면 SDK가 Google 서버와 통신합니다 (광고를 한 번도 보지 않아도 마찬가지입니다).</li>
+  <li>광고를 미리 준비하기 위해, 앱을 실행하면 SDK가 Google 서버와 통신합니다 (광고를 한 번도 보지 않아도 마찬가지입니다. 광고 제거를 구매한 경우는 제외).</li>
   <li>이 과정에서 Google은 광고 ID, IP 주소(대략적인 위치 추정에 쓰일 수 있음), 기기·앱 정보, 광고 시청·클릭 기록, 진단 정보를 수집·처리할 수 있습니다. 자세한 내용은 <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Google Mobile Ads SDK의 데이터 공개 안내</a>와 <a href="https://policies.google.com/technologies/partner-sites">Google이 파트너 앱의 정보를 사용하는 방법</a>, <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 참고하세요.</li>
   <li>광고 ID는 Android 설정의 Google 광고 메뉴에서 재설정하거나 삭제할 수 있습니다 (메뉴 위치는 기기마다 다릅니다).</li>
-  <li>앱 안에 별도의 광고 동의 화면은 없습니다.</li>
+  <li>유럽 경제 지역, 영국, 스위스에서는 광고를 요청하기 전에 동의를 묻습니다. 설정의 "광고 동의 바꾸기"에서 언제든 바꿀 수 있습니다.</li>
+  <li>광고 제거를 구매하고 구매가 확인된 뒤에는 앱이 광고 SDK를 시작하지 않습니다.</li>
   <li>v0.38.0 현재 배포 중인 빌드는 Google이 제공하는 <strong>테스트 광고</strong>만 요청합니다. 실제 광고로 바뀌면 이 문서를 갱신합니다.</li>
 </ul>
 
@@ -58,15 +59,16 @@
 <p>이 데이터는 이용자의 Google 계정에 연결되어 Google이 보관하며, 개발자는 개별 이용자의 계정 정보나 저장 내용에 접근하지 않습니다. Play Games에 로그인하지 않으면 전송되지 않습니다. 저장된 데이터는 Play Games 앱의 설정(계정 및 데이터 삭제)에서 게임별로 지울 수 있습니다. Google의 처리 방식은 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 따릅니다.</p>
 
 <h2>5. 네트워크 통신</h2>
-<p>개발자의 서버와는 통신하지 않습니다. Android 앱은 3·4항의 Google 서비스와만 통신하고, 인터넷이 없어도 게임 자체는 그대로 할 수 있습니다 (광고·리더보드·클라우드 저장만 동작하지 않습니다).</p>
+<p>개발자의 서버와는 통신하지 않습니다. Android 앱은 3·4·6항의 Google 서비스와만 통신하고, 인터넷이 없어도 게임 자체는 그대로 할 수 있습니다 (광고·리더보드·클라우드 저장만 동작하지 않습니다).</p>
 <p>웹 빌드는 GitHub Pages에서 제공되므로 접속할 때 GitHub가 IP 주소 같은 접속 기록을 처리합니다 (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보처리방침</a>). 웹 빌드의 저장 데이터는 브라우저 저장소에만 남습니다.</p>
 
 <h2>6. 인앱 결제</h2>
-<p>없습니다.</p>
+<p>Android 앱에서 광고 제거를 한 번 구매할 수 있습니다. 구매하면 부활과 골드 2배를 광고 없이 씁니다. 결제는 Google Play가 처리하며, 앱은 구매 여부만 받아 기기에 저장합니다. 카드 번호 같은 결제 수단 정보는 받지 않습니다.</p>
 
 <h2>7. 권한 (Android 앱)</h2>
 <ul>
-  <li>인터넷 접속·네트워크 상태 확인 — 광고와 Play Games에 사용</li>
+  <li>인터넷 접속·네트워크 상태 확인 — 광고, 결제, Play Games에 사용</li>
+  <li>Google Play 결제 (<code>com.android.vending.BILLING</code>) — 광고 제거 구매에 사용</li>
   <li>광고 ID (<code>com.google.android.gms.permission.AD_ID</code>) — Google Mobile Ads SDK가 추가</li>
   <li>진동 (<code>VIBRATE</code>) — 설정의 "진동"을 켰을 때 피격·레벨업·보스 등장에 사용 (v0.38.0부터)</li>
 </ul>
@@ -79,7 +81,7 @@
 <p>앱이 다루는 정보가 달라지면 이 문서를 고치고 아래 날짜를 바꿉니다. 문의는 GitHub 저장소의 Issues로 받습니다:</p>
 <p><a href="https://github.com/jeiel85/nightseed-survivor-android/issues">https://github.com/jeiel85/nightseed-survivor-android/issues</a></p>
 
-<p class="meta">최종 갱신: 2026-12-26 · 적용 버전: v0.38.0 이상 (광고와 Play Games는 그 이전 버전부터 Android 앱에 들어 있었습니다)</p>
+<p class="meta">최종 갱신: 2026-12-27 · 광고 제거 구매와 광고 동의 창은 v0.38.0 다음 버전부터 들어갑니다</p>
 
 <hr style="margin: 60px 0; border: 0; border-top: 1px solid #2a2a3c;">
 
@@ -102,10 +104,11 @@
 <p>The Android app uses the Google Mobile Ads SDK (AdMob).</p>
 <ul>
   <li>The only ads are <strong>rewarded ads</strong>. One plays only when you tap "Revive" or "Double Gold" on the result screen. There are no banners and no ads that open by themselves, and the game can be completed without watching any.</li>
-  <li>To have an ad ready, the SDK contacts Google's servers when the app starts, even if you never watch an ad.</li>
+  <li>To have an ad ready, the SDK contacts Google's servers when the app starts, even if you never watch an ad (unless you bought the removal of ads).</li>
   <li>In doing so Google may collect and process the advertising ID, IP address (which can be used to estimate general location), device and app information, ad views and clicks, and diagnostics. See <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Google's data disclosure for the Mobile Ads SDK</a>, <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from apps that use its services</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
   <li>You can reset or delete the advertising ID in the Google ads menu of Android settings (its location differs between devices).</li>
-  <li>The app has no separate ad-consent screen.</li>
+  <li>In the European Economic Area, the United Kingdom and Switzerland the app asks for consent before requesting ads. You can change it at any time under "Ad consent" in Settings.</li>
+  <li>Once a purchase that removes ads is confirmed, the app no longer starts the ads SDK.</li>
   <li>As of v0.38.0 the distributed build requests Google's <strong>test ads</strong> only. This document will be updated when real ads are enabled.</li>
 </ul>
 
@@ -118,15 +121,16 @@
 <p>This data is tied to your Google account and held by Google; the developer does not access any individual player's account information or saved data. Nothing is sent if you are not signed in to Play Games. You can delete the stored data per game in the Play Games app settings (delete Play Games account &amp; data). Google's handling is covered by the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 
 <h2>5. Network</h2>
-<p>The app never talks to a developer server. The Android app communicates only with the Google services in sections 3 and 4, and the game itself plays the same without a connection (only ads, leaderboards and cloud save stop working).</p>
+<p>The app never talks to a developer server. The Android app communicates only with the Google services in sections 3, 4 and 6, and the game itself plays the same without a connection (only ads, leaderboards and cloud save stop working).</p>
 <p>The web build is served from GitHub Pages, so GitHub processes access records such as your IP address when you open it (<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>). The web build's save data stays in browser storage.</p>
 
 <h2>6. In-app purchases</h2>
-<p>None.</p>
+<p>In the Android app you can buy the removal of ads once. It gives you revive and double gold without ads. Google Play handles the payment. The app receives only whether it was purchased and stores that on the device. It never receives card or other payment details.</p>
 
 <h2>7. Permissions (Android app)</h2>
 <ul>
-  <li>Internet access and network state — used by ads and Play Games</li>
+  <li>Internet access and network state — used by ads, billing and Play Games</li>
+  <li>Google Play billing (<code>com.android.vending.BILLING</code>) — used for the purchase that removes ads</li>
   <li>Advertising ID (<code>com.google.android.gms.permission.AD_ID</code>) — added by the Google Mobile Ads SDK</li>
   <li>Vibration (<code>VIBRATE</code>) — used for hits, level-ups and the boss warning when "Vibration" is on in Settings (from v0.38.0)</li>
 </ul>
@@ -139,7 +143,7 @@
 <p>When what the app handles changes, this document and the date below are updated. For questions, please open an issue on the GitHub repository:</p>
 <p><a href="https://github.com/jeiel85/nightseed-survivor-android/issues">https://github.com/jeiel85/nightseed-survivor-android/issues</a></p>
 
-<p class="meta">Last updated: 2026-12-26 · Applies to: v0.38.0 and later (ads and Play Games were already part of the Android app in earlier versions)</p>
+<p class="meta">Last updated: 2026-12-27 · The purchase that removes ads and the ad consent form arrive in the version after v0.38.0</p>
 
 </body>
 </html>

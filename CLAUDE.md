@@ -87,7 +87,7 @@
 ## 미해결/대기 항목
 
 - **Play Games Services**: 2026-05-14 활성화 완료. App ID `442399975649`, 6개 리더보드 ID 코드 반영됨 ([godot/scripts/core/LeaderboardManager.gd](godot/scripts/core/LeaderboardManager.gd), [godot/android/build/res/values/game_services_ids.xml](godot/android/build/res/values/game_services_ids.xml)). Play App Signing 사용 — OAuth client 등록 SHA-1은 `DA:65:E3:75:98:2B:4D:6D:B2:26:7C:D5:A8:E7:89:15:F2:AB:EF:FB`. OAuth 동의 화면은 테스트 모드 (jeiel85@gmail.com 테스터 등록). 다음 빌드(v0.19.0+)부터 폰에서 PGS 로그인/리더보드 동작 검증 필요.
-- **AdMob**: v0.24.0(2026-05-15)에서 SDK 통합 완료, Google 공식 **테스트 광고 ID**로 빌드 중. 실제 광고 ID 수급 후 두 상수만 교체 — `addons/admob/android/config.gd`의 `APPLICATION_ID`, `scripts/core/AdManager.gd`의 `REWARDED_UNIT_ID`. 전제: Play Console 공개 트랙 출시 후 AdMob 콘솔 검색에 앱이 잡힘
+- **AdMob**: v0.24.0(2026-05-15)에서 SDK 통합 완료, Google 공식 **테스트 광고 ID**로 빌드 중. 실제 광고 ID 수급 후 세 곳 교체 — `addons/admob/android/config.gd`와 `android/build/src/main/AndroidManifest.xml`의 앱 ID, `scripts/core/AdManager.gd`의 `REWARDED_UNIT_ID`. 광고 제거 상품 `remove_ads` 등록과 유럽용 동의 메시지도 남음 (`docs/ADMOB_SETUP.md`). 전제: Play Console 공개 트랙 출시 후 AdMob 콘솔 검색에 앱이 잡힘
 - **iOS**: 안 함 (Mac + Apple Dev 계정 필요)
 
 ## 자산 라이선스 (커밋 메시지/릴리즈 노트 작성 시 참고)
