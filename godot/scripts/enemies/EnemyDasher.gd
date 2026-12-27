@@ -67,7 +67,7 @@ func _update_velocity(delta: float) -> void:
 				_state_timer = dash_time
 				_dash_dir = global_position.direction_to(target.global_position)
 				if is_instance_valid(visual_sprite):
-					visual_sprite.modulate = Color.WHITE
+					visual_sprite.modulate = FIGURE_TINT
 				_hide_charge_line()
 		State.DASH:
 			velocity = _dash_dir * (_base_speed * dash_speed_mult)

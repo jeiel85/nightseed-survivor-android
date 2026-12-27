@@ -14,7 +14,7 @@ signal kill_count_changed(count: int)
 # 군집 접촉 피해를 사실상 절반으로 깎아줬다. 0.35초로 단축.
 @export var invincible_duration: float = 0.35
 
-const SPRITE_DISPLAY_PX := 46.0
+const SPRITE_DISPLAY_PX := 54.0
 
 var current_hp: int
 var xp_radius: float = 80.0
@@ -60,7 +60,7 @@ func _ready() -> void:
 			_sprite_scale = SpriteArt.scale_for(tex, SPRITE_DISPLAY_PX)
 			_sprite_y = 18.0 - tex.get_height() * _sprite_scale * 0.5
 	var aura_c: Color = ch["color"]
-	aura = BattleFx.glow_sprite(Vector2(190, 190), Color(aura_c.r, aura_c.g, aura_c.b, 0.3))
+	aura = BattleFx.glow_sprite(Vector2(260, 260), Color(aura_c.r, aura_c.g, aura_c.b, 0.3).lerp(Color(1.0, 0.75, 0.45, 0.3), 0.45))
 	$Visual.add_child(aura)
 	$Visual.move_child(aura, 0)
 	var shadow := BattleFx.glow_sprite(Vector2(54, 22), Color(0, 0, 0, 0.75), false)
@@ -150,7 +150,7 @@ func _animate(delta: float) -> void:
 	sprite_visual.rotation = sin(_step_t) * 0.05 if moving else 0.0
 	sprite_visual.scale = Vector2(_facing * _sprite_scale * squash, _sprite_scale / squash)
 	_hurt_t = maxf(_hurt_t - delta, 0.0)
-	sprite_visual.modulate = Color(2.2, 0.5, 0.5) if _hurt_t > 0.0 else Color.WHITE
+	sprite_visual.modulate = Color(2.2, 0.5, 0.5) if _hurt_t > 0.0 else Color(1.55, 1.5, 1.45)
 	sprite_visual.modulate.a = 0.55 if _invincible_timer > 0.0 and int(_invincible_timer * 14.0) % 2 == 0 else 1.0
 
 func _draw_hp_bar() -> void:
@@ -245,4 +245,6 @@ func add_kill() -> void:
 	kill_count_changed.emit(kill_count)
 
 func get_xp_needed() -> int:
-	return 5 + current_level * 4
+	# Levels come fast while the build takes shape, then slow down so that the
+	# last minutes are about the fight and not about cards.
+	return 5 + current_level * 4 + int(0.4 * pow(maxi(current_level - 6, 0), 2.0))

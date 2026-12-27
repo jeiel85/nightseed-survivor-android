@@ -57,7 +57,7 @@ func _enter_enrage() -> void:
 	if is_instance_valid(visual_sprite):
 		visual_sprite.modulate = Color(2.4, 0.6, 0.6)
 		var tw := visual_sprite.create_tween()
-		tw.tween_property(visual_sprite, "modulate", Color.WHITE, 0.5)
+		tw.tween_property(visual_sprite, "modulate", FIGURE_TINT, 0.5)
 	# Outward warning ring at the transition moment.
 	BattleFx.burst(global_position, Color(1.0, 0.35, 0.30), 26, 220.0, 0.7)
 	BattleFx.ring(global_position, Color(1.0, 0.35, 0.30), 240.0, 0.6, 9.0)

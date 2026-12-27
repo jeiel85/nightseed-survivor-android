@@ -5,7 +5,6 @@ const GOLD_COIN_SCENE := preload("res://scenes/pickups/GoldCoin.tscn")
 
 # Result-panel artwork (Phase UI-5). Loaded with the same graceful-fallback
 # idiom as LevelUpUI/MainMenu: missing texture → the procedural look stays.
-const RESULT_BANNER_PATH     := "res://assets/sprites/ui/panel/banner_stage_clear.png"
 const RESULT_GOLD_ICON_PATH  := "res://assets/sprites/ui/icon_reward/icon_reward_coins.png"
 
 @onready var player: Player = $Player
@@ -20,7 +19,6 @@ const RESULT_GOLD_ICON_PATH  := "res://assets/sprites/ui/icon_reward/icon_reward
 @onready var result_backdrop: ColorRect = $ResultPanel/Backdrop
 @onready var result_panel_box: PanelContainer = $ResultPanel/Panel
 @onready var result_title: Label = $ResultPanel/Panel/VBox/TitleWrap/Title
-@onready var result_title_banner: TextureRect = $ResultPanel/Panel/VBox/TitleWrap/TitleBanner
 @onready var result_subtitle: Label = $ResultPanel/Panel/VBox/Subtitle
 @onready var result_stats: Label = $ResultPanel/Panel/VBox/Stats
 @onready var result_gold_icon: TextureRect = $ResultPanel/Panel/VBox/GoldRow/GoldIcon
@@ -383,18 +381,15 @@ func _show_result(victory: bool) -> void:
 	_refresh_ad_buttons(victory)
 	if is_instance_valid(result_backdrop):
 		result_backdrop.color = Color(0.22, 0.12, 0.04, 0.82) if victory else Color(0.18, 0.04, 0.04, 0.84)
-	# Victory shows the trophy banner behind the title; defeat keeps the bare
-	# red title so the two states read differently at a glance.
-	if is_instance_valid(result_title_banner):
-		result_title_banner.visible = victory and result_title_banner.texture != null
 	if victory:
 		result_title.text = Localization.tr_key("result_victory")
-		result_title.modulate = Color(0.95, 0.9, 0.2)
+		result_title.modulate = Color(1.0, 0.83, 0.4)
 		result_subtitle.text = Localization.tr_key("result_fragment_recovered")
 		result_subtitle.modulate = Color(1, 1, 1, 1)
 		AudioManager.play("victory", 0.0)
 		var clear_lines: Array = Story.get_stage_lines(GameData.selected_stage, "clear")
 		if is_instance_valid(story_banner) and not clear_lines.is_empty():
+			story_banner.dock_to_top()
 			story_banner.play_lines(clear_lines)
 	else:
 		result_title.text = Localization.tr_key("result_gameover")
@@ -412,17 +407,13 @@ func _show_result(victory: bool) -> void:
 	result_achievements.visible = result_achievements.text != ""
 	btn_restart.text = Localization.tr_key("btn_play_again") if victory else Localization.tr_key("btn_retry")
 	btn_menu.text = Localization.tr_key("btn_main_menu")
-	ButtonStyles.apply(btn_restart, ButtonStyles.VICTORY if victory else ButtonStyles.DEFEAT)
-	ButtonStyles.apply(btn_menu, ButtonStyles.NEUTRAL)
+	ButtonStyles.apply_amber(btn_restart)
+	ButtonStyles.apply_stone(btn_menu, ButtonStyles.STONE_BORDER)
 	ButtonStyles.apply(btn_revive, ButtonStyles.REWARD_AD)
 	ButtonStyles.apply(btn_double_gold, ButtonStyles.REWARD_AD)
 
 func _apply_result_panel_art() -> void:
 	result_panel_box.add_theme_stylebox_override("panel", UIKit.card_style())
-	if is_instance_valid(result_title_banner) and ResourceLoader.exists(RESULT_BANNER_PATH):
-		var banner := load(RESULT_BANNER_PATH)
-		if banner is Texture2D:
-			result_title_banner.texture = banner
 	if is_instance_valid(result_gold_icon) and ResourceLoader.exists(RESULT_GOLD_ICON_PATH):
 		var coins := load(RESULT_GOLD_ICON_PATH)
 		if coins is Texture2D:

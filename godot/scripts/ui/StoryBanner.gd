@@ -26,6 +26,7 @@ var _active_tween: Tween
 
 func _ready() -> void:
 	layer = 30
+	panel.add_theme_stylebox_override("panel", UIKit.card_style())
 	panel.modulate.a = 0.0
 	panel.visible = false
 
@@ -52,6 +53,11 @@ func append_lines(lines: Array) -> void:
 			_queue.append(entry)
 	if not _is_playing:
 		_play_next()
+
+## Moves the banner above the result panel, where the HUD used to be.
+func dock_to_top() -> void:
+	panel.offset_top = 84.0
+	panel.offset_bottom = 214.0
 
 func clear() -> void:
 	_queue.clear()

@@ -146,7 +146,7 @@ func _paint_light(on: Node2D) -> void:
 	for g in _rings:
 		var t: float = g["t"] / g["l"]
 		var c: Color = g["c"]
-		on.draw_arc(g["p"], maxf(g["r"] * ease(t, 0.35), 1.0), 0.0, TAU, 48, Color(c.r, c.g, c.b, (1.0 - t) * 0.9), g["w"] * (1.0 - t * 0.7), true)
+		on.draw_arc(g["p"], maxf(g["r"] * ease(t, 0.35), 1.0), 0.0, TAU, 96 if g["r"] > 150.0 else 40, Color(c.r, c.g, c.b, (1.0 - t) * 0.9), g["w"] * (1.0 - t * 0.7), true)
 	for s in _sparks:
 		var t: float = s["t"] / s["l"]
 		var r: float = s["s"] * (1.0 - t * 0.7)

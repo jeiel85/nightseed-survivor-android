@@ -27,6 +27,9 @@ static func _add_backdrop(screen: Control) -> void:
 		return
 	var bg := TextureRect.new()
 	bg.name = "UIKitBackdrop"
+	var flat := screen.get_node_or_null("Background") as ColorRect
+	if flat != null:
+		flat.visible = false
 	bg.texture = load(BG_PATH)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -78,3 +81,45 @@ static func set_card_glow(card: PanelContainer, on: bool, color: Color = TITLE_G
 				card.draw_style_box(b, Rect2(Vector2.ZERO, card.size).grow(GLOW_OUTSET))
 		)
 	card.queue_redraw()
+
+## Rounded tinted plate behind a portrait or an icon.
+static func plate(color: Color, selected: bool = false) -> Panel:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.04, 0.05, 0.09).lerp(color, 0.32 if selected else 0.2)
+	sb.border_color = Color(color.r, color.g, color.b, 0.9 if selected else 0.35)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", sb)
+	p.set_anchors_preset(Control.PRESET_FULL_RECT)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+static func lock_icon() -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load("res://assets/sprites/ui/story/icon_story_lock.png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.set_anchors_preset(Control.PRESET_CENTER)
+	t.offset_left = -30
+	t.offset_top = -30
+	t.offset_right = 30
+	t.offset_bottom = 30
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+## A pill with a round knob, for switches; with width == height it is just the
+## knob, for sliders.
+static func knob_texture(width: int, height: int, on: bool) -> ImageTexture:
+	var img := Image.create(width, height, false, Image.FORMAT_RGBA8)
+	var r := height * 0.5
+	var track := TITLE_GOLD.darkened(0.15) if on else Color(0.2, 0.23, 0.33)
+	var knob := Vector2(width - r if on else r, r)
+	for y in range(height):
+		for x in range(width):
+			var p := Vector2(x + 0.5, y + 0.5)
+			var spine := Vector2(clampf(p.x, r, width - r), r)
+			var c := Color(track, clampf(r - p.distance_to(spine), 0.0, 1.0))
+			c = c.lerp(Color(1, 1, 1, 1), clampf(r - 4.0 - p.distance_to(knob), 0.0, 1.0))
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)

@@ -56,7 +56,7 @@ const STRINGS: Dictionary = {
 	"hud_level_fmt":       {"en": "Lv  %d", "ko": "Lv  %d"},
 
 	# --- Level up ---
-	"levelup_title":       {"en": "- LEVEL UP! -", "ko": "- 레벨업! -"},
+	"levelup_title":       {"en": "LEVEL UP!", "ko": "레벨업!"},
 	"btn_select":          {"en": "SELECT", "ko": "선택"},
 	"upgrade_desc_default":{"en": "DMG +25% / CD -12%", "ko": "데미지 +25% / 쿨다운 -12%"},
 	"levelup_tag_new":     {"en": "NEW",          "ko": "신규"},

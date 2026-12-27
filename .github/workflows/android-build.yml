@@ -137,7 +137,7 @@ jobs:
           echo "✓ Headless smoke passed (no runtime errors)."
 
       - name: Headless tests (save/resume round trip, UI wiring, AFK battle)
-        run: bash scripts/run_headless_tests.sh ~/godot-bin/godot tests
+        run: bash scripts/run_headless_tests.sh ~/godot-bin/godot tests && bash scripts/run_headless_tests.sh ~/godot-bin/godot sims
 
       - name: Build release APK
         env:

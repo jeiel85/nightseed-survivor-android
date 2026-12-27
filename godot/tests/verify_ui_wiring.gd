@@ -14,7 +14,6 @@ const CHECKS := {
 	],
 	"res://scenes/main/GameRoot.tscn": [
 		"ResultPanel/Panel/VBox/TitleWrap/Title",
-		"ResultPanel/Panel/VBox/TitleWrap/TitleBanner",
 		"ResultPanel/Panel/VBox/Stats",
 		"ResultPanel/Panel/VBox/GoldRow/GoldIcon",
 		"ResultPanel/Panel/VBox/GoldRow/GoldLabel",
@@ -29,7 +28,7 @@ const CHECKS := {
 }
 
 const TEXTURES := [
-	"res://assets/sprites/ui/panel/banner_stage_clear.png",
+	"res://assets/sprites/ui/story/icon_story_lock.png",
 	"res://assets/sprites/ui/icon_reward/icon_reward_coins.png",
 	"res://assets/sprites/ui/icon_hud/icon_hud_timer.png",
 	"res://assets/sprites/ui/icon_hud/icon_hud_kills.png",

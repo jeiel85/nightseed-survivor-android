@@ -69,7 +69,7 @@ func _update_velocity(delta: float) -> void:
 				_fire_timer = fire_interval
 				_hide_aim_line()
 				if is_instance_valid(visual_sprite):
-					visual_sprite.modulate = Color.WHITE
+					visual_sprite.modulate = FIGURE_TINT
 		State.FIRE_RECOVER:
 			_update_kite_velocity(dir, dist)
 			_fire_timer -= delta

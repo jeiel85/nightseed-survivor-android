@@ -100,14 +100,6 @@ theme_override_constants/separation = 18
 custom_minimum_size = Vector2(0, 120)
 mouse_filter = 2
 
-[node name="TitleBanner" type="TextureRect" parent="ResultPanel/Panel/VBox/TitleWrap"]
-visible = false
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
 [node name="Title" type="Label" parent="ResultPanel/Panel/VBox/TitleWrap"]
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -115,7 +107,9 @@ mouse_filter = 2
 text = "GAME OVER"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 76
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.09, 0.95)
+theme_override_constants/outline_size = 14
 
 [node name="Subtitle" type="Label" parent="ResultPanel/Panel/VBox"]
 custom_minimum_size = Vector2(0, 40)
@@ -132,7 +126,7 @@ text = "Survived: 0:00
 Kills: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 30
 
 [node name="GoldRow" type="HBoxContainer" parent="ResultPanel/Panel/VBox"]
 custom_minimum_size = Vector2(0, 56)
@@ -159,7 +153,7 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.82, 0.9, 1, 1)
 
 [node name="Achievements" type="Label" parent="ResultPanel/Panel/VBox"]
@@ -168,7 +162,7 @@ text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
 
 [node name="BtnRevive" type="Button" parent="ResultPanel/Panel/VBox"]
@@ -192,11 +186,11 @@ custom_minimum_size = Vector2(0, 100)
 size_flags_horizontal = 3
 text = "Retry"
 clip_text = true
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 
 [node name="BtnMenu" type="Button" parent="ResultPanel/Panel/VBox"]
 custom_minimum_size = Vector2(0, 90)
 size_flags_horizontal = 3
 text = "Main Menu"
 clip_text = true
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 28

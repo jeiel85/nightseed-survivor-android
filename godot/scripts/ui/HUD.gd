@@ -87,11 +87,16 @@ func set_loadout(wm: WeaponManager) -> void:
 func _add_slot(data: Dictionary, level: String, evolved: bool) -> void:
 	var icon := TextureRect.new()
 	icon.texture = load(data["icon"])
-	icon.custom_minimum_size = Vector2(38, 38)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	loadout.add_child(icon)
+	var slot := Control.new()
+	slot.custom_minimum_size = Vector2(46, 46)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(UIKit.plate(Color(0.95, 0.5, 1.0) if evolved else UIKit.CARD_RIM, evolved))
+	slot.add_child(icon)
+	loadout.add_child(slot)
 	var l := Label.new()
 	l.text = level
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -102,7 +107,7 @@ func _add_slot(data: Dictionary, level: String, evolved: bool) -> void:
 	l.add_theme_color_override("font_color", Color(1.0, 0.7, 1.0) if evolved else Color.WHITE)
 	l.add_theme_color_override("font_outline_color", UIKit.OUTLINE_NAVY)
 	l.add_theme_constant_override("outline_size", 6)
-	icon.add_child(l)
+	slot.add_child(l)
 
 var _banner_tween: Tween
 

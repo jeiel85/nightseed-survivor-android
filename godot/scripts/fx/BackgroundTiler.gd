@@ -24,7 +24,7 @@ const DECOR_CHUNK_PX: float = 420.0
 const HASH_X: int = 73856093
 const HASH_Y: int = 19349663
 # The ground stays darker than the figures standing on it.
-const GROUND_TINT := Color(0.72, 0.72, 0.78)
+const GROUND_TINT := Color(1.0, 1.0, 1.06)
 
 var _ground: Texture2D
 var _mote_color := Color(0.80, 0.95, 1.0)
@@ -97,7 +97,7 @@ func _draw() -> void:
 		var size: float = spot["size"]
 		var pos: Vector2 = spot["pos"]
 		draw_texture_rect(glow, Rect2(pos + Vector2(-size * 0.55, size * 0.18), Vector2(size * 1.1, size * 0.45)), false, Color(0, 0, 0, 0.75))
-		draw_texture_rect(tex, Rect2(pos - Vector2.ONE * size * 0.5, Vector2.ONE * size), false, Color(0.85, 0.85, 0.92)))
+		draw_texture_rect(tex, Rect2(pos - Vector2.ONE * size * 0.5, Vector2.ONE * size), false, Color(0.68, 0.68, 0.76)))
 
 # What stands in a landmark cell; shared by the picture and its light.
 func _decor(at: Vector2, r: RandomNumberGenerator) -> Dictionary:

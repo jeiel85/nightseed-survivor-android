@@ -100,7 +100,7 @@ func _on_reroll_pressed() -> void:
 func _show_next() -> void:
 	_generate_options()
 	_update_cards()
-	var title_lbl: Label = $Background/Title
+	var title_lbl: Label = $Background/VBox/Title
 	if title_lbl:
 		title_lbl.text = Localization.tr_key("levelup_title")
 	visible = true
@@ -287,110 +287,79 @@ func _update_cards() -> void:
 	_reroll_btn.text = Localization.tr_key("levelup_reroll_fmt") % rerolls_left
 	_reroll_btn.disabled = rerolls_left <= 0
 	for i in range(3):
-		if i >= _options.size() or i >= _cards.size():
-			break
+		_cards[i].visible = i < _options.size()
+		if i >= _options.size():
+			continue
 		_setup_card(_cards[i], _options[i], i)
 
+# The whole card is the button; nothing inside it may swallow the tap.
 func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
-	var header: ColorRect = card.get_node_or_null("VBox/Header")
-	var tag_lbl: Label = card.get_node_or_null("VBox/Header/Tag")
-	var icon_rect: TextureRect = card.get_node_or_null("VBox/HBox/Icon")
-	var title_lbl: Label = card.get_node_or_null("VBox/HBox/TitleBox/Title")
-	var level_lbl: Label = card.get_node_or_null("VBox/HBox/TitleBox/LevelLine")
-	var stats_lbl: Label = card.get_node_or_null("VBox/Stats")
-	var desc_lbl: Label = card.get_node_or_null("VBox/Desc")
-	var tags_lbl: Label = card.get_node_or_null("VBox/Tags")
-	var btn: Button = card.get_node_or_null("VBox/SelectBtn")
 	var color: Color = opt["color"]
 	var kind: String = String(opt.get("kind", ""))
-	var captured_idx := idx
-
+	var glow: Color = GLOW_BY_KIND.get(kind, UIKit.TITLE_GOLD)
 	card.add_theme_stylebox_override("panel", UIKit.card_style(color))
-	UIKit.set_card_glow(card, GLOW_BY_KIND.has(kind), GLOW_BY_KIND.get(kind, UIKit.TITLE_GOLD))
-
-	# Whole card is the tap target — players can tap the icon, title, desc, or button.
-	# Inner children must not stop the event from reaching the panel's gui_input.
+	UIKit.set_card_glow(card, true, glow)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	var inner_vbox: VBoxContainer = card.get_node_or_null("VBox")
-	if inner_vbox:
-		inner_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_propagate_mouse_ignore(inner_vbox)
 	for connection in card.gui_input.get_connections():
 		card.gui_input.disconnect(connection["callable"])
-	card.gui_input.connect(func(event): _on_card_gui_input(event, captured_idx))
+	card.gui_input.connect(func(event): _on_card_gui_input(event, idx))
+	for child in card.get_children():
+		card.remove_child(child)
+		child.queue_free()
 
-	if header:
-		header.color = color
-	if tag_lbl:
-		tag_lbl.text = String(opt.get("tag_text", ""))
-		var tc: Color = opt.get("tag_color", Color.WHITE)
-		tag_lbl.add_theme_color_override("font_color", tc.lightened(0.25))
-	if icon_rect:
-		var icon_path: String = String(opt.get("icon", ""))
-		if icon_path != "":
-			var icon_tex: Texture2D = load(icon_path)
-			icon_rect.texture = icon_tex
-			icon_rect.visible = true
-		else:
-			icon_rect.texture = null
-			icon_rect.visible = false
-	if title_lbl:
-		title_lbl.text = String(opt.get("title", ""))
-		title_lbl.add_theme_color_override("font_color", color.lightened(0.35))
-	if level_lbl:
-		var line: String = String(opt.get("level_line", ""))
-		level_lbl.text = line
-		level_lbl.visible = line != ""
-	if stats_lbl:
-		var st: String = String(opt.get("stats", ""))
-		stats_lbl.text = st
-		stats_lbl.visible = st != ""
-	if desc_lbl:
-		desc_lbl.text = String(opt.get("desc", ""))
-	if tags_lbl:
-		var hint: String = _evolution_hint(String(opt["id"]))
-		tags_lbl.text = "★ " + hint if hint != "" else _format_role_tags(opt.get("roles", []))
-		tags_lbl.add_theme_color_override("font_color", TAG_EVOLVE_COLOR if hint != "" else UIKit.TEXT_MUTED)
-		tags_lbl.visible = tags_lbl.text != ""
-	if btn:
-		btn.text = "▶  " + Localization.tr_key("btn_select")
-		for connection in btn.pressed.get_connections():
-			btn.pressed.disconnect(connection["callable"])
-		btn.pressed.connect(func(): _on_card_selected(captured_idx))
-		var btn_normal := StyleBoxFlat.new()
-		btn_normal.bg_color = color
-		btn_normal.set_corner_radius_all(10)
-		btn_normal.set_content_margin_all(8)
-		var btn_hover := StyleBoxFlat.new()
-		btn_hover.bg_color = color.lightened(0.18)
-		btn_hover.set_corner_radius_all(10)
-		btn_hover.set_content_margin_all(8)
-		var btn_press := StyleBoxFlat.new()
-		btn_press.bg_color = color.darkened(0.25)
-		btn_press.set_corner_radius_all(10)
-		btn_press.set_content_margin_all(8)
-		btn.add_theme_stylebox_override("normal", btn_normal)
-		btn.add_theme_stylebox_override("hover", btn_hover)
-		btn.add_theme_stylebox_override("pressed", btn_press)
-		btn.add_theme_stylebox_override("focus", btn_hover)
-		btn.add_theme_color_override("font_color", Color.WHITE)
-		btn.add_theme_color_override("font_hover_color", Color.WHITE)
-		btn.add_theme_color_override("font_pressed_color", Color.WHITE)
-		btn.add_theme_color_override("font_focus_color", Color.WHITE)
-		# Heavy navy outline so the white label reads against any card hue
-		# (bright green / orange / pink backgrounds all happen).
-		var outline_color := Color(0.05, 0.07, 0.12, 0.95)
-		btn.add_theme_color_override("font_outline_color", outline_color)
-		btn.add_theme_constant_override("outline_size", 6)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	card.add_child(row)
+	var frame := Control.new()
+	frame.custom_minimum_size = Vector2(136, 136)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.add_child(UIKit.plate(color, true))
+	row.add_child(frame)
+	var icon := TextureRect.new()
+	icon.texture = load(String(opt["icon"]))
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	frame.add_child(icon)
+
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.add_theme_constant_override("separation", 3)
+	row.add_child(text)
+	var top := HBoxContainer.new()
+	text.add_child(top)
+	_add_line(top, String(opt.get("title", "")), 34, Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add_line(top, String(opt.get("tag_text", "")), 24, glow)
+	_add_line(text, String(opt.get("level_line", "")), 24, UIKit.TITLE_GOLD)
+	var desc: String = String(opt.get("desc", ""))
+	var stats: String = String(opt.get("stats", ""))
+	_add_line(text, desc, 24, UIKit.TEXT_PRIMARY)
+	if stats != desc:
+		_add_line(text, stats, 22, UIKit.TEXT_MUTED)
+	var hint: String = _evolution_hint(String(opt["id"]))
+	if hint != "":
+		_add_line(text, "★ " + hint, 22, TAG_EVOLVE_COLOR)
+	else:
+		_add_line(text, _format_role_tags(opt.get("roles", [])), 20, UIKit.TEXT_MUTED)
+	_propagate_mouse_ignore(card)
+
+func _add_line(parent: Control, content: String, font_size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = content
+	l.visible = content != ""
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	if parent is VBoxContainer:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(l)
+	return l
 
 func _propagate_mouse_ignore(node: Node) -> void:
 	for child in node.get_children():
-		if child is Button:
-			continue
 		if child is Control:
 			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if child.get_child_count() > 0:
-			_propagate_mouse_ignore(child)
+		_propagate_mouse_ignore(child)
 
 func _format_role_tags(roles: Array) -> String:
 	if roles.is_empty():

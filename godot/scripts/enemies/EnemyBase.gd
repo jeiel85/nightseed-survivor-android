@@ -26,6 +26,8 @@ var _sprite_y: float = 0.0
 
 ## How much wider than its body the painted figure is drawn.
 const ART_SCALE := 1.45
+## Lifts the painted figures off the dark ground.
+const FIGURE_TINT := Color(1.3, 1.3, 1.36)
 const CRIT_CHANCE := 0.08
 const CRIT_MULT := 2
 const KNOCK_SPEED := 130.0
@@ -38,10 +40,11 @@ func _ready() -> void:
 	# Time-based escalation: enemies grow stronger as the run progresses.
 	# 2026-06 난이도 리워크: 무기 복리 성장이 적 성장을 추월해 후반이
 	# 자동사냥 수준으로 무력화되던 것을 계수 상향으로 보정.
-	# At 3 min: ~2.02x HP, 1.24x speed, 1.60x damage, 1.42x XP reward.
-	# At 5 min: ~2.70x HP, 1.40x speed, 2.00x damage, 1.70x XP reward.
+	# HP rises faster than linear: evolved weapons do too.
+	# At 3 min: ~2.56x HP, 1.24x speed, 1.60x damage, 1.42x XP reward.
+	# At 5 min: ~4.20x HP, 1.40x speed, 2.00x damage, 1.70x XP reward.
 	var minutes: float = max(GameData.run_elapsed, 0.0) / 60.0
-	var hp_t: float = 1.0 + minutes * 0.34
+	var hp_t: float = 1.0 + minutes * 0.34 + minutes * minutes * 0.06
 	var spd_t: float = 1.0 + minutes * 0.08
 	var dmg_t: float = 1.0 + minutes * 0.20
 	var xp_t: float = 1.0 + minutes * 0.14
@@ -64,6 +67,7 @@ func _update_visual() -> void:
 	var height: float = visual_sprite.texture.get_height() * _sprite_scale
 	_sprite_y = body_size - height * 0.5
 	visual_sprite.position.y = _sprite_y
+	visual_sprite.modulate = FIGURE_TINT
 	var shadow := BattleFx.glow_sprite(Vector2(width * 1.05, width * 0.42), Color(0, 0, 0, 0.6), false)
 	shadow.position.y = body_size
 	$Visual.add_child(shadow)
@@ -104,7 +108,7 @@ func _update_flash(delta: float) -> void:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
 			if is_instance_valid(visual_sprite):
-				visual_sprite.modulate = Color.WHITE
+				visual_sprite.modulate = FIGURE_TINT
 
 func set_target(t: Node2D) -> void:
 	target = t

@@ -71,14 +71,9 @@ func _make_row(key: String) -> PanelContainer:
 
 	# Icon thumb with tinted background
 	var icon_bg := Control.new()
-	icon_bg.custom_minimum_size = Vector2(80, 0)
+	icon_bg.custom_minimum_size = Vector2(112, 0)
 	outer.add_child(icon_bg)
-	var bg_color: Color = UPGRADE_COLORS.get(key, Color.WHITE)
-	bg_color.a = 0.18
-	var bg_rect := ColorRect.new()
-	bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg_rect.color = bg_color
-	icon_bg.add_child(bg_rect)
+	icon_bg.add_child(UIKit.plate(UPGRADE_COLORS.get(key, Color.WHITE)))
 	var icon_path: String = String(UPGRADE_ICONS.get(key, ""))
 	if icon_path != "" and ResourceLoader.exists(icon_path):
 		var center := CenterContainer.new()
@@ -88,7 +83,7 @@ func _make_row(key: String) -> PanelContainer:
 		icon.texture = load(icon_path)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		icon.custom_minimum_size = Vector2(54, 54)
+		icon.custom_minimum_size = Vector2(88, 88)
 		center.add_child(icon)
 
 	var vbox := VBoxContainer.new()

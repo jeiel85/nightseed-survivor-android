@@ -74,7 +74,7 @@ func fire() -> bool:
 static func strike(from: Node2D, radius: float, amount: int) -> void:
 	var at := from.global_position
 	BattleFx.blast(at, Color(0.55, 0.75, 1.0), radius * 0.9, 0.6)
-	BattleFx.ring(at, Color(1.0, 0.85, 0.55), radius, 0.7, 14.0)
+	BattleFx.ring(at, Color(1.0, 0.68, 0.28), radius, 0.7, 14.0)
 	BattleFx.burst(at, Color(1.0, 0.8, 0.5), 40, 420.0, 0.8)
 	BattleFx.shake(14.0)
 	for e in from.get_tree().get_nodes_in_group("enemies"):

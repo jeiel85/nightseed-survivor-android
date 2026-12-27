@@ -15,7 +15,7 @@ extends SceneTree
 ##            there is room, builds towards evolutions, uses the ultimate
 ##
 ## The run banks its gold and records achievements/clears like a real one, so
-## both save files are redirected to user://sim_afk/ before the autoloads
+## both save files are redirected to user://sim_afk_<pid>/ before the autoloads
 ## become ready — a balance run never touches the player's save.
 ## NOTE: autoload singletons are not compile-time identifiers in -s scripts —
 ## access them via /root/<Name> instead.
@@ -27,7 +27,8 @@ var _difficulty := "normal"
 func _game_data() -> Node:
 	return root.get_node_or_null("/root/GameData")
 
-const SCRATCH_DIR := "user://sim_afk"
+# One folder per process: several battles may run at once.
+var SCRATCH_DIR := "user://sim_afk_%d" % OS.get_process_id()
 
 func _initialize() -> void:
 	# Autoload nodes exist here but have not run _ready (load_data) yet.
@@ -98,7 +99,7 @@ func _run() -> void:
 		var over: bool = bool(gr.get("_is_game_over")) if "_is_game_over" in gr else false
 		var win: bool = bool(gr.get("_is_victory")) if "_is_victory" in gr else false
 		if over or win:
-			var verdict := "VICTORY (full AFK clear — too easy)" if win else "DIED at %.0fs" % float(gd.get("run_elapsed"))
+			var verdict := ("VICTORY" if _mode == "play" else "VICTORY (cleared without playing — too easy)") if win else "DIED at %.0fs" % float(gd.get("run_elapsed"))
 			print("SIM_AFK_RESULT: %s | difficulty=%s mode=%s" % [verdict, String(gd.get("difficulty")), _mode])
 			Engine.time_scale = 1.0
 			quit(0)
