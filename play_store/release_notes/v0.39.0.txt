@@ -1,0 +1,30 @@
+<ko-KR>
+🌙 그림과 전투를 모두 새로 만들었습니다
+
+새로 추가
+• 적을 고리 안으로 끌어들이면 터지는 달의 폭발
+• 정예와 보스가 떨어뜨리는 보물 상자
+• 다섯 무기 모두 진화
+• 회복약, 자석, 폭탄과 사방에서 조여 오는 적 무리
+• 레벨업 카드 다시 뽑기, 일시정지 버튼
+
+다듬기
+• 캐릭터, 적, 배경, 화면을 새로 그렸습니다
+• 음악과 효과음을 새로 만들었습니다
+• 부활과 골드 2배 광고는 원할 때만, 하루 10번까지 봅니다
+</ko-KR>
+<en-US>
+🌙 New art and new battles
+
+What's new
+• Moonburst: lure enemies into the ring to set it off
+• Treasure chests from elites and bosses
+• All five weapons can evolve
+• Potions, magnets, bombs and closing swarms
+• Reroll level-up cards, and a pause button
+
+Polish
+• Redrawn heroes, enemies, stages and screens
+• New music and sound effects
+• Optional ads for revive and double gold, up to 10 a day
+</en-US>

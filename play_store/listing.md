@@ -13,7 +13,7 @@
 | Category | Games → Action |
 | Tags | Survival, Roguelite, Action, Casual |
 | Content rating | Everyone 10+ (cartoon violence, no gore/text) |
-| Pricing | Free, optional rewarded ads (AdMob), no IAP |
+| Pricing | Free, optional rewarded ads (AdMob), one IAP that removes them (`remove_ads`) |
 | Google services | AdMob rewarded ads, Play Games (sign-in, leaderboards, cloud save) — Android build only |
 | Min Android | 7.0 (API 24) — AdMob plugin requirement, see CLAUDE.md |
 | Target Android | 16 (API 36) |
@@ -84,9 +84,9 @@ Version numbers live in `godot/export_presets.cfg` (`version/name`, `version/cod
 ▶ 이어하기 · 리더보드 · 클라우드 저장
 중간에 나가도 이어서 할 수 있습니다. Google Play Games에 로그인하면 스테이지별 리더보드와 클라우드 저장을 쓸 수 있습니다.
 
-■ 무료, 인앱 결제 없음
+■ 무료, 강제 광고 없음
 
-오프라인에서도 플레이할 수 있습니다. 인앱 결제는 없습니다. 광고는 결과 화면에서 직접 고르는 보상형 광고(부활, 골드 2배)뿐이고, 보지 않아도 끝까지 플레이할 수 있습니다.
+오프라인에서도 플레이할 수 있습니다. 광고는 결과 화면에서 직접 고르는 보상형 광고(부활, 골드 2배)뿐이고, 보지 않아도 끝까지 플레이할 수 있습니다. 한 번 구매하면 광고 없이 같은 보상을 받습니다.
 
 ■ 자산 라이선스
 
@@ -147,9 +147,9 @@ Portrait orientation, dynamic floating virtual joystick — touch anywhere on sc
 ▶ Continue, Leaderboards, Cloud Save
 Leave mid-run and pick it up later. Sign in to Google Play Games for per-stage leaderboards and cloud save.
 
-■ Free, No In-App Purchases
+■ Free, No Forced Ads
 
-Plays offline. No in-app purchases. The only ads are rewarded ads you choose on the result screen (revive, double gold) — the game can be finished without watching any.
+Plays offline. The only ads are rewarded ads you choose on the result screen (revive, double gold) — the game can be finished without watching any. A single purchase gives the same rewards without ads.
 
 ■ Asset Credits
 
@@ -206,7 +206,8 @@ The game's own code sends nothing to the developer (there is no developer server
 - Encrypted in transit: yes (both SDKs use HTTPS).
 - Account creation inside the app: no (Play Games sign-in is the player's existing Google account).
 - Deletion: local save is removed by clearing app data or uninstalling; Play Games data is deleted by the player in the Play Games app settings.
-- There is no consent screen (UMP) in the app. As long as the build requests Google's test ad unit this has no practical effect, but it has to be decided before real ad unit IDs are used (see CLAUDE.md "미해결/대기 항목").
+- The consent form (UMP) is asked for before the ads SDK starts. The EU message itself has to be created in AdMob before real ad unit IDs are used (docs/ADMOB_SETUP.md).
+- The purchase is handled by Google Play; the app stores only whether it was bought.
 
 ### Not collected
 
@@ -229,7 +230,7 @@ When filling out the IARC questionnaire in Play Console:
 | User-generated content | No |
 | User-to-user interaction | No (leaderboards show scores only) |
 | Personal information sharing | No |
-| Digital purchases | No |
+| Digital purchases | Yes (one purchase that removes ads) |
 | Unrestricted internet access | No (no browser; only Google's ad and Play Games services) |
 
 **Expected rating: Everyone 10+ (ESRB) / PEGI 7 / 전체이용가 (KO).**

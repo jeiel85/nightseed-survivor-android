@@ -559,8 +559,9 @@ func _refresh_ad_buttons(victory: bool) -> void:
 	var double_visible: bool = (not _double_gold_used) and player.session_gold > 0 and AdManager.is_rewarded_ready()
 	btn_revive.visible = revive_visible
 	btn_double_gold.visible = double_visible
-	btn_revive.text = Localization.tr_key("btn_revive_ad")
-	btn_double_gold.text = Localization.tr_key("btn_double_gold_ad")
+	var by_ad := "" if Shop.owned() else "_ad"
+	btn_revive.text = Localization.tr_key("btn_revive" + by_ad)
+	btn_double_gold.text = Localization.tr_key("btn_double_gold" + by_ad)
 
 func _on_revive_pressed() -> void:
 	if _revive_used:

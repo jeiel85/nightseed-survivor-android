@@ -39,6 +39,9 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
+        <meta-data
+            android:name="org.godotengine.plugin.v2.NightseedStore"
+            android:value="com.godot.game.StorePlugin" />
 
         <activity
             android:name=".GodotApp"

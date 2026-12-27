@@ -15,7 +15,7 @@ config/name_localized={
 "en": "Nightseed Survivor",
 "ko": "잔불의 밤"
 }
-config/version="0.38.0"
+config/version="0.39.0"
 run/main_scene="res://scenes/ui/MainMenu.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7")
@@ -34,6 +34,7 @@ RunPersist="*res://scripts/core/RunPersist.gd"
 CloudSave="*res://scripts/core/CloudSave.gd"
 GodotPlayGameServices="*res://addons/GodotPlayGameServices/scripts/autoloads/godot_play_game_services.gd"
 LeaderboardManager="*res://scripts/core/LeaderboardManager.gd"
+Shop="*res://scripts/core/Shop.gd"
 AdManager="*res://scripts/core/AdManager.gd"
 
 [display]

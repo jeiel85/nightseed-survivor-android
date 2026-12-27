@@ -54,13 +54,15 @@ AdMob 콘솔에서 검색됩니다. 비공개/내부 테스트 단계에서는 A
 
 > 부활과 골드 2배 모두 **같은 rewarded 광고 단위 1개를 공유**합니다.
 
-### Step 3 — 코드 두 군데에 ID 박기
+### Step 3 — 코드 세 군데에 ID 넣기
 
 **`godot/addons/admob/android/config.gd`** 의 `APPLICATION_ID` 상수:
 
 ```gdscript
 const APPLICATION_ID := "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY"   # Step 1 값 (~)
 ```
+
+**`godot/android/build/src/main/AndroidManifest.xml`** 의 `com.google.android.gms.ads.APPLICATION_ID`도 같은 값으로 바꿉니다. 헤드리스 export는 플러그인 훅을 건너뛰므로 실제 빌드에는 이 값이 들어갑니다.
 
 **`godot/scripts/core/AdManager.gd`** 의 `REWARDED_UNIT_ID` 상수:
 
@@ -74,6 +76,21 @@ const REWARDED_UNIT_ID: String = "ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ"   # St
 
 Play Console → 앱 → 정책 및 프로그램 → 광고 → **"앱에 광고가 있나요?" → 예** 선택.
 스토어 등록정보에 "광고 포함" 배지가 표시됩니다.
+
+### Step 5 — 유럽용 동의 메시지
+
+AdMob → 개인정보 보호 및 메시지에서 유럽 규정용 메시지를 만들어 이 앱에 게시합니다.
+없으면 유럽에서 광고가 나오지 않습니다. 앱은 `StorePlugin.java`의 `askConsent()`로 묻습니다.
+
+### Step 6 — 광고 제거 상품
+
+1. 결제 권한이 든 빌드를 Play 트랙에 한 번 올립니다. 그래야 상품을 만들 수 있습니다.
+2. Play Console → 수익 창출 → 일회성 제품에 `remove_ads`를 만들고 값을 정해 활성화합니다.
+3. 콘텐츠 등급의 디지털 구매를 "예"로 바꿉니다.
+4. 라이선스 테스터 계정으로 구매, 환불, 다른 기기에서 복원을 확인합니다.
+
+구매하면 부활과 골드 2배를 광고 없이 씁니다. 하루 10번(`Shop.PER_DAY`)은 광고를 보는 사람과 같습니다.
+영수증을 확인하는 서버는 없고 Play가 돌려준 값을 믿습니다.
 
 ---
 

@@ -6,7 +6,8 @@ extends Node
 ## External contract (unchanged from the placeholder version — GameRoot and UI
 ## still talk to AdManager through these signals/methods only):
 ##   - is_supported()        — true once the plugin loaded and the SDK initialized
-##   - is_rewarded_ready()   — call before showing a CTA button
+##   - is_rewarded_ready()   — call before showing a CTA button (also true for an
+##                             owner of the ad removal, see Shop.gd)
 ##   - show_rewarded(tag)    — opens the ad; tag is just a label for the signal
 ##   - rewarded_granted(tag) — fires when the user finishes the ad and earns the reward
 ##   - rewarded_dismissed(tag) — fires when the user closes before the reward
@@ -31,6 +32,8 @@ const ENABLED: bool = true
 # ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ when AdMob issues it.
 const REWARDED_UNIT_ID: String = "ca-app-pub-3940256099942544/5224354917"
 
+const SAMPLE_PUBLISHER: String = "ca-app-pub-3940256099942544/"
+
 const REWARD_TAG_REVIVE: String = "revive"
 const REWARD_TAG_DOUBLE_GOLD: String = "double_gold"
 
@@ -38,6 +41,7 @@ const REWARD_TAG_DOUBLE_GOLD: String = "double_gold"
 const _RELOAD_RETRY_DELAY_SEC: float = 30.0
 
 var _initialized: bool = false
+var _starting: bool = false
 var _loader: RewardedAdLoader = null
 var _rewarded_ad: RewardedAd = null
 var _pending_tag: String = ""
@@ -51,6 +55,19 @@ func _ready() -> void:
 		# singleton is Android-only — skip initialization to avoid noisy
 		# warnings during local editor runs.
 		return
+	# Nothing of the ads is started while they are bought off.
+	if Shop.owned():
+		return
+	Shop.consent_done.connect(_on_consent_done)
+	Shop.ask_consent()
+
+func _on_consent_done(can_ask_ads: bool) -> void:
+	# Google's sample app has no consent message to answer; its ads are test ads.
+	if not (can_ask_ads or REWARDED_UNIT_ID.begins_with(SAMPLE_PUBLISHER)):
+		return
+	if _starting:
+		return
+	_starting = true
 	MobileAds.initialize(_make_init_listener())
 
 func _make_init_listener() -> OnInitializationCompleteListener:
@@ -61,7 +78,7 @@ func _make_init_listener() -> OnInitializationCompleteListener:
 	return listener
 
 func _load_rewarded_ad() -> void:
-	if not _initialized:
+	if not _initialized or Shop.owned():
 		return
 	_loader = RewardedAdLoader.new()
 	var callback := RewardedAdLoadCallback.new()
@@ -102,17 +119,23 @@ func _wire_full_screen_callbacks(ad: RewardedAd) -> void:
 func is_supported() -> bool:
 	return ENABLED and _initialized
 
+# An owner of the ad removal needs no ad; the daily number holds for both.
 func is_rewarded_ready() -> bool:
-	return is_supported() and _rewarded_ad != null
+	return Shop.extras_left() > 0 and (Shop.owned() or (is_supported() and _rewarded_ad != null))
 
 func show_rewarded(tag: String) -> void:
 	if not is_rewarded_ready():
 		rewarded_failed.emit(tag, "not_ready")
+		return
+	if Shop.owned():
+		Shop.take_extra()
+		rewarded_granted.emit(tag)
 		return
 	_pending_tag = tag
 	_reward_granted_in_current_show = false
 	var listener := OnUserEarnedRewardListener.new()
 	listener.on_user_earned_reward = func(_item: RewardedItem) -> void:
 		_reward_granted_in_current_show = true
+		Shop.take_extra()
 		rewarded_granted.emit(_pending_tag)
 	_rewarded_ad.show(listener)

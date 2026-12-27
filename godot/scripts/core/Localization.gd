@@ -110,6 +110,8 @@ const STRINGS: Dictionary = {
 	"btn_main_menu":       {"en": "Main Menu", "ko": "메인 메뉴"},
 	"btn_retry":           {"en": "Retry", "ko": "재시도"},
 	"btn_revive_ad":       {"en": "▶ Revive  (Watch ad)", "ko": "▶ 부활하기  (광고 시청)"},
+	"btn_revive":          {"en": "Revive", "ko": "부활하기"},
+	"btn_double_gold":     {"en": "Double Gold", "ko": "골드 2배"},
 	"btn_double_gold_ad":  {"en": "▶ Double Gold  (Watch ad)", "ko": "▶ 골드 2배  (광고 시청)"},
 
 	# --- Selects / shared ---
@@ -261,6 +263,17 @@ const STRINGS: Dictionary = {
 	"settings_title":       {"en": "SETTINGS", "ko": "설정"},
 	"settings_bgm":         {"en": "BGM",      "ko": "배경음"},
 	"settings_sfx":         {"en": "SFX",      "ko": "효과음"},
+	"store_title":          {"en": "Remove ads", "ko": "광고 제거"},
+	"store_open":           {"en": "Buy once to revive and double gold without ads, up to %d a day", "ko": "한 번 구매하면 광고를 보지 않고 부활과 골드 2배를 하루 %d번까지 씁니다"},
+	"store_owned":          {"en": "Purchased. Revive and double gold without ads, up to %d a day", "ko": "구매했습니다. 광고를 보지 않고 부활과 골드 2배를 하루 %d번까지 씁니다"},
+	"store_waiting":        {"en": "Applied once the payment completes", "ko": "결제가 끝나면 적용됩니다"},
+	"store_asking":         {"en": "Checking with Google Play", "ko": "Google Play에 확인하고 있습니다"},
+	"store_no_play":        {"en": "Google Play billing is not available on this device", "ko": "이 기기에서는 Google Play 결제를 쓸 수 없습니다"},
+	"store_not_on_sale":    {"en": "Not on sale right now", "ko": "지금은 판매하지 않습니다"},
+	"store_no_answer":      {"en": "Could not reach Google Play", "ko": "Google Play에 연결하지 못했습니다"},
+	"store_check_again":    {"en": "Check again", "ko": "다시 확인"},
+	"store_privacy":        {"en": "Privacy policy", "ko": "개인정보처리방침"},
+	"store_consent":        {"en": "Ad consent", "ko": "광고 동의 바꾸기"},
 	"settings_vibration":   {"en": "Vibration","ko": "진동"},
 
 	# --- Credits (v0.38.0) ---

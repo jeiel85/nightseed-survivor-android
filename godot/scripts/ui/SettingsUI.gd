@@ -15,8 +15,17 @@ extends Control
 @onready var vibration_check: CheckButton = $VBox/VibrationRow/VibrationCheck
 @onready var btn_back: Button = $VBox/BtnBack
 
+# The ad removal and the privacy links. Only where there is a shop (Android).
+var _store_text: Label
+var _store_title: Label
+var _store_button: Button
+var _privacy_button: Button
+var _consent_button: Button
+
 func _ready() -> void:
 	AudioManager.play_bgm("menu")
+	if Shop.supported:
+		_build_store_rows()
 	_apply_localized_text()
 	_populate_from_data()
 	bgm_slider.value_changed.connect(_on_bgm_changed)
@@ -63,6 +72,77 @@ func _apply_localized_text() -> void:
 	sfx_label.text = Localization.tr_key("settings_sfx")
 	vibration_label.text = Localization.tr_key("settings_vibration")
 	btn_back.text = Localization.tr_key("btn_back")
+	_refresh_store()
+
+func _build_store_rows() -> void:
+	var row := HBoxContainer.new()
+	row.name = "StoreRow"
+	row.add_theme_constant_override("separation", 20)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_store_title = Label.new()
+	_store_title.add_theme_font_size_override("font_size", 28)
+	texts.add_child(_store_title)
+	_store_text = Label.new()
+	_store_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_store_text.add_theme_font_size_override("font_size", 22)
+	_store_text.add_theme_color_override("font_color", Color(0.74, 0.78, 0.86))
+	texts.add_child(_store_text)
+	row.add_child(texts)
+	_store_button = Button.new()
+	_store_button.name = "StoreButton"
+	_store_button.custom_minimum_size = Vector2(200, 84)
+	_store_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_store_button.add_theme_font_size_override("font_size", 26)
+	_store_button.pressed.connect(_on_store_pressed)
+	row.add_child(_store_button)
+	var links := HBoxContainer.new()
+	links.add_theme_constant_override("separation", 20)
+	_privacy_button = Button.new()
+	_privacy_button.pressed.connect(func() -> void: OS.shell_open(Shop.PRIVACY_URL))
+	_consent_button = Button.new()
+	_consent_button.pressed.connect(Shop.change_consent)
+	for link in [_privacy_button, _consent_button]:
+		link.custom_minimum_size = Vector2(0, 72)
+		link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		link.add_theme_font_size_override("font_size", 24)
+		ButtonStyles.apply_stone_secondary(link)
+		links.add_child(link)
+	var box: VBoxContainer = $VBox
+	box.add_child(row)
+	box.add_child(links)
+	var at := vibration_label.get_parent().get_index() + 1
+	box.move_child(row, at)
+	box.move_child(links, at + 1)
+	Shop.changed.connect(_refresh_store)
+
+func _refresh_store() -> void:
+	if _store_text == null:
+		return
+	var texts := {
+		Shop.Offer.ASKING: "store_asking", Shop.Offer.OPEN: "store_open", Shop.Offer.WAITING: "store_waiting",
+		Shop.Offer.OWNED: "store_owned", Shop.Offer.NO_PLAY: "store_no_play",
+		Shop.Offer.NOT_ON_SALE: "store_not_on_sale", Shop.Offer.NO_ANSWER: "store_no_answer",
+	}
+	_store_title.text = Localization.tr_key("store_title")
+	var text: String = Localization.tr_key(texts[Shop.offer])
+	_store_text.text = text % Shop.PER_DAY if text.contains("%d") else text
+	var open: bool = Shop.offer == Shop.Offer.OPEN
+	_store_button.visible = open or Shop.offer in [Shop.Offer.NO_PLAY, Shop.Offer.NOT_ON_SALE, Shop.Offer.NO_ANSWER]
+	_store_button.text = Shop.price if open else Localization.tr_key("store_check_again")
+	if open:
+		ButtonStyles.apply_amber(_store_button)
+	else:
+		ButtonStyles.apply_stone_secondary(_store_button)
+	_privacy_button.text = Localization.tr_key("store_privacy")
+	_consent_button.text = Localization.tr_key("store_consent")
+	_consent_button.visible = Shop.consent_can_change
+
+func _on_store_pressed() -> void:
+	if Shop.offer == Shop.Offer.OPEN:
+		Shop.buy()
+	else:
+		Shop.ask()
 
 func _populate_from_data() -> void:
 	bgm_slider.value = GameData.bgm_volume

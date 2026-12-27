@@ -36,6 +36,18 @@ func _run() -> void:
 		change_scene_to_file("res://scenes/ui/%s.tscn" % MENUS[i])
 		await create_timer(1.2).timeout
 		await _shot("%02d_%s" % [i, MENUS[i]])
+	# The shop exists only on Android; here it is told what Play would tell it.
+	var shop := root.get_node("/root/Shop")
+	shop.file_path = SCRATCH + "/store.cfg"
+	shop.supported = true
+	shop.consent_can_change = true
+	shop._on_offer_changed("open", "₩3,900")
+	change_scene_to_file("res://scenes/ui/SettingsUI.tscn")
+	await create_timer(1.0).timeout
+	await _shot("07_Settings_store")
+	shop._on_offer_changed("owned", "")
+	await create_timer(0.3).timeout
+	await _shot("08_Settings_owner")
 	root.get_node("/root/Localization").set_language("en")
 	change_scene_to_file("res://scenes/ui/MainMenu.tscn")
 	await create_timer(1.0).timeout
