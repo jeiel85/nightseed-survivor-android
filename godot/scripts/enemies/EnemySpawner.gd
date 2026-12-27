@@ -83,6 +83,14 @@ func spawn_specific(scene: PackedScene) -> Node:
 		return null
 	return _do_spawn(scene)
 
+## `count` enemies from the current wave in an even circle around the player.
+func spawn_ring(count: int) -> void:
+	if _enemy_pool.is_empty() or not is_instance_valid(player):
+		return
+	var phase := randf() * TAU
+	for i in range(count):
+		_do_spawn(_enemy_pool[randi() % _enemy_pool.size()], phase + TAU * float(i) / float(count))
+
 func _on_timer_timeout() -> void:
 	if _enemy_pool.is_empty() or not is_instance_valid(player):
 		return
@@ -95,9 +103,8 @@ func _on_timer_timeout() -> void:
 		var scene: PackedScene = _enemy_pool[randi() % _enemy_pool.size()]
 		_do_spawn(scene)
 
-func _do_spawn(scene: PackedScene) -> Node:
+func _do_spawn(scene: PackedScene, angle: float = randf_range(0.0, TAU)) -> Node:
 	var enemy := scene.instantiate()
-	var angle := randf_range(0.0, TAU)
 	enemy.global_position = player.global_position + Vector2.RIGHT.rotated(angle) * spawn_radius
 	if enemy.has_method("set_target"):
 		enemy.set_target(player)

@@ -6,11 +6,14 @@ class_name HUD
 @onready var hp_label: Label = $TopBar/HPLabel
 @onready var xp_bar: ProgressBar = $TopBar/XPBar
 @onready var time_label: Label = $TopBar/TimeRow/TimeLabel
-@onready var level_label: Label = $TopBar/StatsRow/LevelCell/LevelLabel
+@onready var level_label: Label = $TopBar/LevelLabel
 @onready var kill_label: Label = $TopBar/StatsRow/KillCell/KillLabel
 @onready var gold_label: Label = $TopBar/StatsRow/GoldCell/GoldLabel
 
-const TOP_BAR_BASE_HEIGHT: float = 210.0
+@onready var loadout: HBoxContainer = $TopBar/Loadout
+@onready var banner: Label = $Banner
+
+const TOP_BAR_BASE_HEIGHT: float = 176.0
 
 const HP_COLOR_FULL: Color = Color(0.36, 0.84, 0.42, 1.0)   # green
 const HP_COLOR_WARN: Color = Color(0.95, 0.78, 0.25, 1.0)   # amber
@@ -32,36 +35,92 @@ func _ready() -> void:
 		Localization.language_changed.connect(_on_language_changed)
 	_init_hp_bar_style()
 	_init_xp_bar_style()
+	_init_shade()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 
 func _init_hp_bar_style() -> void:
 	if not is_instance_valid(hp_bar):
 		return
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.10, 0.10, 0.13, 0.85)
-	bg.border_color = Color(0, 0, 0, 0.45)
-	bg.set_border_width_all(1)
-	bg.set_corner_radius_all(4)
+	var bg := _bar_box(Color(0.05, 0.05, 0.1, 0.85), 15)
 	hp_bar.add_theme_stylebox_override("background", bg)
-	_hp_fill_style = StyleBoxFlat.new()
-	_hp_fill_style.bg_color = HP_COLOR_FULL
-	_hp_fill_style.set_corner_radius_all(4)
+	_hp_fill_style = _bar_box(HP_COLOR_FULL, 15)
 	hp_bar.add_theme_stylebox_override("fill", _hp_fill_style)
 
 func _init_xp_bar_style() -> void:
 	if not is_instance_valid(xp_bar):
 		return
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.08, 0.10, 0.16, 0.85)
-	bg.border_color = Color(0, 0, 0, 0.45)
-	bg.set_border_width_all(1)
-	bg.set_corner_radius_all(3)
-	xp_bar.add_theme_stylebox_override("background", bg)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.45, 0.72, 1.0, 1.0)  # XP blue, distinct from HP red/green
-	fill.set_corner_radius_all(3)
-	xp_bar.add_theme_stylebox_override("fill", fill)
+	xp_bar.add_theme_stylebox_override("background", _bar_box(Color(0.05, 0.06, 0.12, 0.85), 9))
+	xp_bar.add_theme_stylebox_override("fill", _bar_box(Color(0.36, 0.72, 1.0), 9))
+
+static func _bar_box(color: Color, radius: int) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(radius)
+	sb.border_color = Color(0.02, 0.02, 0.05, 0.9)
+	sb.set_border_width_all(2)
+	return sb
+
+# Text stays readable over a bright field without a solid bar across the top.
+func _init_shade() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0.02, 0.02, 0.06, 0.82))
+	g.set_color(1, Color(0.02, 0.02, 0.06, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill_to = Vector2(0, 1)
+	tex.width = 4
+	tex.height = 64
+	($TopBar/Shade as TextureRect).texture = tex
+
+## Weapons and passives the player carries, with their levels.
+func set_loadout(wm: WeaponManager) -> void:
+	for c in loadout.get_children():
+		c.queue_free()
+	for w in wm.weapons:
+		if LevelUpUI.WEAPON_DATA.has(w.weapon_name):
+			_add_slot(LevelUpUI.WEAPON_DATA[w.weapon_name], "★" if w.evolved else str(w.level), w.evolved)
+	for key in wm.passives:
+		if int(wm.passives[key]) > 0 and LevelUpUI.PASSIVE_DATA.has(key):
+			_add_slot(LevelUpUI.PASSIVE_DATA[key], str(wm.passives[key]), false)
+
+func _add_slot(data: Dictionary, level: String, evolved: bool) -> void:
+	var icon := TextureRect.new()
+	icon.texture = load(data["icon"])
+	icon.custom_minimum_size = Vector2(38, 38)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	loadout.add_child(icon)
+	var l := Label.new()
+	l.text = level
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.offset_top = 14.0
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_color_override("font_color", Color(1.0, 0.7, 1.0) if evolved else Color.WHITE)
+	l.add_theme_color_override("font_outline_color", UIKit.OUTLINE_NAVY)
+	l.add_theme_constant_override("outline_size", 6)
+	icon.add_child(l)
+
+var _banner_tween: Tween
+
+func show_banner(text: String, color: Color) -> void:
+	banner.text = text
+	banner.add_theme_color_override("font_color", color)
+	banner.visible = true
+	banner.modulate.a = 0.0
+	banner.pivot_offset = banner.size * 0.5
+	banner.scale = Vector2(1.5, 1.5)
+	if _banner_tween and _banner_tween.is_valid():
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(banner, "modulate:a", 1.0, 0.15)
+	_banner_tween.parallel().tween_property(banner, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.tween_interval(1.4)
+	_banner_tween.tween_property(banner, "modulate:a", 0.0, 0.4)
+	_banner_tween.tween_callback(func() -> void: banner.visible = false)
 
 # Push HUD away from display cutouts (notch / punch-hole) so the in-game
 # time/HP do not collide with the system clock. On devices without a cutout
@@ -100,7 +159,7 @@ func set_hp(current: int, max_val: int) -> void:
 		_hp_tween.kill()
 	_hp_tween = create_tween()
 	_hp_tween.tween_property(hp_bar, "value", float(current), 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	hp_label.text = Localization.tr_key("hud_hp_fmt") % [current, max_val]
+	hp_label.text = "%d / %d" % [current, max_val]
 	_update_hp_bar_color(current, max_val)
 
 func _update_hp_bar_color(current: int, max_val: int) -> void:
@@ -153,9 +212,9 @@ func set_time(seconds_remaining: float) -> void:
 func set_kills(count: int) -> void:
 	_last_kills = count
 	if is_instance_valid(kill_label):
-		kill_label.text = Localization.tr_key("hud_kills_fmt") % count
+		kill_label.text = str(count)
 
 func set_gold(amount: int) -> void:
 	_last_gold = amount
 	if is_instance_valid(gold_label):
-		gold_label.text = Localization.tr_key("hud_gold_fmt") % amount
+		gold_label.text = str(amount)

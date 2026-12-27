@@ -142,7 +142,7 @@ func _make_row(key: String) -> PanelContainer:
 	btn.custom_minimum_size = Vector2(160, 70)
 	btn.disabled = cost <= 0 or GameData.gold < cost
 	btn.add_theme_font_size_override("font_size", 24)
-	ButtonStyles.apply_stone_texture(btn, ButtonStyles.LEADERBOARD)
+	ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
 	btn.pressed.connect(func(): _on_buy(key))
 	footer.add_child(btn)
 

@@ -5,12 +5,12 @@ class_name XPGem
 
 var _target_pos: Vector2 = Vector2.ZERO
 var _attracted: bool = false
-var _attract_speed: float = 240.0
+var _attract_speed: float = 150.0
+var _home: Node2D = null
 
 const SPRITE := preload("res://assets/sprites/pickup_xp.png")
-const GLOW_COLOR := Color(0.35, 0.95, 1.0, 0.55)
-const GLOW_RADIUS := 14.0
-const SPRITE_DISPLAY_PX := 25.6
+const GLOW_COLOR := Color(0.2, 0.75, 1.0, 0.6)
+const SPRITE_DISPLAY_PX := 30.0
 
 var _vis: Sprite2D
 var _glow: Node2D
@@ -21,13 +21,12 @@ func _ready() -> void:
 	_start_idle_motion()
 
 func _build_visual() -> void:
-	_glow = _GlowDraw.new()
-	(_glow as _GlowDraw).color = GLOW_COLOR
-	(_glow as _GlowDraw).radius = GLOW_RADIUS
+	_glow = BattleFx.glow_sprite(Vector2(64, 64), GLOW_COLOR)
 	add_child(_glow)
 	_vis = Sprite2D.new()
 	_vis.texture = SPRITE
-	var s: float = SpriteArt.scale_for(SPRITE, SPRITE_DISPLAY_PX)
+	# Bigger rewards look bigger.
+	var s: float = SpriteArt.scale_for(SPRITE, SPRITE_DISPLAY_PX * (1.0 if xp_value < 10 else (1.25 if xp_value < 60 else 1.7)))
 	_vis.scale = Vector2(s, s)
 	add_child(_vis)
 
@@ -51,16 +50,14 @@ func collect(p: Node) -> void:
 	AudioManager.play("pickup_xp", -8.0)
 	queue_free()
 
-func _process(delta: float) -> void:
-	if _attracted:
-		global_position = global_position.move_toward(_target_pos, _attract_speed * delta)
+# A magnet pickup calls everything on the field to the player.
+func home_to(who: Node2D) -> void:
+	_home = who
 
-class _GlowDraw extends Node2D:
-	var color: Color = Color.WHITE
-	var radius: float = 12.0
-	func _draw() -> void:
-		# Soft outer halo + crisp rim, giving the pickup a clear silhouette
-		# against the dark map so it cannot be mistaken for an enemy.
-		draw_circle(Vector2.ZERO, radius, Color(color.r, color.g, color.b, color.a * 0.35))
-		draw_circle(Vector2.ZERO, radius * 0.65, Color(color.r, color.g, color.b, color.a * 0.55))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Color(color.r, color.g, color.b, 0.9), 1.5, true)
+func _process(delta: float) -> void:
+	if is_instance_valid(_home):
+		attract(_home.global_position)
+	if _attracted:
+		# Picks up speed on the way in, so nothing trails behind a running player.
+		_attract_speed = minf(_attract_speed + 900.0 * delta, 760.0)
+		global_position = global_position.move_toward(_target_pos, _attract_speed * delta)

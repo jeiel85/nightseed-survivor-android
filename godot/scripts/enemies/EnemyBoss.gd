@@ -19,24 +19,26 @@ const SPREAD_PROJECTILE_DAMAGE: int = 14
 const SPREAD_PROJECTILE_SPEED: float = 200.0
 const SPREAD_PROJECTILE_COUNT: int = 8
 
-@onready var spikes: Node2D = $Visual/Spikes if has_node("Visual/Spikes") else null
-@onready var aura: Polygon2D = $Visual/Aura if has_node("Visual/Aura") else null
+var aura: Sprite2D
 @onready var visual_root: Node2D = $Visual if has_node("Visual") else null
 
 var _enraged: bool = false
 var _spread_timer: float = 0.0
 var _enrage_pulse_t: float = 0.0
 
-func _process(delta: float) -> void:
-	var spin_mult: float = 2.6 if _enraged else 1.0
-	if is_instance_valid(spikes):
-		spikes.rotation += delta * 0.55 * spin_mult
+func _ready() -> void:
+	super()
+	aura = BattleFx.glow_sprite(Vector2(260, 260), Color(0.6, 0.2, 1.0, 0.55))
+	$Visual.add_child(aura)
+	$Visual.move_child(aura, 0)
+
+func _process(_delta: float) -> void:
 	if is_instance_valid(aura):
 		var t: float = float(Time.get_ticks_msec()) / 1000.0
 		var amp: float = 0.14 if _enraged else 0.07
 		var rate: float = 3.4 if _enraged else 1.6
 		var s: float = 1.0 + amp * sin(t * rate)
-		aura.scale = Vector2(s, s)
+		aura.scale = Vector2(s, s) * 260.0 / 96.0
 
 func _physics_process(delta: float) -> void:
 	super(delta)
@@ -50,20 +52,16 @@ func _enter_enrage() -> void:
 	contact_damage = int(contact_damage * ENRAGE_DAMAGE_MULT)
 	move_speed = move_speed * ENRAGE_SPEED_MULT
 	if is_instance_valid(aura):
-		aura.color = Color(1.0, 0.25, 0.20, 0.30)
+		aura.modulate = Color(1.0, 0.25, 0.20, 0.75)
 	# Brief red flash on the boss body so the threshold reads as an event.
 	if is_instance_valid(visual_sprite):
 		visual_sprite.modulate = Color(2.4, 0.6, 0.6)
 		var tw := visual_sprite.create_tween()
 		tw.tween_property(visual_sprite, "modulate", Color.WHITE, 0.5)
 	# Outward warning ring at the transition moment.
-	var burst := DeathBurst.new()
-	burst.global_position = global_position
-	burst.burst_color = Color(1.0, 0.35, 0.30, 1.0)
-	burst.particle_count = 22
-	burst.spread = 180.0
-	burst.lifetime = 0.7
-	get_tree().current_scene.add_child(burst)
+	BattleFx.burst(global_position, Color(1.0, 0.35, 0.30), 26, 220.0, 0.7)
+	BattleFx.ring(global_position, Color(1.0, 0.35, 0.30), 240.0, 0.6, 9.0)
+	BattleFx.shake(12.0)
 	AudioManager.play("boss_appear", 0.0)
 	# Stagger the first spread shot so the rage entrance isn't immediately
 	# followed by a wall of bullets.
@@ -90,11 +88,9 @@ func _fire_radial_spread() -> void:
 		proj.launch(dir, SPREAD_PROJECTILE_DAMAGE, SPREAD_PROJECTILE_SPEED)
 
 func _spawn_death_burst() -> void:
-	for i in range(3):
-		var burst := DeathBurst.new()
-		burst.global_position = global_position + Vector2(randf_range(-30, 30), randf_range(-30, 30))
-		burst.burst_color = body_color
-		burst.particle_count = 18
-		burst.spread = 90.0
-		burst.lifetime = 0.65
-		get_tree().current_scene.add_child(burst)
+	for i in range(4):
+		var at := global_position + Vector2(randf_range(-40, 40), randf_range(-50, 30))
+		BattleFx.blast(at, Color(0.75, 0.35, 1.0), 120.0, 0.5 + 0.12 * i)
+		BattleFx.burst(at, body_color.lightened(0.3), 18, 260.0, 0.9)
+	BattleFx.ring(global_position, Color(1.0, 0.85, 0.5), 420.0, 0.9, 12.0)
+	BattleFx.shake(20.0)

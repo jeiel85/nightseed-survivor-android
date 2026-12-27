@@ -9,17 +9,13 @@ var _orbs: Array = []
 var _damage_timer: float = 0.0
 
 const DAMAGE_INTERVAL: float = 0.35
-const ORB_TEX_PATH := "res://assets/sprites/proj_spirit_orb.png"
-const LEGACY_ORB_TEX := preload("res://assets/sprites/proj_orb.png")
-const ORB_DISPLAY_PX := 25.6
-
-var _orb_tex: Texture2D
+const ORB_TEX := preload("res://assets/sprites/proj_spirit_orb.png")
+const ORB_DISPLAY_PX := 36.0
 
 func _ready() -> void:
 	weapon_name = "Spirit Orb"
 	base_damage = 8
 	base_cooldown = 9999.0
-	_orb_tex = SpriteArt.load_or(ORB_TEX_PATH, LEGACY_ORB_TEX)
 	_rebuild_orbs()
 
 func _rebuild_orbs() -> void:
@@ -34,21 +30,11 @@ func _rebuild_orbs() -> void:
 
 func _make_orb() -> Node2D:
 	var node := Node2D.new()
-	# Soft cyan glow halo
-	var halo := Polygon2D.new()
-	var hpts := PackedVector2Array()
-	for i in range(12):
-		var a := i * TAU / 12.0
-		hpts.append(Vector2(cos(a), sin(a)) * 16.0)
-	halo.polygon = hpts
-	halo.color = Color(0.4, 0.9, 1.0, 0.28)
-	node.add_child(halo)
-	# Sprite
+	node.add_child(BattleFx.glow_sprite(Vector2(92, 92), Color(0.3, 0.85, 1.0, 0.6)))
 	var sprite := Sprite2D.new()
-	sprite.texture = _orb_tex
-	var s: float = SpriteArt.scale_for(_orb_tex, ORB_DISPLAY_PX)
+	sprite.texture = ORB_TEX
+	var s: float = SpriteArt.scale_for(ORB_TEX, ORB_DISPLAY_PX)
 	sprite.scale = Vector2(s, s)
-	sprite.modulate = Color(0.6, 0.95, 1.1)
 	node.add_child(sprite)
 	return node
 

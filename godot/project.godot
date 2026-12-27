@@ -52,7 +52,7 @@ enabled=PackedStringArray("res://addons/GodotPlayGameServices/plugin.cfg", "res:
 
 [gui]
 
-theme/custom_font="res://assets/fonts/Galmuri11.ttf"
+theme/custom_font="res://assets/fonts/ui_font.tres"
 
 [input]
 
@@ -83,7 +83,7 @@ move_right={
 
 [rendering]
 
-textures/canvas_textures/default_texture_filter=0
+textures/canvas_textures/default_texture_filter=2
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

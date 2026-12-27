@@ -52,10 +52,5 @@ func _spawn_splitterlings() -> void:
 # Soft outward ring at the moment of split so the spawn pop reads as an
 # event, not just three sprites appearing.
 func _spawn_split_burst() -> void:
-	var burst := DeathBurst.new()
-	burst.global_position = global_position
-	burst.burst_color = warning_color
-	burst.particle_count = 14
-	burst.spread = 120.0
-	burst.lifetime = 0.55
-	get_tree().current_scene.add_child(burst)
+	BattleFx.burst(global_position, warning_color, 14, 130.0, 0.55)
+	BattleFx.ring(global_position, warning_color, 60.0)

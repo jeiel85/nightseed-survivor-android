@@ -35,7 +35,9 @@ func _make_aim_line() -> void:
 	if visual == null:
 		return
 	var line := Line2D.new()
-	line.width = 3.0
+	line.width = 8.0
+	line.material = BattleFx.add_material()
+	line.width_curve = Projectile._taper()
 	line.default_color = aim_color
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND

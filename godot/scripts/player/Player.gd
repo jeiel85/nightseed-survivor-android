@@ -14,7 +14,7 @@ signal kill_count_changed(count: int)
 # 군집 접촉 피해를 사실상 절반으로 깎아줬다. 0.35초로 단축.
 @export var invincible_duration: float = 0.35
 
-const SPRITE_DISPLAY_PX := 32.0
+const SPRITE_DISPLAY_PX := 46.0
 
 var current_hp: int
 var xp_radius: float = 80.0
@@ -32,9 +32,16 @@ var _invincible_timer: float = 0.0
 var character_passive: CharacterPassive = null
 
 @onready var weapon_manager: WeaponManager = $WeaponManager
-@onready var aura: Polygon2D = $Visual/Aura
+var aura: Sprite2D
 @onready var sprite_visual: Sprite2D = $Visual/Sprite
 @onready var aim_visual: Polygon2D = $Visual/Aim
+
+var _sprite_scale: float = 1.0
+var _sprite_y: float = 0.0
+var _step_t: float = 0.0
+var _facing: float = 1.0
+var _hurt_t: float = 0.0
+var _hp_bar: Node2D
 
 func _ready() -> void:
 	var ch: Dictionary = Characters.get_data(GameData.selected_character)
@@ -50,12 +57,21 @@ func _ready() -> void:
 		var tex: Texture2D = load(String(ch["sprite"]))
 		if tex:
 			sprite_visual.texture = tex
-			var s: float = SpriteArt.scale_for(tex, SPRITE_DISPLAY_PX)
-			sprite_visual.scale = Vector2(s, s)
-	if aura:
-		var aura_c: Color = ch["color"]
-		aura_c.a = 0.18
-		aura.color = aura_c
+			_sprite_scale = SpriteArt.scale_for(tex, SPRITE_DISPLAY_PX)
+			_sprite_y = 18.0 - tex.get_height() * _sprite_scale * 0.5
+	var aura_c: Color = ch["color"]
+	aura = BattleFx.glow_sprite(Vector2(190, 190), Color(aura_c.r, aura_c.g, aura_c.b, 0.3))
+	$Visual.add_child(aura)
+	$Visual.move_child(aura, 0)
+	var shadow := BattleFx.glow_sprite(Vector2(54, 22), Color(0, 0, 0, 0.75), false)
+	shadow.position.y = 18.0
+	$Visual.add_child(shadow)
+	$Visual.move_child(shadow, 1)
+	_hp_bar = Node2D.new()
+	_hp_bar.position = Vector2(0, 28)
+	_hp_bar.draw.connect(_draw_hp_bar)
+	add_child(_hp_bar)
+	hp_changed.connect(func(_c: int, _m: int) -> void: _hp_bar.queue_redraw())
 	var w := _create_starting_weapon(ch["starting_weapon"])
 	if w:
 		weapon_manager.add_weapon(w)
@@ -107,19 +123,53 @@ func _physics_process(delta: float) -> void:
 	_update_visuals(delta)
 
 func _update_visuals(delta: float) -> void:
-	if aura:
-		var t: float = float(Time.get_ticks_msec()) / 1000.0
-		var s: float = 1.0 + 0.08 * sin(t * 2.5)
-		aura.scale = Vector2(s, s)
+	aura.modulate.a = 0.3 + 0.06 * sin(Time.get_ticks_msec() / 400.0)
+	_animate(delta)
 	if aim_visual:
 		var nearest := _find_nearest_enemy()
 		if is_instance_valid(nearest):
 			aim_visual.visible = true
 			var dir: Vector2 = global_position.direction_to(nearest.global_position)
 			aim_visual.rotation = dir.angle()
-			aim_visual.position = dir * 24.0
+			aim_visual.position = dir * 40.0
 		else:
 			aim_visual.visible = false
+
+# Walks with a bob and a lean, breathes when still, turns toward its movement and
+# blinks while it cannot be hurt.
+func _animate(delta: float) -> void:
+	if not is_instance_valid(sprite_visual):
+		return
+	var moving: bool = velocity.length() > 8.0
+	_step_t += delta * (11.0 if moving else 2.4)
+	if absf(velocity.x) > 8.0:
+		_facing = signf(velocity.x)
+	var hop: float = absf(sin(_step_t)) if moving else 0.0
+	var squash: float = 1.0 + (0.5 - hop) * 0.06 if moving else 1.0 + 0.015 * sin(_step_t)
+	sprite_visual.position.y = _sprite_y - hop * 5.0
+	sprite_visual.rotation = sin(_step_t) * 0.05 if moving else 0.0
+	sprite_visual.scale = Vector2(_facing * _sprite_scale * squash, _sprite_scale / squash)
+	_hurt_t = maxf(_hurt_t - delta, 0.0)
+	sprite_visual.modulate = Color(2.2, 0.5, 0.5) if _hurt_t > 0.0 else Color.WHITE
+	sprite_visual.modulate.a = 0.55 if _invincible_timer > 0.0 and int(_invincible_timer * 14.0) % 2 == 0 else 1.0
+
+func _draw_hp_bar() -> void:
+	if current_hp >= max_hp or current_hp <= 0:
+		return
+	var t: float = float(current_hp) / float(max_hp)
+	_hp_bar.draw_rect(Rect2(-23, -1, 46, 7), Color(0.03, 0.03, 0.07, 0.85))
+	_hp_bar.draw_rect(Rect2(-22, 0, 44.0 * t, 5), Color(0.95, 0.3, 0.3).lerp(Color(0.4, 0.88, 0.45), clampf((t - 0.25) * 2.0, 0.0, 1.0)))
+
+func heal(ratio: float) -> void:
+	var amount: int = mini(maxi(int(max_hp * ratio), 1), max_hp - current_hp)
+	current_hp += amount
+	BattleFx.label(global_position, "+%d" % amount, Color(0.5, 1.0, 0.55))
+	BattleFx.burst(global_position, Color(0.4, 1.0, 0.5), 12, 90.0, 0.6)
+	hp_changed.emit(current_hp, max_hp)
+
+## No damage for `seconds`, on top of whatever safety is already running.
+func grant_safety(seconds: float) -> void:
+	_invincible_timer = maxf(_invincible_timer, seconds)
 
 func _find_nearest_enemy() -> Node2D:
 	var enemies := get_tree().get_nodes_in_group("enemies")
@@ -159,6 +209,9 @@ func apply_damage(amount: int) -> void:
 		return
 	current_hp = maxi(current_hp - amount, 0)
 	_invincible_timer = invincible_duration
+	_hurt_t = 0.14
+	BattleFx.shake(7.0)
+	BattleFx.burst(global_position, Color(1.0, 0.25, 0.25), 8, 130.0, 0.35)
 	AudioManager.play("damage", -4.0)
 	Haptics.buzz(Haptics.HIT_MS)
 	hp_changed.emit(current_hp, max_hp)

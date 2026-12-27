@@ -198,16 +198,16 @@ func _setup_button(btn: Button, stage_id: String, stage: Dictionary) -> void:
 		var cost: int = int(stage.get("unlock_cost", 0))
 		btn.text = Localization.tr_key("btn_unlock_fmt") % cost
 		btn.disabled = GameData.gold < cost
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.LEADERBOARD)
+		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
 		btn.pressed.connect(func(): _on_unlock_pressed(stage_id, cost))
 	elif GameData.selected_stage == stage_id:
 		btn.text = Localization.tr_key("btn_selected")
 		btn.disabled = true
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.LEADERBOARD)
+		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
 	else:
 		btn.text = Localization.tr_key("btn_select")
 		btn.disabled = false
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.STAGE)
+		ButtonStyles.apply_stone(btn, ButtonStyles.STAGE)
 		btn.pressed.connect(func(): _on_select_pressed(stage_id))
 
 func _on_unlock_pressed(stage_id: String, cost: int) -> void:

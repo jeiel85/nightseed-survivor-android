@@ -29,17 +29,18 @@ const TAG_NEW_COLOR := Color(0.4, 0.85, 1.0, 1.0)
 const TAG_UP_COLOR := Color(1.0, 0.85, 0.45, 1.0)
 const TAG_EVOLVE_COLOR := Color(1.0, 0.6, 0.95, 1.0)
 
-# Phase UI-4 — AI pixel-art card assets.
-# panel_card_dark is the base stone tablet (any card kind).
-# glow frames overlay on top to convey rarity at a glance.
-const PANEL_CARD_DARK_PATH := "res://assets/sprites/ui/panel/panel_card_dark.9.png"
 const GLOW_BY_KIND := {
-	"new":         "res://assets/sprites/ui/panel/frame_card_glow_blue.9.png",
-	"up":          "res://assets/sprites/ui/panel/frame_card_glow_gold.9.png",
-	"evolve":      "res://assets/sprites/ui/panel/frame_card_glow_purple.9.png",
-	"passive_new": "res://assets/sprites/ui/panel/frame_card_glow_green.9.png",
-	"passive_up":  "res://assets/sprites/ui/panel/frame_card_glow_gold.9.png",
+	"new":         Color(0.4, 0.75, 1.0),
+	"up":          Color(1.0, 0.8, 0.4),
+	"evolve":      Color(0.95, 0.5, 1.0),
+	"passive_new": Color(0.45, 0.9, 0.55),
+	"passive_up":  Color(1.0, 0.8, 0.4),
 }
+const REROLLS_PER_RUN := 2
+
+# Free redraws left in this run; saved with it.
+var rerolls_left: int = REROLLS_PER_RUN
+var _reroll_btn: Button
 
 var _options: Array = []
 var _player: Player
@@ -62,6 +63,15 @@ func _ready() -> void:
 		$Background/VBox/Card2,
 		$Background/VBox/Card3,
 	]
+	_reroll_btn = Button.new()
+	_reroll_btn.custom_minimum_size = Vector2(0, 76)
+	_reroll_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_reroll_btn.icon = load("res://assets/sprites/ui/icon_hud/icon_hud_reroll.png")
+	_reroll_btn.add_theme_constant_override("icon_max_width", 46)
+	_reroll_btn.add_theme_font_size_override("font_size", 26)
+	ButtonStyles.apply_stone(_reroll_btn, ButtonStyles.DIFFICULTY)
+	_reroll_btn.pressed.connect(_on_reroll_pressed)
+	$Background/VBox.add_child(_reroll_btn)
 
 func _notification(what: int) -> void:
 	# 레벨업 카드가 떠 있는 동안 Android Back은 의도적으로 무시한다.
@@ -76,6 +86,16 @@ func show_for_player(p: Player) -> void:
 	if visible:
 		return
 	_show_next()
+
+func _on_reroll_pressed() -> void:
+	if not visible or not _accepting or rerolls_left <= 0:
+		return
+	rerolls_left -= 1
+	AudioManager.play("ui_click")
+	_generate_options()
+	_update_cards()
+	_shown_at_msec = Time.get_ticks_msec()
+	_animate_cards_in()
 
 func _show_next() -> void:
 	_generate_options()
@@ -252,7 +272,20 @@ func _sample_weapon_stats(wname: String) -> Dictionary:
 		"cd": maxf(b["cd"] * passive_cd_mult, 0.15),
 	}
 
+# What the card leads to: the passive a weapon needs, or the weapon a passive evolves.
+func _evolution_hint(id: String) -> String:
+	for wname in Evolutions.RULES:
+		var rule: Dictionary = Evolutions.RULES[wname]
+		if id == "new:" + wname or id == "up:" + wname:
+			var pd: Dictionary = PASSIVE_DATA[rule["required_passive"]]
+			return Localization.tr_key("levelup_evolve_hint_fmt") % [Localization.tr_key(String(pd["name_key"])), int(rule["passive_level"])]
+		if id == "passive:" + String(rule["required_passive"]) and _player.weapon_manager.has_weapon(wname):
+			return Localization.tr_key("levelup_evolve_mat_fmt") % weapon_display_name(wname)
+	return ""
+
 func _update_cards() -> void:
+	_reroll_btn.text = Localization.tr_key("levelup_reroll_fmt") % rerolls_left
+	_reroll_btn.disabled = rerolls_left <= 0
 	for i in range(3):
 		if i >= _options.size() or i >= _cards.size():
 			break
@@ -272,12 +305,8 @@ func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
 	var kind: String = String(opt.get("kind", ""))
 	var captured_idx := idx
 
-	# Card panel — prefer the AI pixel-art stone tablet (panel_card_dark.9), fall
-	# back to the procedural StyleBoxFlat when the texture isn't imported yet.
-	card.add_theme_stylebox_override("panel", _make_card_panel_style(color))
-	# Rarity glow overlay (separate node so it doesn't fight PanelContainer
-	# layout). NinePatchRect stretches the pixel-art glow to any card size.
-	_apply_card_glow(card, kind)
+	card.add_theme_stylebox_override("panel", UIKit.card_style(color))
+	UIKit.set_card_glow(card, GLOW_BY_KIND.has(kind), GLOW_BY_KIND.get(kind, UIKit.TITLE_GOLD))
 
 	# Whole card is the tap target — players can tap the icon, title, desc, or button.
 	# Inner children must not stop the event from reaching the panel's gui_input.
@@ -302,11 +331,6 @@ func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
 			var icon_tex: Texture2D = load(icon_path)
 			icon_rect.texture = icon_tex
 			icon_rect.visible = true
-			# Brighten + tint with weapon color so weapon icons are clearly
-			# distinct from raw XP pickup icons (Kenney tile reuse — base
-			# sprites are all small potions, differentiated only by hue).
-			# Redrawn icons carry their own colors and are left untinted.
-			icon_rect.self_modulate = color.lightened(0.25) if SpriteArt.is_legacy(icon_tex) else Color.WHITE
 		else:
 			icon_rect.texture = null
 			icon_rect.visible = false
@@ -324,7 +348,9 @@ func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
 	if desc_lbl:
 		desc_lbl.text = String(opt.get("desc", ""))
 	if tags_lbl:
-		tags_lbl.text = _format_role_tags(opt.get("roles", []))
+		var hint: String = _evolution_hint(String(opt["id"]))
+		tags_lbl.text = "★ " + hint if hint != "" else _format_role_tags(opt.get("roles", []))
+		tags_lbl.add_theme_color_override("font_color", TAG_EVOLVE_COLOR if hint != "" else UIKit.TEXT_MUTED)
 		tags_lbl.visible = tags_lbl.text != ""
 	if btn:
 		btn.text = "▶  " + Localization.tr_key("btn_select")
@@ -356,45 +382,6 @@ func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
 		var outline_color := Color(0.05, 0.07, 0.12, 0.95)
 		btn.add_theme_color_override("font_outline_color", outline_color)
 		btn.add_theme_constant_override("outline_size", 6)
-
-func _make_card_panel_style(tint: Color) -> StyleBox:
-	# Texture-backed stone tablet when the asset is present.
-	if ResourceLoader.exists(PANEL_CARD_DARK_PATH):
-		var tex := load(PANEL_CARD_DARK_PATH)
-		if tex is Texture2D:
-			var sb := StyleBoxTexture.new()
-			sb.texture = tex
-			# 96×160 source (좌우 투명 거터 크롭 완료본, 림 ~4px). 14px 마진은
-			# 거터 시절 값 — 림이 center로 새어 세로 띠로 늘어나던 원인.
-			sb.texture_margin_left = 8
-			sb.texture_margin_right = 8
-			sb.texture_margin_top = 8
-			sb.texture_margin_bottom = 8
-			sb.content_margin_left = 16
-			sb.content_margin_right = 16
-			sb.content_margin_top = 12
-			sb.content_margin_bottom = 12
-			# Subtle rarity-color modulate so the dark stone reads slightly
-			# warmer/cooler per card without overpowering the texture.
-			sb.modulate_color = Color(1, 1, 1, 1).lerp(tint, 0.12)
-			return sb
-	# Fallback: original procedural flat panel.
-	var sb_flat := StyleBoxFlat.new()
-	sb_flat.bg_color = Color(tint.r * 0.16, tint.g * 0.16, tint.b * 0.20, 0.95)
-	sb_flat.border_color = tint
-	sb_flat.set_border_width_all(4)
-	sb_flat.set_corner_radius_all(16)
-	sb_flat.set_content_margin_all(10)
-	sb_flat.shadow_color = Color(tint.r, tint.g, tint.b, 0.40)
-	sb_flat.shadow_size = 8
-	return sb_flat
-
-func _apply_card_glow(card: PanelContainer, kind: String) -> void:
-	# UIKit이 draw 시그널 기반으로 카드 테두리에 글로우를 그린다. 과거의
-	# NinePatchRect 자식 방식은 PanelContainer가 자식을 콘텐츠 영역에 강제
-	# 배치해 프레임 장식이 카드 제목 위로 올라오는 버그가 있었다.
-	var glow_path: String = String(GLOW_BY_KIND.get(kind, ""))
-	UIKit.set_card_glow(card, glow_path != "", glow_path if glow_path != "" else UIKit.GLOW_GOLD_PATH)
 
 func _propagate_mouse_ignore(node: Node) -> void:
 	for child in node.get_children():

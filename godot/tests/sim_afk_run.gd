@@ -77,6 +77,9 @@ func _run() -> void:
 		var player := gr.get_node_or_null("Player")
 		if _mode == "kite" and player != null:
 			_steer_away(player)
+			var burst = gr.get("moon_burst")
+			if burst != null and get_nodes_in_group("enemies").size() > 12:
+				burst.fire()
 		var elapsed: float = float(gd.get("run_elapsed"))
 		if player != null and elapsed - _last_sample_at >= 15.0:
 			_last_sample_at = elapsed

@@ -42,7 +42,7 @@ func _style_slider(slider: HSlider) -> void:
 	groove.content_margin_top = 6
 	groove.content_margin_bottom = 6
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = ButtonStyles.MOON_PRIMARY.darkened(0.12)
+	fill.bg_color = UIKit.TITLE_GOLD
 	fill.set_corner_radius_all(4)
 	fill.content_margin_top = 6
 	fill.content_margin_bottom = 6

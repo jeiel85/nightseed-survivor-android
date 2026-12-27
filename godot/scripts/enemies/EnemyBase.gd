@@ -18,9 +18,19 @@ signal died(xp: int, gold: int, pos: Vector2)
 var current_hp: int
 var target: Node2D
 var _flash_timer: float = 0.0
+# Pushed back by hits; fades within a few frames.
+var _knock: Vector2 = Vector2.ZERO
+var _step_t: float = randf() * TAU
+var _sprite_scale: float = 1.0
+var _sprite_y: float = 0.0
+
+## How much wider than its body the painted figure is drawn.
+const ART_SCALE := 1.45
+const CRIT_CHANCE := 0.08
+const CRIT_MULT := 2
+const KNOCK_SPEED := 130.0
 
 @onready var hit_area: Area2D = $HitArea
-@onready var visual_body: Polygon2D = $Visual.get_node_or_null("Body")
 @onready var visual_sprite: Sprite2D = $Visual.get_node_or_null("Sprite")
 
 func _ready() -> void:
@@ -45,26 +55,42 @@ func _ready() -> void:
 	_update_visual()
 
 func _update_visual() -> void:
-	if is_instance_valid(visual_sprite):
-		# On-screen width is 16px * body_size / 7 (the original Kenney stretch).
-		var s: float = SpriteArt.scale_for(visual_sprite.texture, 16.0 * body_size / 7.0)
-		visual_sprite.scale = Vector2(s, s)
+	if not is_instance_valid(visual_sprite):
 		return
-	if not is_instance_valid(visual_body):
+	var width: float = 16.0 * body_size / 7.0 * ART_SCALE
+	_sprite_scale = SpriteArt.scale_for(visual_sprite.texture, width)
+	visual_sprite.scale = Vector2(_sprite_scale, _sprite_scale)
+	# Feet stay near the bottom of the body circle, so tall figures rise above it.
+	var height: float = visual_sprite.texture.get_height() * _sprite_scale
+	_sprite_y = body_size - height * 0.5
+	visual_sprite.position.y = _sprite_y
+	var shadow := BattleFx.glow_sprite(Vector2(width * 1.05, width * 0.42), Color(0, 0, 0, 0.6), false)
+	shadow.position.y = body_size
+	$Visual.add_child(shadow)
+	$Visual.move_child(shadow, 0)
+
+# A hopping gait and a lean, faster for faster enemies.
+func _animate(delta: float) -> void:
+	if not is_instance_valid(visual_sprite):
 		return
-	visual_body.color = body_color
-	var pts := PackedVector2Array()
-	for i in range(8):
-		var a := float(i) * TAU / 8.0
-		pts.append(Vector2(cos(a) * body_size, sin(a) * body_size))
-	visual_body.polygon = pts
+	_step_t += delta * (5.0 + move_speed * 0.05)
+	var hop: float = absf(sin(_step_t))
+	visual_sprite.position.y = _sprite_y - hop * body_size * 0.22
+	visual_sprite.rotation = sin(_step_t) * 0.06
+	var facing: float = -1.0 if velocity.x < -4.0 else (1.0 if velocity.x > 4.0 else signf(visual_sprite.scale.x))
+	var squash: float = 1.0 + (0.5 - hop) * 0.07
+	visual_sprite.scale = Vector2(facing * _sprite_scale * squash, _sprite_scale / squash)
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		velocity = Vector2.ZERO
 		return
 	_update_velocity(delta)
+	velocity += _knock
 	move_and_slide()
+	velocity -= _knock
+	_knock = _knock.lerp(Vector2.ZERO, minf(delta * 9.0, 1.0))
+	_animate(delta)
 	_update_flash(delta)
 
 # Override in subclasses for custom behavior (dash, kite, etc.).
@@ -79,8 +105,6 @@ func _update_flash(delta: float) -> void:
 		if _flash_timer <= 0.0:
 			if is_instance_valid(visual_sprite):
 				visual_sprite.modulate = Color.WHITE
-			elif is_instance_valid(visual_body):
-				visual_body.color = body_color
 
 func set_target(t: Node2D) -> void:
 	target = t
@@ -94,12 +118,16 @@ var _dead: bool = false
 func take_damage(amount: int) -> void:
 	if _dead:
 		return
+	var critical: bool = randf() < CRIT_CHANCE
+	if critical:
+		amount *= CRIT_MULT
 	current_hp -= amount
+	BattleFx.number(global_position - Vector2(0, body_size), amount, critical)
+	if not recycle_exempt and is_instance_valid(target):
+		_knock = target.global_position.direction_to(global_position) * KNOCK_SPEED * (1.6 if critical else 1.0)
 	_flash_timer = 0.12
 	if is_instance_valid(visual_sprite):
 		visual_sprite.modulate = Color(3.0, 3.0, 3.0)
-	elif is_instance_valid(visual_body):
-		visual_body.color = Color.WHITE
 	if current_hp <= 0:
 		_dead = true
 		_die()
@@ -112,13 +140,8 @@ func _die() -> void:
 	queue_free()
 
 func _spawn_death_burst() -> void:
-	var burst := DeathBurst.new()
-	burst.global_position = global_position
-	burst.burst_color = body_color
-	burst.particle_count = int(8 + body_size * 0.3)
-	burst.spread = body_size * 6.0
-	burst.lifetime = 0.45
-	get_tree().current_scene.add_child(burst)
+	BattleFx.burst(global_position, body_color.lightened(0.15), int(5 + body_size * 0.35), 60.0 + body_size * 5.0)
+	BattleFx.ring(global_position, body_color, body_size * 1.8, 0.25, 3.0)
 
 func _on_hit_area_body_entered(body: Node) -> void:
 	if body.has_method("apply_damage"):

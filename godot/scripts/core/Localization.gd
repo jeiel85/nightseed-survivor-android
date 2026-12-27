@@ -53,10 +53,7 @@ const STRINGS: Dictionary = {
 	"menu_next_goal_maxed": {"en": "All maxed",             "ko": "모든 강화 완료"},
 
 	# --- HUD ---
-	"hud_hp_fmt":          {"en": "HP  %d / %d", "ko": "HP  %d / %d"},
 	"hud_level_fmt":       {"en": "Lv  %d", "ko": "Lv  %d"},
-	"hud_kills_fmt":       {"en": "Kills  %d", "ko": "처치  %d"},
-	"hud_gold_fmt":        {"en": "Gold  %d", "ko": "골드  %d"},
 
 	# --- Level up ---
 	"levelup_title":       {"en": "- LEVEL UP! -", "ko": "- 레벨업! -"},
@@ -89,6 +86,15 @@ const STRINGS: Dictionary = {
 	"result_victory":      {"en": "VICTORY!", "ko": "승리!"},
 	"result_gameover":     {"en": "GAME OVER", "ko": "게임 오버"},
 	"result_fragment_recovered": {"en": "A fragment of memory has returned.", "ko": "기억의 조각을 되찾았습니다."},
+	"levelup_evolve_hint_fmt": {"en": "Evolves with %s Lv.%d", "ko": "진화 재료 · %s Lv.%d"},
+	"levelup_evolve_mat_fmt":  {"en": "Evolves %s", "ko": "%s 진화 재료"},
+	"levelup_reroll_fmt":      {"en": "Reroll  (%d left)", "ko": "다시 뽑기  (%d번 남음)"},
+	"chest_continue":          {"en": "Tap to continue", "ko": "눌러서 계속"},
+	"chest_gold_fmt":          {"en": "%d Gold", "ko": "골드 %d"},
+	"chest_gold_line":         {"en": "Added to this run", "ko": "이번 판 골드에 더함"},
+	"swarm_warning":           {"en": "A SWARM CLOSES IN", "ko": "무리가 몰려옵니다"},
+	"miniboss_warning":        {"en": "AN ELITE APPEARS", "ko": "정예가 나타났습니다"},
+	"pickup_magnet":           {"en": "MAGNET", "ko": "끌어당김"},
 	"boss_warning":        {"en": "A WARDEN OF THE SEAL AWAKENS", "ko": "봉인의 파수꾼이 깨어납니다"},
 	"result_survived_fmt": {"en": "Survived:  %d:%02d", "ko": "생존:  %d:%02d"},
 	"result_kills_fmt":    {"en": "Kills:  %d", "ko": "처치:  %d"},
@@ -168,6 +174,12 @@ const STRINGS: Dictionary = {
 	# Evolved forms (Evolutions.RULES name_key / desc_key)
 	"evo_crescent_storm_name": {"en": "Crescent Storm", "ko": "초승달 폭풍"},
 	"evo_crescent_storm_desc": {"en": "3-dagger fan + bonus damage", "ko": "단검 3개를 부채꼴로 발사 · 피해 증가"},
+	"evo_solar_ruin_name":    {"en": "Solar Ruin", "ko": "태양의 폐허"},
+	"evo_solar_ruin_desc":    {"en": "Bigger blasts that leave the ground burning", "ko": "폭발이 커지고 그 자리에 불길이 남음"},
+	"evo_bramble_crown_name": {"en": "Bramble Crown", "ko": "가시나무 왕관"},
+	"evo_bramble_crown_desc": {"en": "Two rings of thorns that pierce three enemies", "ko": "가시 고리 두 겹 · 적 셋을 관통"},
+	"evo_meteor_shower_name": {"en": "Meteor Shower", "ko": "유성우"},
+	"evo_meteor_shower_desc": {"en": "A wide volley that pierces four enemies", "ko": "더 넓게 쏟아지고 적 넷을 관통"},
 	"evo_eternal_halo_name":   {"en": "Eternal Halo", "ko": "영원의 헤일로"},
 	"evo_eternal_halo_desc":   {"en": "Twin halo of orbs, bigger orbit", "ko": "구체가 두 배로 늘고 궤도가 넓어짐"},
 
@@ -256,7 +268,7 @@ const STRINGS: Dictionary = {
 	"credits_art_header":     {"en": "★ ART", "ko": "★ 그림"},
 	"credits_art_body":       {"en": "Pixel art: made with OpenAI Codex image generation.\nOrb projectile sprite: Kenney — Tiny Dungeon (CC0 1.0).", "ko": "픽셀 아트: OpenAI Codex 이미지 생성으로 제작\n구체 투사체 스프라이트: Kenney Tiny Dungeon (CC0 1.0)"},
 	"credits_font_header":    {"en": "★ FONT", "ko": "★ 글꼴"},
-	"credits_font_body":      {"en": "Galmuri 11 — SIL Open Font License 1.1", "ko": "Galmuri 11 — SIL Open Font License 1.1"},
+	"credits_font_body":      {"en": "Pretendard, Galmuri 11 — SIL Open Font License 1.1", "ko": "Pretendard, Galmuri 11 — SIL Open Font License 1.1"},
 	"credits_engine_header":  {"en": "★ ENGINE", "ko": "★ 엔진"},
 	"credits_engine_body":    {"en": "Godot Engine %s\ngodotengine.org — MIT License", "ko": "Godot Engine %s\ngodotengine.org — MIT 라이선스"},
 	"credits_libs_header":    {"en": "★ OPEN SOURCE", "ko": "★ 오픈소스"},

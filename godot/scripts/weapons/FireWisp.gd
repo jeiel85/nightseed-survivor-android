@@ -10,6 +10,9 @@ class_name FireWisp
 const CANDIDATE_LIMIT: int = 8
 const SCAN_RADIUS: float = 460.0
 const FALLBACK_RANGE: float = 220.0
+const BURN_TICKS := 4
+const BURN_INTERVAL := 0.5
+const BURN_DAMAGE := 0.3
 
 var explosion_radius: float = 65.0
 var explosion_count: int = 1
@@ -84,23 +87,46 @@ func _explode(pos: Vector2, enemies: Array) -> void:
 	_show_explosion_vfx(pos)
 
 func _show_explosion_vfx(pos: Vector2) -> void:
-	var node := Node2D.new()
-	node.global_position = pos
-	var vis := Polygon2D.new()
-	vis.color = Color(1.0, 0.45, 0.1, 0.65)
-	var pts := PackedVector2Array()
-	for i in range(12):
-		var a := i * TAU / 12.0
-		pts.append(Vector2(cos(a) * explosion_radius, sin(a) * explosion_radius))
-	vis.polygon = pts
-	node.add_child(vis)
-	get_tree().current_scene.add_child(node)
-	var tw := node.create_tween()
-	tw.tween_property(vis, "color:a", 0.0, 0.4)
-	tw.tween_callback(node.queue_free)
+	BattleFx.blast(pos, Color(1.0, 0.45, 0.12), explosion_radius * 1.25)
+	BattleFx.burst(pos, Color(1.0, 0.6, 0.2), 8, explosion_radius * 2.6)
+	if evolved:
+		BattleFx.shake(3.0)
+		_burn(pos)
+
+# Solar Ruin leaves fire that hurts whatever walks through it.
+func _burn(pos: Vector2) -> void:
+	var fire := _Fire.new()
+	fire.global_position = pos
+	fire.radius = explosion_radius * 0.8
+	fire.damage = maxi(int(get_damage() * BURN_DAMAGE), 1)
+	get_tree().current_scene.add_child(fire)
+
+class _Fire extends Node2D:
+	var radius: float = 60.0
+	var damage: int = 1
+	var _left: int = BURN_TICKS
+	var _wait: float = BURN_INTERVAL
+
+	func _process(delta: float) -> void:
+		_wait -= delta
+		if _wait > 0.0:
+			return
+		_wait = BURN_INTERVAL
+		BattleFx.blast(global_position, Color(0.9, 0.25, 0.08), radius, 0.5)
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(e) and e.global_position.distance_to(global_position) <= radius:
+				e.take_damage(damage)
+		_left -= 1
+		if _left <= 0:
+			queue_free()
 
 func upgrade() -> void:
 	super()
 	explosion_radius = minf(explosion_radius + 12.0, 130.0)
 	if level % 3 == 0:
 		explosion_count += 1
+
+func evolve() -> void:
+	super()
+	explosion_radius *= 1.3
+	explosion_count += 1

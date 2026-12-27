@@ -36,6 +36,9 @@ func _ready() -> void:
 	sounds["damage"]      = SoundFx.thud(0.22, 0.55)
 	sounds["ui_click"]    = SoundFx.tone(660.0, 0.04, 0.22)
 	sounds["boss_appear"] = SoundFx.boom(0.75, 0.55)
+	sounds["chest"]       = SoundFx.arpeggio([392.0, 523.0, 659.0, 784.0, 1047.0, 1318.0], 0.11, 0.42, 0.5, 0.35)
+	sounds["ult_ready"]   = SoundFx.arpeggio([784.0, 1175.0], 0.08, 0.34, 0.5, 0.2)
+	sounds["ultimate"]    = SoundFx.boom(0.9, 0.7)
 	sounds["victory"]     = SoundFx.arpeggio([523.0, 659.0, 784.0, 1047.0], 0.18, 0.42, 0.55, 0.30)
 	sounds["defeat"]      = SoundFx.sweep(440.0, 90.0, 0.8, 0.45)
 
