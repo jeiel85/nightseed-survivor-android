@@ -9,17 +9,18 @@ const CHECKS := {
 		"TopBar/TimeRow/TimeLabel",
 		"TopBar/TimeRow/TimeIcon",
 		"TopBar/StatsRow/KillCell/KillIcon",
+		"TopBar/Loadout",
+		"Banner",
 	],
 	"res://scenes/main/GameRoot.tscn": [
 		"ResultPanel/Panel/VBox/TitleWrap/Title",
-		"ResultPanel/Panel/VBox/TitleWrap/TitleBanner",
 		"ResultPanel/Panel/VBox/Stats",
 		"ResultPanel/Panel/VBox/GoldRow/GoldIcon",
 		"ResultPanel/Panel/VBox/GoldRow/GoldLabel",
 	],
 	"res://scenes/ui/MainMenu.tscn": [
 		"VBox/TitleWrap/TitleImage",
-		"VBox/TitleWrap/TitleGlow",
+		"Embers",
 	],
 	"res://scenes/ui/VirtualJoystick.tscn": [
 		"Area",
@@ -27,14 +28,17 @@ const CHECKS := {
 }
 
 const TEXTURES := [
-	"res://assets/sprites/ui/panel/banner_stage_clear.png",
+	"res://assets/sprites/ui/story/icon_story_lock.png",
 	"res://assets/sprites/ui/icon_reward/icon_reward_coins.png",
 	"res://assets/sprites/ui/icon_hud/icon_hud_timer.png",
 	"res://assets/sprites/ui/icon_hud/icon_hud_kills.png",
-	"res://assets/sprites/ui/icon_hud/icon_hud_joystick_base.png",
-	"res://assets/sprites/ui/icon_hud/icon_hud_joystick_thumb.png",
+	"res://assets/sprites/ui/icon_hud/icon_hud_ultimate.png",
+	"res://assets/sprites/ui/icon_hud/icon_hud_reroll.png",
+	"res://assets/sprites/pickup_chest.png",
+	"res://assets/sprites/title_art.webp",
 	"res://assets/sprites/ui/icon_top/icon_settings_gear.png",
-	"res://assets/sprites/ui/bg/bg_logo_glow_ornament.png",
+	"res://assets/logo/title_ko.png",
+	"res://assets/logo/title_en.png",
 	"res://assets/sprites/ui/story/seal_forest.png",
 	"res://assets/sprites/ui/story/icon_story_book.png",
 	"res://assets/sprites/ui/story/chain_story_locked.png",

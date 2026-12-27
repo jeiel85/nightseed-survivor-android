@@ -34,7 +34,9 @@ func _make_telegraph_line() -> void:
 	if visual == null:
 		return
 	var line := Line2D.new()
-	line.width = 4.0
+	line.width = 14.0
+	line.material = BattleFx.add_material()
+	line.width_curve = Projectile._taper()
 	line.default_color = telegraph_line_color
 	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	line.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -65,7 +67,7 @@ func _update_velocity(delta: float) -> void:
 				_state_timer = dash_time
 				_dash_dir = global_position.direction_to(target.global_position)
 				if is_instance_valid(visual_sprite):
-					visual_sprite.modulate = Color.WHITE
+					visual_sprite.modulate = FIGURE_TINT
 				_hide_charge_line()
 		State.DASH:
 			velocity = _dash_dir * (_base_speed * dash_speed_mult)

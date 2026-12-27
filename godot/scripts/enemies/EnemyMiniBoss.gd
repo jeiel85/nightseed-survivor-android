@@ -19,7 +19,6 @@ class_name EnemyMiniBoss
 @export var pulse_band_width: float = 36.0
 @export var pulse_color: Color = Color(1.0, 0.55, 1.0, 0.55)
 
-var _aura_node: Polygon2D = null
 var _pulse_timer: float = 0.0
 var _active_pulse: Dictionary = {}
 
@@ -31,24 +30,12 @@ func _ready() -> void:
 	_pulse_timer = randf_range(pulse_interval * 0.5, pulse_interval)
 
 func _add_aura() -> void:
-	var visual: Node = $Visual
-	if visual == null:
-		return
-	var aura := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in range(16):
-		var a := float(i) * TAU / 16.0
-		pts.append(Vector2(cos(a), sin(a)) * aura_radius)
-	aura.polygon = pts
-	aura.color = aura_color
-	visual.add_child(aura)
-	visual.move_child(aura, 0)
-	_aura_node = aura
+	var glow := BattleFx.glow_sprite(Vector2.ONE * aura_radius * 2.6, Color(aura_color.r, aura_color.g, aura_color.b, 0.5))
+	$Visual.add_child(glow)
+	$Visual.move_child(glow, 0)
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if _aura_node:
-		_aura_node.rotation += delta * 1.2
 	_tick_shockwave(delta)
 
 func _tick_shockwave(delta: float) -> void:
@@ -80,7 +67,8 @@ func _start_shockwave() -> void:
 	_end_shockwave()
 	var visual: Node = $Visual
 	var ring := Line2D.new()
-	ring.width = 5.0
+	ring.width = 9.0
+	ring.material = BattleFx.add_material()
 	ring.default_color = pulse_color
 	ring.begin_cap_mode = Line2D.LINE_CAP_ROUND
 	ring.end_cap_mode = Line2D.LINE_CAP_ROUND
@@ -113,3 +101,9 @@ func _end_shockwave() -> void:
 func _die() -> void:
 	_end_shockwave()
 	super()
+
+func _spawn_death_burst() -> void:
+	super()
+	BattleFx.blast(global_position, Color(0.9, 0.5, 1.0), 110.0, 0.5)
+	BattleFx.burst(global_position, Color(1.0, 0.85, 0.45), 20, 220.0, 0.8)
+	BattleFx.shake(9.0)

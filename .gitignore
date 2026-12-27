@@ -41,3 +41,6 @@ secrets/
 
 # Claude Code local session artifacts (scheduled task locks, etc.)
 .claude/
+
+# tests/screenshot_gallery.gd output
+screens/

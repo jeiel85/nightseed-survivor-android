@@ -102,19 +102,9 @@ func _make_card(stage: Dictionary) -> PanelContainer:
 func _make_stage_portrait(stage_id: String, stage_color: Color, unlocked: bool, selected: bool) -> Control:
 	var portrait := Control.new()
 	portrait.name = "Portrait"
-	portrait.custom_minimum_size = Vector2(140, 0)
+	portrait.custom_minimum_size = Vector2(168, 0)
 
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bgc := stage_color
-	bgc.a = 0.30 if selected else 0.18
-	bg.color = bgc
-	portrait.add_child(bg)
-
-	if selected:
-		var border_c: Color = stage_color
-		border_c.a = 0.85
-		_add_border(portrait, border_c, 3.0)
+	portrait.add_child(UIKit.plate(stage_color, selected))
 
 	# Two enemy sprites diagonally arranged
 	var sprites: Array = STAGE_PREVIEW.get(stage_id, [])
@@ -124,15 +114,15 @@ func _make_stage_portrait(stage_id: String, stage_color: Color, unlocked: bool, 
 		if ResourceLoader.exists(p1):
 			s1.texture = load(p1)
 		s1.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		s1.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		s1.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		s1.custom_minimum_size = Vector2(72, 72)
 		s1.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-		s1.offset_left = 12
-		s1.offset_top = -56
-		s1.offset_right = 84
-		s1.offset_bottom = 16
+		s1.offset_left = 8
+		s1.offset_top = -84
+		s1.offset_right = 112
+		s1.offset_bottom = 20
 		if not unlocked:
-			s1.modulate = Color(0.10, 0.10, 0.15, 1.0)
+			s1.modulate = Color(0.2, 0.22, 0.34, 1.0)
 		portrait.add_child(s1)
 
 	if sprites.size() >= 2:
@@ -141,55 +131,21 @@ func _make_stage_portrait(stage_id: String, stage_color: Color, unlocked: bool, 
 		if ResourceLoader.exists(p2):
 			s2.texture = load(p2)
 		s2.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		s2.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		s2.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		s2.custom_minimum_size = Vector2(60, 60)
 		s2.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-		s2.offset_left = -68
-		s2.offset_top = 0
-		s2.offset_right = -8
-		s2.offset_bottom = 60
+		s2.offset_left = -94
+		s2.offset_top = -4
+		s2.offset_right = -6
+		s2.offset_bottom = 84
 		if not unlocked:
-			s2.modulate = Color(0.10, 0.10, 0.15, 1.0)
+			s2.modulate = Color(0.2, 0.22, 0.34, 1.0)
 		portrait.add_child(s2)
 
 	if not unlocked:
-		var lock_lbl := Label.new()
-		lock_lbl.text = "🔒"
-		lock_lbl.add_theme_font_size_override("font_size", 36)
-		lock_lbl.set_anchors_preset(Control.PRESET_CENTER)
-		lock_lbl.offset_left = -20
-		lock_lbl.offset_top = -24
-		lock_lbl.offset_right = 20
-		lock_lbl.offset_bottom = 24
-		portrait.add_child(lock_lbl)
+		portrait.add_child(UIKit.lock_icon())
 
 	return portrait
-
-func _add_border(parent: Control, color: Color, thickness: float) -> void:
-	var top := ColorRect.new()
-	top.anchor_right = 1.0
-	top.offset_bottom = thickness
-	top.color = color
-	parent.add_child(top)
-	var bottom := ColorRect.new()
-	bottom.anchor_top = 1.0
-	bottom.anchor_right = 1.0
-	bottom.anchor_bottom = 1.0
-	bottom.offset_top = -thickness
-	bottom.color = color
-	parent.add_child(bottom)
-	var left := ColorRect.new()
-	left.anchor_bottom = 1.0
-	left.offset_right = thickness
-	left.color = color
-	parent.add_child(left)
-	var right := ColorRect.new()
-	right.anchor_left = 1.0
-	right.anchor_right = 1.0
-	right.anchor_bottom = 1.0
-	right.offset_left = -thickness
-	right.color = color
-	parent.add_child(right)
 
 func _setup_button(btn: Button, stage_id: String, stage: Dictionary) -> void:
 	for c in btn.pressed.get_connections():
@@ -198,16 +154,16 @@ func _setup_button(btn: Button, stage_id: String, stage: Dictionary) -> void:
 		var cost: int = int(stage.get("unlock_cost", 0))
 		btn.text = Localization.tr_key("btn_unlock_fmt") % cost
 		btn.disabled = GameData.gold < cost
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.LEADERBOARD)
+		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
 		btn.pressed.connect(func(): _on_unlock_pressed(stage_id, cost))
 	elif GameData.selected_stage == stage_id:
 		btn.text = Localization.tr_key("btn_selected")
 		btn.disabled = true
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.LEADERBOARD)
+		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
 	else:
 		btn.text = Localization.tr_key("btn_select")
 		btn.disabled = false
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.STAGE)
+		ButtonStyles.apply_stone(btn, ButtonStyles.STAGE)
 		btn.pressed.connect(func(): _on_select_pressed(stage_id))
 
 func _on_unlock_pressed(stage_id: String, cost: int) -> void:

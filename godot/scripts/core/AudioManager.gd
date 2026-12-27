@@ -1,6 +1,15 @@
 extends Node
 
-const POOL_SIZE: int = 8
+const POOL_SIZE: int = 16
+# Made by scripts/synthesize_audio.py.
+const AUDIO_PATH := "res://assets/audio/%s.ogg"
+const SOUNDS := ["pickup_xp", "pickup_gold", "level_up", "evolve", "kill", "hit", "damage", "ui_click",
+	"boss_appear", "chest", "ult_ready", "ultimate", "victory", "defeat"]
+# A crowd dying at once is one crunch, not forty.
+const MIN_GAP_MSEC := {"kill": 45, "hit": 40, "pickup_xp": 35}
+# Gems picked up in a row climb a scale; a pause starts it over.
+const CHAIN_MSEC := 450
+const CHAIN_STEPS := [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 # 사용자가 0..1 슬라이더로 조정한 볼륨을 dB로 변환할 때의 기준선.
 # 0 → -60dB (실질 무음), 1 → 0dB (기존 콜사이트의 volume_db 인자에 합산).
 const MIN_VOLUME_DB: float = -60.0
@@ -8,6 +17,11 @@ const MIN_VOLUME_DB: float = -60.0
 var sounds: Dictionary = {}
 var _players: Array = []
 var _next_idx: int = 0
+var _last_played: Dictionary = {}
+var _chain: int = 0
+# Nobody listens to a headless run, and the engine reports whatever is still
+# playing at shutdown as a leaked resource, which would hide a real one.
+var _silent: bool = DisplayServer.get_name() == "headless"
 
 var bgm_streams: Dictionary = {}
 var _bgm_player: AudioStreamPlayer
@@ -27,23 +41,12 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 
-	sounds["pickup_xp"]   = SoundFx.tone(880.0, 0.06, 0.30, 0.4)
-	sounds["pickup_gold"] = SoundFx.arpeggio([1046.0, 1396.0], 0.05, 0.32, 0.45)
-	sounds["level_up"]    = SoundFx.arpeggio([523.0, 659.0, 784.0], 0.09, 0.38, 0.5, 0.2)
-	sounds["evolve"]      = SoundFx.arpeggio([523.0, 659.0, 784.0, 1047.0, 1318.0], 0.09, 0.42, 0.55, 0.25)
-	sounds["kill"]        = SoundFx.punch_tone(280.0, 0.10, 0.40, 0.6, 0.45)
-	sounds["hit"]         = SoundFx.punch_tone(720.0, 0.06, 0.24, 0.4, 0.35)
-	sounds["damage"]      = SoundFx.thud(0.22, 0.55)
-	sounds["ui_click"]    = SoundFx.tone(660.0, 0.04, 0.22)
-	sounds["boss_appear"] = SoundFx.boom(0.75, 0.55)
-	sounds["victory"]     = SoundFx.arpeggio([523.0, 659.0, 784.0, 1047.0], 0.18, 0.42, 0.55, 0.30)
-	sounds["defeat"]      = SoundFx.sweep(440.0, 90.0, 0.8, 0.45)
-
-	# Procedural BGM. ~16s loops, generated once at startup.
-	# Different root notes + tempo + mood create distinct atmospheres.
-	bgm_streams["menu"] = SoundFx.bgm_loop(220.0, 72.0, 8, "menu", 0.16)
-	bgm_streams["game"] = SoundFx.bgm_loop(196.0, 104.0, 8, "game", 0.16)
-	bgm_streams["boss"] = SoundFx.bgm_loop(165.0, 132.0, 8, "boss", 0.18)
+	for snd in SOUNDS:
+		sounds[snd] = load(AUDIO_PATH % snd)
+	for track in ["menu", "game", "boss"]:
+		var stream: AudioStreamOggVorbis = load(AUDIO_PATH % ("bgm_" + track))
+		stream.loop = true
+		bgm_streams[track] = stream
 
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.bus = "Master"
@@ -84,11 +87,22 @@ func set_sfx_volume(v: float) -> void:
 func play(snd: String, volume_db: float = 0.0) -> void:
 	if not sounds.has(snd):
 		return
+	var now := Time.get_ticks_msec()
+	if now - int(_last_played.get(snd, -1000)) < int(MIN_GAP_MSEC.get(snd, 0)):
+		return
+	var pitch := randf_range(0.94, 1.06) if snd in ["kill", "hit", "damage"] else 1.0
+	if snd == "pickup_xp":
+		_chain = _chain + 1 if now - int(_last_played.get(snd, -1000)) < CHAIN_MSEC else 0
+		pitch = pow(2.0, CHAIN_STEPS[mini(_chain, CHAIN_STEPS.size() - 1)] / 12.0)
+	_last_played[snd] = now
+	if _silent:
+		return
 	var p: AudioStreamPlayer = _get_player()
 	if p == null:
 		return
 	p.stream = sounds[snd]
 	p.volume_db = volume_db + _sfx_user_db
+	p.pitch_scale = pitch
 	p.play()
 
 func play_bgm(name: String, volume_db: float = -10.0, fade_sec: float = 0.6) -> void:
@@ -112,6 +126,8 @@ func play_bgm(name: String, volume_db: float = -10.0, fade_sec: float = 0.6) -> 
 	_bgm_tween.tween_property(_bgm_player, "volume_db", final_db, fade_sec * 0.7)
 
 func _swap_bgm(name: String, target_volume: float) -> void:
+	if _silent:
+		return
 	_bgm_player.stop()
 	_bgm_player.stream = bgm_streams[name]
 	_bgm_player.volume_db = -40.0

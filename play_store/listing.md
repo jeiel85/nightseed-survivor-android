@@ -90,8 +90,8 @@ Version numbers live in `godot/export_presets.cfg` (`version/name`, `version/cod
 
 ■ 자산 라이선스
 
-그림: OpenAI Codex 이미지 생성으로 제작한 픽셀 아트 (구체 투사체 1장은 Kenney Tiny Dungeon, CC0 1.0)
-폰트: Galmuri 11 (SIL OFL)
+그림: OpenAI Codex 이미지 생성으로 제작
+폰트: Pretendard, Galmuri 11 (SIL OFL)
 사운드/음악: 절차적 생성 (외부 자산 0)
 엔진: Godot Engine 4.7 (MIT)
 
@@ -153,8 +153,8 @@ Plays offline. No in-app purchases. The only ads are rewarded ads you choose on 
 
 ■ Asset Credits
 
-Art: pixel art made with OpenAI Codex image generation (one orb projectile sprite from Kenney Tiny Dungeon, CC0 1.0)
-Font: Galmuri 11 (SIL OFL)
+Art: made with OpenAI Codex image generation
+Fonts: Pretendard, Galmuri 11 (SIL OFL)
 Audio: Procedurally generated (zero external assets)
 Engine: Godot Engine 4.7 (MIT)
 

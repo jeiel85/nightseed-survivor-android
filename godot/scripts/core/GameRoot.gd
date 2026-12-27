@@ -5,8 +5,6 @@ const GOLD_COIN_SCENE := preload("res://scenes/pickups/GoldCoin.tscn")
 
 # Result-panel artwork (Phase UI-5). Loaded with the same graceful-fallback
 # idiom as LevelUpUI/MainMenu: missing texture → the procedural look stays.
-const RESULT_BANNER_PATH     := "res://assets/sprites/ui/panel/banner_stage_clear.png"
-const RESULT_PANEL_TEX_PATH  := "res://assets/sprites/ui/panel/panel_card_dark.9.png"
 const RESULT_GOLD_ICON_PATH  := "res://assets/sprites/ui/icon_reward/icon_reward_coins.png"
 
 @onready var player: Player = $Player
@@ -21,7 +19,6 @@ const RESULT_GOLD_ICON_PATH  := "res://assets/sprites/ui/icon_reward/icon_reward
 @onready var result_backdrop: ColorRect = $ResultPanel/Backdrop
 @onready var result_panel_box: PanelContainer = $ResultPanel/Panel
 @onready var result_title: Label = $ResultPanel/Panel/VBox/TitleWrap/Title
-@onready var result_title_banner: TextureRect = $ResultPanel/Panel/VBox/TitleWrap/TitleBanner
 @onready var result_subtitle: Label = $ResultPanel/Panel/VBox/Subtitle
 @onready var result_stats: Label = $ResultPanel/Panel/VBox/Stats
 @onready var result_gold_icon: TextureRect = $ResultPanel/Panel/VBox/GoldRow/GoldIcon
@@ -79,9 +76,28 @@ const SPEED_RUNNER_SECONDS := 180.0
 var _pause_layer: CanvasLayer = null
 var _pause_open: bool = false
 
+# Special drops from ordinary enemies.
+const DROP_CHANCE := 0.012
+const DROPS := ["heart", "heart", "magnet", "bomb"]
+const HEART_HEAL := 0.25
+const CHEST_GOLD := [20, 60]
+
+var moon_burst: MoonBurst
+var chest_ui: ChestUI
+var _chests_waiting: int = 0
+var _chests_opened: int = 0
+
 func _ready() -> void:
 	AudioManager.play_bgm("game")
 	randomize()
+	add_child(BattleFx.new())
+	chest_ui = ChestUI.new()
+	add_child(chest_ui)
+	moon_burst = MoonBurst.new()
+	moon_burst.player = player
+	player.add_child(moon_burst)
+	hud.place_gauge(moon_burst.gauge)
+	hud.pause_pressed.connect(_toggle_pause_menu)
 	_apply_stage_background()
 	enemy_spawner.setup(player)
 	wave_manager.setup(enemy_spawner, GameData.selected_stage)
@@ -93,6 +109,8 @@ func _ready() -> void:
 	player.leveled_up.connect(_on_player_leveled_up)
 	player.gold_changed.connect(hud.set_gold)
 	player.kill_count_changed.connect(hud.set_kills)
+	wave_manager.elite_spawned.connect(func() -> void: hud.show_banner(Localization.tr_key("miniboss_warning"), Color(0.95, 0.6, 1.0)))
+	wave_manager.swarm_spawned.connect(func() -> void: hud.show_banner(Localization.tr_key("swarm_warning"), Color(1.0, 0.5, 0.4)))
 	player.died.connect(_on_player_died)
 
 	enemy_spawner.enemy_killed.connect(_on_enemy_killed)
@@ -135,6 +153,7 @@ func _ready() -> void:
 			# here. Keep the gold it had collected.
 			RunPersist.discard_and_bank_gold()
 
+	hud.set_loadout(player.weapon_manager)
 	if not resumed:
 		# Story intro only on a fresh run; resuming mid-run shouldn't re-play
 		# the stage opener (player has already seen it).
@@ -183,6 +202,10 @@ func _process(delta: float) -> void:
 	hud.set_time(_total_time - _survival_time)
 	if _survival_time >= _total_time:
 		_on_victory()
+	elif _chests_waiting > 0:
+		# _process only runs unpaused, so a chest never opens over level-up cards.
+		_chests_waiting -= 1
+		_open_chest()
 
 func _on_player_xp_changed(current: int, needed: int) -> void:
 	hud.set_xp(current, needed)
@@ -211,8 +234,85 @@ func _try_unlock(key: String) -> void:
 	if GameData.try_unlock_achievement(key):
 		_newly_unlocked_achievements.append(key)
 
+func _drop(kind: String, pos: Vector2) -> void:
+	var p := Pickup.create(kind, player)
+	p.position = pos
+	p.collected.connect(_on_pickup_collected)
+	add_child.call_deferred(p)
+
+func _on_pickup_collected(kind: String, pos: Vector2) -> void:
+	match kind:
+		"heart":
+			player.heal(HEART_HEAL)
+			AudioManager.play("level_up", -8.0)
+		"magnet":
+			for group in ["xp_gems", "gold_coins"]:
+				for n in get_tree().get_nodes_in_group(group):
+					n.home_to(player)
+			BattleFx.ring(pos, Color(0.75, 0.45, 1.0), 420.0, 0.6, 10.0)
+			BattleFx.label(pos, Localization.tr_key("pickup_magnet"), Color(0.85, 0.65, 1.0))
+			AudioManager.play("evolve", -8.0)
+		"bomb":
+			MoonBurst.strike(player, MoonBurst.RADIUS, moon_burst.damage())
+			AudioManager.play("ultimate", -2.0)
+		"chest":
+			_chests_waiting += 1
+
+# Rewards are applied before the screen opens: closing the app on it loses nothing.
+func _open_chest() -> void:
+	var count: int = 3 if _chests_opened == 0 else [1, 1, 1, 1, 1, 1, 3, 3, 3, 5][randi() % 10]
+	_chests_opened += 1
+	var shown: Array = []
+	for _i in range(count):
+		var id := _pick_chest_upgrade()
+		if id == "":
+			break
+		_on_upgrade_chosen(id)
+		shown.append(_describe_upgrade(id))
+	var gold := randi_range(CHEST_GOLD[0], CHEST_GOLD[1])
+	player.add_gold(gold)
+	shown.append({"icon": RESULT_GOLD_ICON_PATH, "title": Localization.tr_key("chest_gold_fmt") % gold,
+		"line": Localization.tr_key("chest_gold_line"), "color": Color(1.0, 0.8, 0.35)})
+	chest_ui.open(shown)
+
+# An evolution if one is due, otherwise a level for something already carried.
+func _pick_chest_upgrade() -> String:
+	var wm: WeaponManager = player.weapon_manager
+	var pool: Array = []
+	for w in wm.weapons:
+		if w.evolved:
+			continue
+		if Evolutions.can_evolve(w.weapon_name, w.level, Callable(wm, "get_passive_level")):
+			return "evolve:" + w.weapon_name
+		pool.append("up:" + w.weapon_name)
+	for key in wm.passives:
+		if int(wm.passives[key]) > 0 and int(wm.passives[key]) < 5:
+			pool.append("passive:" + key)
+	return "" if pool.is_empty() else String(pool[randi() % pool.size()])
+
+func _describe_upgrade(id: String) -> Dictionary:
+	var key := id.get_slice(":", 1)
+	var wm: WeaponManager = player.weapon_manager
+	if id.begins_with("passive:"):
+		var pd: Dictionary = LevelUpUI.PASSIVE_DATA[key]
+		return {"icon": pd["icon"], "title": Localization.tr_key(String(pd["name_key"])), "line": "Lv.%d" % wm.get_passive_level(key), "color": pd["color"]}
+	var wd: Dictionary = LevelUpUI.WEAPON_DATA[key]
+	if id.begins_with("evolve:"):
+		return {"icon": wd["icon"], "title": Evolutions.display_name(key), "line": Localization.tr_key("levelup_tag_evolve"), "color": Evolutions.RULES[key]["color"]}
+	var level: int = 1
+	for w in wm.weapons:
+		if w.weapon_name == key:
+			level = w.level
+	return {"icon": wd["icon"], "title": LevelUpUI.weapon_display_name(key), "line": "Lv.%d" % level, "color": wd["color"]}
+
 func _on_enemy_killed(xp: int, gold: int, pos: Vector2) -> void:
 	player.add_kill()
+	moon_burst.add_kill()
+	if gold >= CHEST_GOLD[0]:
+		# Only elites and bosses carry this much.
+		_drop("chest", pos)
+	elif randf() < DROP_CHANCE:
+		_drop(DROPS[randi() % DROPS.size()], pos)
 	if xp >= 100:
 		_run_boss_killed = true
 		_try_unlock("boss_slayer")
@@ -282,18 +382,15 @@ func _show_result(victory: bool) -> void:
 	_refresh_ad_buttons(victory)
 	if is_instance_valid(result_backdrop):
 		result_backdrop.color = Color(0.22, 0.12, 0.04, 0.82) if victory else Color(0.18, 0.04, 0.04, 0.84)
-	# Victory shows the trophy banner behind the title; defeat keeps the bare
-	# red title so the two states read differently at a glance.
-	if is_instance_valid(result_title_banner):
-		result_title_banner.visible = victory and result_title_banner.texture != null
 	if victory:
 		result_title.text = Localization.tr_key("result_victory")
-		result_title.modulate = Color(0.95, 0.9, 0.2)
+		result_title.modulate = Color(1.0, 0.83, 0.4)
 		result_subtitle.text = Localization.tr_key("result_fragment_recovered")
 		result_subtitle.modulate = Color(1, 1, 1, 1)
 		AudioManager.play("victory", 0.0)
 		var clear_lines: Array = Story.get_stage_lines(GameData.selected_stage, "clear")
 		if is_instance_valid(story_banner) and not clear_lines.is_empty():
+			story_banner.dock_to_top()
 			story_banner.play_lines(clear_lines)
 	else:
 		result_title.text = Localization.tr_key("result_gameover")
@@ -311,34 +408,13 @@ func _show_result(victory: bool) -> void:
 	result_achievements.visible = result_achievements.text != ""
 	btn_restart.text = Localization.tr_key("btn_play_again") if victory else Localization.tr_key("btn_retry")
 	btn_menu.text = Localization.tr_key("btn_main_menu")
-	ButtonStyles.apply(btn_restart, ButtonStyles.VICTORY if victory else ButtonStyles.DEFEAT)
-	ButtonStyles.apply(btn_menu, ButtonStyles.NEUTRAL)
+	ButtonStyles.apply_amber(btn_restart)
+	ButtonStyles.apply_stone(btn_menu, ButtonStyles.STONE_BORDER)
 	ButtonStyles.apply(btn_revive, ButtonStyles.REWARD_AD)
 	ButtonStyles.apply(btn_double_gold, ButtonStyles.REWARD_AD)
 
-# Stone-tablet panel + banner/coin textures for the result screen. Falls back
-# to the plain PanelContainer / text-only look when assets aren't imported.
 func _apply_result_panel_art() -> void:
-	if is_instance_valid(result_panel_box) and ResourceLoader.exists(RESULT_PANEL_TEX_PATH):
-		var tex := load(RESULT_PANEL_TEX_PATH)
-		if tex is Texture2D:
-			var sb := StyleBoxTexture.new()
-			sb.texture = tex
-			# Same 8px corner spec as the LevelUpUI/UIKit stone tablets
-			# (96×160 src — 거터 크롭 완료본).
-			sb.texture_margin_left = 8
-			sb.texture_margin_right = 8
-			sb.texture_margin_top = 8
-			sb.texture_margin_bottom = 8
-			sb.content_margin_left = 20
-			sb.content_margin_right = 20
-			sb.content_margin_top = 16
-			sb.content_margin_bottom = 16
-			result_panel_box.add_theme_stylebox_override("panel", sb)
-	if is_instance_valid(result_title_banner) and ResourceLoader.exists(RESULT_BANNER_PATH):
-		var banner := load(RESULT_BANNER_PATH)
-		if banner is Texture2D:
-			result_title_banner.texture = banner
+	result_panel_box.add_theme_stylebox_override("panel", UIKit.card_style())
 	if is_instance_valid(result_gold_icon) and ResourceLoader.exists(RESULT_GOLD_ICON_PATH):
 		var coins := load(RESULT_GOLD_ICON_PATH)
 		if coins is Texture2D:
@@ -536,13 +612,8 @@ func _do_revive() -> void:
 			if e.has_method("queue_free"):
 				e.queue_free()
 	# Outward "revived" ring on the player.
-	var burst := DeathBurst.new()
-	burst.global_position = player.global_position
-	burst.burst_color = Color(0.95, 0.95, 0.4, 1.0)
-	burst.particle_count = 18
-	burst.spread = 160.0
-	burst.lifetime = 0.55
-	add_child(burst)
+	BattleFx.blast(player.global_position, Color(1.0, 0.85, 0.4), 260.0, 0.6)
+	BattleFx.burst(player.global_position, Color(1.0, 0.9, 0.5), 24, 260.0, 0.8)
 	_last_seen_hp = player.current_hp
 
 func _on_upgrade_chosen(upgrade_id: String) -> void:
@@ -557,6 +628,7 @@ func _on_upgrade_chosen(upgrade_id: String) -> void:
 		_run_evolved = true
 		_try_unlock("evolver")
 		AudioManager.play("evolve", 0.0)
+	hud.set_loadout(player.weapon_manager)
 
 func _add_weapon(wname: String) -> void:
 	# Guard: if the player somehow gets offered a "new:" card for a weapon
@@ -608,7 +680,7 @@ func _notification(what: int) -> void:
 		# 카드를 띄운 채 게임을 다시 돌리게 되므로 열지 않는다.
 		if _is_game_over or _is_victory or _pause_open:
 			return
-		if is_instance_valid(level_up_ui) and level_up_ui.visible:
+		if level_up_ui.visible or chest_ui.visible:
 			return
 		_open_pause_menu()
 
@@ -629,12 +701,8 @@ func _build_pause_menu() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_layer.add_child(center)
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.10, 0.16, 0.96)
-	sb.border_color = Color(0.85, 0.85, 1.0, 0.6)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
-	sb.set_content_margin_all(28)
+	var sb := UIKit.card_style()
+	sb.set_content_margin_all(30)
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
 	var vbox := VBoxContainer.new()
@@ -670,8 +738,8 @@ func _build_pause_menu() -> void:
 	vbox.add_child(btn_menu_p)
 
 func _toggle_pause_menu() -> void:
-	if level_up_ui and level_up_ui.visible:
-		# Don't fight the level-up overlay. Back during level-up does nothing.
+	if level_up_ui.visible or chest_ui.visible:
+		# Those screens own the pause; Back does nothing on them.
 		return
 	if _pause_open:
 		_close_pause_menu()
@@ -758,6 +826,9 @@ func _apply_resume(save: Dictionary) -> void:
 	_revive_used = bool(flags.get("revive_used", false))
 	_double_gold_used = bool(flags.get("double_gold_used", false))
 	_banked_gold = maxi(int(flags.get("banked_gold", 0)), 0)
+	_chests_opened = maxi(int(flags.get("chests_opened", 0)), 0)
+	level_up_ui.rerolls_left = clampi(int(flags.get("rerolls_left", LevelUpUI.REROLLS_PER_RUN)), 0, LevelUpUI.REROLLS_PER_RUN)
+	moon_burst.restore(int(flags.get("moon_charge", 0)), int(flags.get("moon_uses", 0)))
 	_newly_unlocked_achievements = []
 	var nu = flags.get("newly_unlocked", [])
 	if nu is Array:

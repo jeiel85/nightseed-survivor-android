@@ -104,21 +104,9 @@ func _make_card(key: String) -> PanelContainer:
 func _make_portrait(data: Dictionary, unlocked: bool, selected: bool) -> Control:
 	var portrait := Control.new()
 	portrait.name = "Portrait"
-	portrait.custom_minimum_size = Vector2(140, 0)
+	portrait.custom_minimum_size = Vector2(168, 0)
 
-	# Tinted background panel
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bgc: Color = data["color"]
-	bgc.a = 0.30 if selected else 0.18
-	bg.color = bgc
-	portrait.add_child(bg)
-
-	# Selected glow border (subtle inner stroke via 4 thin ColorRects)
-	if selected:
-		var border_c: Color = data["color"]
-		border_c.a = 0.85
-		_add_border(portrait, border_c, 3.0)
+	portrait.add_child(UIKit.plate(data["color"], selected))
 
 	# Centered character sprite
 	var center := CenterContainer.new()
@@ -129,13 +117,13 @@ func _make_portrait(data: Dictionary, unlocked: bool, selected: bool) -> Control
 
 	var sprite := TextureRect.new()
 	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-	sprite.custom_minimum_size = Vector2(96, 96)
+	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sprite.custom_minimum_size = Vector2(150, 170)
 	if data.has("sprite"):
 		sprite.texture = load(String(data["sprite"]))
 	if not unlocked:
 		# Dark silhouette for locked characters
-		sprite.modulate = Color(0.10, 0.10, 0.15, 1.0)
+		sprite.modulate = Color(0.2, 0.22, 0.34, 1.0)
 	center.add_child(sprite)
 
 	# Weapon icon thumb (bottom-right)
@@ -146,14 +134,14 @@ func _make_portrait(data: Dictionary, unlocked: bool, selected: bool) -> Control
 			var weapon_icon := TextureRect.new()
 			weapon_icon.texture = load(icon_path)
 			weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-			weapon_icon.custom_minimum_size = Vector2(34, 34)
+			weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			weapon_icon.custom_minimum_size = Vector2(48, 48)
 			weapon_icon.anchor_left = 1.0
 			weapon_icon.anchor_top = 1.0
 			weapon_icon.anchor_right = 1.0
 			weapon_icon.anchor_bottom = 1.0
-			weapon_icon.offset_left = -40
-			weapon_icon.offset_top = -40
+			weapon_icon.offset_left = -54
+			weapon_icon.offset_top = -54
 			weapon_icon.offset_right = -6
 			weapon_icon.offset_bottom = -6
 			if not unlocked:
@@ -162,43 +150,9 @@ func _make_portrait(data: Dictionary, unlocked: bool, selected: bool) -> Control
 
 	# Lock indicator
 	if not unlocked:
-		var lock_lbl := Label.new()
-		lock_lbl.text = "🔒"
-		lock_lbl.add_theme_font_size_override("font_size", 36)
-		lock_lbl.set_anchors_preset(Control.PRESET_CENTER)
-		lock_lbl.offset_left = -20
-		lock_lbl.offset_top = -24
-		lock_lbl.offset_right = 20
-		lock_lbl.offset_bottom = 24
-		portrait.add_child(lock_lbl)
+		portrait.add_child(UIKit.lock_icon())
 
 	return portrait
-
-func _add_border(parent: Control, color: Color, thickness: float) -> void:
-	var top := ColorRect.new()
-	top.anchor_right = 1.0
-	top.offset_bottom = thickness
-	top.color = color
-	parent.add_child(top)
-	var bottom := ColorRect.new()
-	bottom.anchor_top = 1.0
-	bottom.anchor_right = 1.0
-	bottom.anchor_bottom = 1.0
-	bottom.offset_top = -thickness
-	bottom.color = color
-	parent.add_child(bottom)
-	var left := ColorRect.new()
-	left.anchor_bottom = 1.0
-	left.offset_right = thickness
-	left.color = color
-	parent.add_child(left)
-	var right := ColorRect.new()
-	right.anchor_left = 1.0
-	right.anchor_right = 1.0
-	right.anchor_bottom = 1.0
-	right.offset_left = -thickness
-	right.color = color
-	parent.add_child(right)
 
 func _setup_button(btn: Button, key: String, data: Dictionary) -> void:
 	for c in btn.pressed.get_connections():
@@ -207,16 +161,16 @@ func _setup_button(btn: Button, key: String, data: Dictionary) -> void:
 		var cost: int = int(data["unlock_cost"])
 		btn.text = Localization.tr_key("btn_unlock_fmt") % cost
 		btn.disabled = GameData.gold < cost
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.LEADERBOARD)
+		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
 		btn.pressed.connect(func(): _on_unlock_pressed(key, cost))
 	elif GameData.selected_character == key:
 		btn.text = Localization.tr_key("btn_selected")
 		btn.disabled = true
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.LEADERBOARD)
+		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
 	else:
 		btn.text = Localization.tr_key("btn_select")
 		btn.disabled = false
-		ButtonStyles.apply_stone_texture(btn, ButtonStyles.CHARACTER)
+		ButtonStyles.apply_stone(btn, ButtonStyles.CHARACTER)
 		btn.pressed.connect(func(): _on_select_pressed(key))
 
 func _on_unlock_pressed(key: String, cost: int) -> void:

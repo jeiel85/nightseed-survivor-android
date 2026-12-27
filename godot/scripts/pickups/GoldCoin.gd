@@ -5,12 +5,12 @@ class_name GoldCoin
 
 var _target_pos: Vector2 = Vector2.ZERO
 var _attracted: bool = false
-var _attract_speed: float = 200.0
+var _attract_speed: float = 150.0
+var _home: Node2D = null
 
 const SPRITE := preload("res://assets/sprites/pickup_gold.png")
-const GLOW_COLOR := Color(1.0, 0.85, 0.25, 0.7)
-const GLOW_RADIUS := 14.0
-const SPRITE_DISPLAY_PX := 25.6
+const GLOW_COLOR := Color(1.0, 0.7, 0.2, 0.55)
+const SPRITE_DISPLAY_PX := 32.0
 
 var _vis: Sprite2D
 var _glow: Node2D
@@ -21,9 +21,7 @@ func _ready() -> void:
 	_start_idle_motion()
 
 func _build_visual() -> void:
-	_glow = _GlowDraw.new()
-	(_glow as _GlowDraw).color = GLOW_COLOR
-	(_glow as _GlowDraw).radius = GLOW_RADIUS
+	_glow = BattleFx.glow_sprite(Vector2(64, 64), GLOW_COLOR)
 	add_child(_glow)
 	_vis = Sprite2D.new()
 	_vis.texture = SPRITE
@@ -54,14 +52,14 @@ func collect(p: Node) -> void:
 	AudioManager.play("pickup_gold", -6.0)
 	queue_free()
 
-func _process(delta: float) -> void:
-	if _attracted:
-		global_position = global_position.move_toward(_target_pos, _attract_speed * delta)
+# A magnet pickup calls everything on the field to the player.
+func home_to(who: Node2D) -> void:
+	_home = who
 
-class _GlowDraw extends Node2D:
-	var color: Color = Color.WHITE
-	var radius: float = 12.0
-	func _draw() -> void:
-		draw_circle(Vector2.ZERO, radius, Color(color.r, color.g, color.b, color.a * 0.35))
-		draw_circle(Vector2.ZERO, radius * 0.65, Color(color.r, color.g, color.b, color.a * 0.55))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Color(color.r, color.g, color.b, 0.9), 1.5, true)
+func _process(delta: float) -> void:
+	if is_instance_valid(_home):
+		attract(_home.global_position)
+	if _attracted:
+		# Picks up speed on the way in, so nothing trails behind a running player.
+		_attract_speed = minf(_attract_speed + 900.0 * delta, 760.0)
+		global_position = global_position.move_toward(_target_pos, _attract_speed * delta)

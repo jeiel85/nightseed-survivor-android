@@ -18,6 +18,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	if _trail:
 		_trail.top_level = true
+		_trail.material = BattleFx.add_material()
+		_trail.width_curve = _taper()
 		_trail.global_position = Vector2.ZERO
 
 func launch(dir: Vector2, dmg: int, spd: float = 350.0, lifetime_max: float = 2.0, pierce: int = 1) -> void:
@@ -37,6 +39,17 @@ func set_visual(texture: Texture2D, trail_color: Color = Color(0.95, 0.95, 0.5, 
 		_sprite.scale = Vector2(s, s)
 	if _trail:
 		_trail.default_color = trail_color
+		_trail.width = display_px * 0.42
+
+static var _taper_curve: Curve
+
+# Trails thin out toward the tail.
+static func _taper() -> Curve:
+	if _taper_curve == null:
+		_taper_curve = Curve.new()
+		_taper_curve.add_point(Vector2(0.0, 0.0))
+		_taper_curve.add_point(Vector2(1.0, 1.0))
+	return _taper_curve
 
 func _physics_process(delta: float) -> void:
 	global_position += direction * speed * delta
@@ -64,5 +77,6 @@ func _on_body_entered(body: Node) -> void:
 	hit_enemies.append(body)
 	if body.has_method("take_damage"):
 		body.take_damage(damage)
+		BattleFx.burst(global_position, _trail.default_color if _trail else Color.WHITE, 3, 90.0, 0.25)
 	if hit_enemies.size() >= pierce_count:
 		queue_free()

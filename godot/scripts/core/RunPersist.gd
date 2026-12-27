@@ -96,6 +96,10 @@ func capture_from(root: Node2D) -> void:
 			"revive_used":         bool(root._revive_used),
 			"double_gold_used":    bool(root._double_gold_used),
 			"banked_gold":         int(root._banked_gold),
+			"chests_opened":       int(root._chests_opened),
+			"rerolls_left":        int(root.level_up_ui.rerolls_left),
+			"moon_charge":         int(root.moon_burst.charge),
+			"moon_uses":           int(root.moon_burst.uses),
 			"newly_unlocked":      (root._newly_unlocked_achievements as Array).duplicate(),
 		},
 	}

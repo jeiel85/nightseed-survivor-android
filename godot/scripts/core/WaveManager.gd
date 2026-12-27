@@ -2,6 +2,8 @@ extends Node
 class_name WaveManager
 
 signal boss_spawned
+signal elite_spawned
+signal swarm_spawned
 
 @export var slime_scene: PackedScene
 @export var bat_scene: PackedScene
@@ -15,6 +17,11 @@ signal boss_spawned
 
 const MINI_BOSS_TIMES: Array = [60.0, 120.0, 180.0, 240.0]
 var _mini_boss_idx: int = 0
+# A ring of enemies closes in from every side at once.
+const SWARMS: Array = [
+	{"time": 88.0, "count": 18}, {"time": 150.0, "count": 24}, {"time": 212.0, "count": 30},
+]
+var _swarm_idx: int = 0
 
 var _elapsed: float = 0.0
 var _current_wave_idx: int = -1
@@ -67,6 +74,11 @@ func update(delta: float) -> void:
 			_mini_boss_idx += 1
 			_spawner.spawn_specific(miniboss_scene)
 			AudioManager.play("boss_appear", 0.0)
+			elite_spawned.emit()
+	if _swarm_idx < SWARMS.size() and _elapsed >= float(SWARMS[_swarm_idx]["time"]):
+		_spawner.spawn_ring(int(SWARMS[_swarm_idx]["count"]))
+		_swarm_idx += 1
+		swarm_spawned.emit()
 	if _elapsed >= _boss_time and not _boss_spawned and boss_scene != null:
 		_boss_spawned = true
 		var boss_type: String = String(_stage.get("boss_type", "boss"))
@@ -92,6 +104,9 @@ func restore_state(elapsed: float, was_boss_defeated: bool) -> void:
 	while _mini_boss_idx < MINI_BOSS_TIMES.size() \
 			and float(MINI_BOSS_TIMES[_mini_boss_idx]) < _elapsed:
 		_mini_boss_idx += 1
+	_swarm_idx = 0
+	while _swarm_idx < SWARMS.size() and float(SWARMS[_swarm_idx]["time"]) < _elapsed:
+		_swarm_idx += 1
 	boss_defeated = was_boss_defeated
 	_boss_spawned = was_boss_defeated
 

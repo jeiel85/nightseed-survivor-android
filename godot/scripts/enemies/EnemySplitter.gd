@@ -24,7 +24,7 @@ func _physics_process(delta: float) -> void:
 	if _warned and is_instance_valid(visual_sprite) and _flash_timer <= 0.0:
 		_warning_t += delta * pulse_rate
 		var k: float = 0.5 + 0.5 * sin(_warning_t)
-		visual_sprite.modulate = Color.WHITE.lerp(warning_color, k * 0.85)
+		visual_sprite.modulate = FIGURE_TINT.lerp(warning_color, k * 0.85)
 
 func _die() -> void:
 	if splitterling_scene != null:
@@ -47,15 +47,11 @@ func _spawn_splitterlings() -> void:
 			child.set_target(target)
 		if spawner and spawner.has_method("register_enemy"):
 			spawner.register_enemy(child)
-		parent.add_child(child)
+		# Deaths happen inside physics callbacks, where shapes cannot be added.
+		parent.add_child.call_deferred(child)
 
 # Soft outward ring at the moment of split so the spawn pop reads as an
 # event, not just three sprites appearing.
 func _spawn_split_burst() -> void:
-	var burst := DeathBurst.new()
-	burst.global_position = global_position
-	burst.burst_color = warning_color
-	burst.particle_count = 14
-	burst.spread = 120.0
-	burst.lifetime = 0.55
-	get_tree().current_scene.add_child(burst)
+	BattleFx.burst(global_position, warning_color, 14, 130.0, 0.55)
+	BattleFx.ring(global_position, warning_color, 60.0)

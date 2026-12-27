@@ -35,27 +35,5 @@ shape = SubResource("cs_hit")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Aura" type="Polygon2D" parent="Visual"]
-color = Color(0.7, 0.2, 1.0, 0.18)
-polygon = PackedVector2Array(0, -68, 48, -48, 68, 0, 48, 48, 0, 68, -48, 48, -68, 0, -48, -48)
-
-[node name="Spikes" type="Node2D" parent="Visual"]
-
-[node name="S1" type="Polygon2D" parent="Visual/Spikes"]
-color = Color(0.85, 0.4, 1, 0.95)
-polygon = PackedVector2Array(0, -55, -8, -38, 8, -38)
-
-[node name="S2" type="Polygon2D" parent="Visual/Spikes"]
-color = Color(0.85, 0.4, 1, 0.95)
-polygon = PackedVector2Array(55, 0, 38, -8, 38, 8)
-
-[node name="S3" type="Polygon2D" parent="Visual/Spikes"]
-color = Color(0.85, 0.4, 1, 0.95)
-polygon = PackedVector2Array(0, 55, 8, 38, -8, 38)
-
-[node name="S4" type="Polygon2D" parent="Visual/Spikes"]
-color = Color(0.85, 0.4, 1, 0.95)
-polygon = PackedVector2Array(-55, 0, -38, 8, -38, -8)
-
 [node name="Sprite" type="Sprite2D" parent="Visual"]
 texture = ExtResource("2_t")

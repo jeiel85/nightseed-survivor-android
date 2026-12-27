@@ -28,6 +28,13 @@ func _ready() -> void:
 	UIKit.apply_screen_chrome(self, title_label, btn_back)
 	_style_slider(bgm_slider)
 	_style_slider(sfx_slider)
+	var knob := UIKit.knob_texture(40, 40, true)
+	for slider in [bgm_slider, sfx_slider]:
+		slider.add_theme_icon_override("grabber", knob)
+		slider.add_theme_icon_override("grabber_highlight", knob)
+	vibration_check.add_theme_icon_override("checked", UIKit.knob_texture(92, 50, true))
+	vibration_check.add_theme_icon_override("unchecked", UIKit.knob_texture(92, 50, false))
+	vibration_check.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	for value_lbl in [bgm_value, sfx_value]:
 		value_lbl.add_theme_color_override("font_color", UIKit.TITLE_GOLD)
 
@@ -38,14 +45,14 @@ func _style_slider(slider: HSlider) -> void:
 	groove.bg_color = Color(0.08, 0.10, 0.16, 0.95)
 	groove.border_color = Color(0.30, 0.36, 0.48, 0.8)
 	groove.set_border_width_all(1)
-	groove.set_corner_radius_all(4)
-	groove.content_margin_top = 6
-	groove.content_margin_bottom = 6
+	groove.set_corner_radius_all(8)
+	groove.content_margin_top = 8
+	groove.content_margin_bottom = 8
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = ButtonStyles.MOON_PRIMARY.darkened(0.12)
-	fill.set_corner_radius_all(4)
-	fill.content_margin_top = 6
-	fill.content_margin_bottom = 6
+	fill.bg_color = UIKit.TITLE_GOLD
+	fill.set_corner_radius_all(8)
+	fill.content_margin_top = 8
+	fill.content_margin_bottom = 8
 	slider.add_theme_stylebox_override("slider", groove)
 	slider.add_theme_stylebox_override("grabber_area", fill)
 	slider.add_theme_stylebox_override("grabber_area_highlight", fill)

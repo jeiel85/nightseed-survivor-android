@@ -22,6 +22,36 @@ const RULES: Dictionary = {
 		"desc": "Twin halo of orbs, bigger orbit",
 		"color": Color(0.4, 0.95, 0.95),
 	},
+	"Fire Wisp": {
+		"evolved_name": "Solar Ruin",
+		"name_key": "evo_solar_ruin_name",
+		"desc_key": "evo_solar_ruin_desc",
+		"required_passive": "power_core",
+		"passive_level": 3,
+		"weapon_level": 5,
+		"desc": "Bigger blasts that leave the ground burning",
+		"color": Color(1.0, 0.55, 0.2),
+	},
+	"Thorn Ring": {
+		"evolved_name": "Bramble Crown",
+		"name_key": "evo_bramble_crown_name",
+		"desc_key": "evo_bramble_crown_desc",
+		"required_passive": "iron_heart",
+		"passive_level": 3,
+		"weapon_level": 5,
+		"desc": "Two rings of thorns that pierce three enemies",
+		"color": Color(1.0, 0.4, 0.5),
+	},
+	"Star Needle": {
+		"evolved_name": "Meteor Shower",
+		"name_key": "evo_meteor_shower_name",
+		"desc_key": "evo_meteor_shower_desc",
+		"required_passive": "swift_boots",
+		"passive_level": 3,
+		"weapon_level": 5,
+		"desc": "A wide volley that pierces four enemies",
+		"color": Color(1.0, 0.85, 0.35),
+	},
 }
 
 # Localized name / description of the evolved form. `evolved_name` and `desc`

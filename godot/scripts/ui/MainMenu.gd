@@ -1,17 +1,8 @@
 extends Control
 
-# Asset paths for the Phase UI-3 rework. Each may be missing on a freshly cloned
-# checkout (the .import pass hasn't run yet), so every loader below falls back
-# gracefully — the menu still renders, just without the new artwork.
-# Hero-lineup BG (BG-04) takes precedence; falls back to the empty night sky
-# (BG-01) when the lineup asset isn't present yet, and finally to the procedural
-# MenuBackdrop. When the hero lineup is shown, the per-character showcase is
-# hidden because the same five heroes already live inside the artwork.
-const BG_MENU_HERO_LINEUP_PATH := "res://assets/sprites/ui/bg/bg_menu_hero_lineup.png"
-const BG_MENU_NIGHT_SKY_PATH   := "res://assets/sprites/ui/bg/bg_menu_night_sky.png"
-const ICON_GOLD_PATH           := "res://assets/sprites/ui/icon_top/icon_gold_coin.png"
+const TITLE_ART := preload("res://assets/sprites/title_art.webp")
+const ICON_GOLD_PATH           := "res://assets/sprites/ui/icon_reward/icon_reward_coins.png"
 const ICON_SETTINGS_PATH       := "res://assets/sprites/ui/icon_top/icon_settings_gear.png"
-const TITLE_GLOW_PATH          := "res://assets/sprites/ui/bg/bg_logo_glow_ornament.png"
 const TITLE_KO_PATH            := "res://assets/logo/title_ko.png"
 const TITLE_EN_PATH            := "res://assets/logo/title_en.png"
 const NAV_ICON_PATHS := {
@@ -24,9 +15,8 @@ const NAV_ICON_PATHS := {
 }
 
 @onready var background_image: TextureRect = $BackgroundImage
-@onready var menu_backdrop: Control = $MenuBackdrop
+@onready var embers: Control = $Embers
 @onready var title_image: TextureRect = $VBox/TitleWrap/TitleImage
-@onready var title_glow: TextureRect = $VBox/TitleWrap/TitleGlow
 @onready var subtitle_label: Label = $VBox/Subtitle
 @onready var status_card: PanelContainer = $VBox/StatusCard
 @onready var gold_coin_icon: TextureRect = $VBox/StatusCard/StatusVBox/GoldRow/GoldCoinIcon
@@ -43,7 +33,6 @@ const NAV_ICON_PATHS := {
 @onready var btn_language: Button = $TopRightRow/BtnLanguage
 @onready var btn_settings: Button = $TopRightRow/BtnSettings
 @onready var btn_credits: Button = $TopRightRow/BtnCredits
-@onready var character_showcase: CharacterShowcase = $CharacterShowcase
 
 var _resume_btn: Button = null
 var _resume_label: Label = null
@@ -99,12 +88,9 @@ func _notification(what: int) -> void:
 			cs.flush()
 
 func _apply_title_styles() -> void:
-	# Title is now a TextureRect (pixel-art logo image, language-aware in
-	# _refresh_title_texture). Subtitle keeps the system-font outline so it
-	# stays readable over the BG-04 hero-lineup art.
 	subtitle_label.add_theme_color_override("font_color", Color(0.76, 0.84, 1.0, 1.0))
 	subtitle_label.add_theme_color_override("font_outline_color", Color(0.043, 0.078, 0.149, 0.85))
-	subtitle_label.add_theme_constant_override("outline_size", 3)
+	subtitle_label.add_theme_constant_override("outline_size", 8)
 
 func _refresh_title_texture() -> void:
 	# Pick KO logo for Korean, EN logo for everything else (en + future langs).
@@ -117,67 +103,54 @@ func _refresh_title_texture() -> void:
 		if tex is Texture2D:
 			title_image.texture = tex
 			title_image.visible = true
-			_refresh_title_glow(true)
 			return
 	# Fallback: keep TitleImage hidden if textures missing — Subtitle alone
 	# still labels the screen well enough for early dev.
 	title_image.visible = false
-	_refresh_title_glow(false)
 
-# Moonlit vine ornament behind the logo — decorative only, so it renders only
-# when both the ornament asset and a title logo are present.
-func _refresh_title_glow(title_visible: bool) -> void:
-	if not is_instance_valid(title_glow):
-		return
-	if title_visible and ResourceLoader.exists(TITLE_GLOW_PATH):
-		var glow := load(TITLE_GLOW_PATH)
-		if glow is Texture2D:
-			title_glow.texture = glow
-			title_glow.visible = true
-			return
-	title_glow.visible = false
-
+# The painting hangs from the top at full width; its lower third is bare dark
+# ground that runs on into the floor colour behind the buttons.
 func _apply_background() -> void:
-	# Prefer the hero-lineup background when present; the five heroes already
-	# appear in the art so the per-character showcase is hidden alongside.
-	if ResourceLoader.exists(BG_MENU_HERO_LINEUP_PATH):
-		var tex_lineup: Texture2D = load(BG_MENU_HERO_LINEUP_PATH)
-		if tex_lineup != null:
-			background_image.texture = tex_lineup
-			menu_backdrop.visible = false
-			if character_showcase:
-				character_showcase.visible = false
-			return
-	if ResourceLoader.exists(BG_MENU_NIGHT_SKY_PATH):
-		var tex: Texture2D = load(BG_MENU_NIGHT_SKY_PATH)
-		if tex != null:
-			background_image.texture = tex
-			menu_backdrop.visible = false
-			return
-	background_image.visible = false
-	menu_backdrop.visible = true
+	background_image.texture = TITLE_ART
+	embers.draw.connect(_draw_embers)
+	embers.material = BattleFx.add_material()
+	resized.connect(_fit_background)
+	_fit_background()
+
+func _fit_background() -> void:
+	background_image.size = Vector2(size.x, maxf(size.x * 1.5, size.y * 0.8))
+
+func _process(_delta: float) -> void:
+	embers.queue_redraw()
+
+# Sparks rising from the painted fire.
+func _draw_embers() -> void:
+	var glow := BattleFx.glow_texture()
+	var t := Time.get_ticks_msec() / 1000.0
+	var fire := Vector2(size.x * 0.51, background_image.size.y * 0.62)
+	var flicker := 210.0 + 18.0 * sin(t * 7.0) + 10.0 * sin(t * 13.0)
+	embers.draw_texture_rect(glow, Rect2(fire - Vector2.ONE * flicker, Vector2.ONE * flicker * 2.0), false, Color(1.0, 0.45, 0.12, 0.35))
+	for i in range(26):
+		var life := fmod(t * (0.13 + 0.011 * (i % 7)) + i * 0.137, 1.0)
+		var x := fire.x + sin(i * 12.9) * size.x * (0.08 + 0.36 * life) + sin(t * 1.3 + i) * 14.0
+		var y := fire.y - life * fire.y * 0.95
+		var s := (5.0 + i % 4 * 2.5) * (1.0 - life * 0.5)
+		embers.draw_texture_rect(glow, Rect2(x - s, y - s, s * 2.0, s * 2.0), false, Color(1.0, 0.62, 0.25, sin(life * PI) * 0.95))
 
 func _apply_button_styles() -> void:
-	# Phase UI-3 — Texture-based Moon/Stone styles using the new 9-slice panels.
-	# ButtonStyles automatically falls back to the flat StyleBox helpers when
-	# the panel textures are missing, so this call site stays the single source
-	# of truth for which button gets which tier.
-	ButtonStyles.apply_amber_texture(btn_play)
-	ButtonStyles.apply_stone_texture(btn_character,    ButtonStyles.CHARACTER)
-	ButtonStyles.apply_stone_texture(btn_stage,        ButtonStyles.STAGE)
-	ButtonStyles.apply_stone_texture(btn_difficulty,   ButtonStyles.DIFFICULTY)
-	ButtonStyles.apply_stone_texture(btn_shop,         ButtonStyles.SHOP)
-	ButtonStyles.apply_stone_texture(btn_codex,        ButtonStyles.CODEX)
-	ButtonStyles.apply_stone_texture(btn_leaderboard,  ButtonStyles.LEADERBOARD)
-	# Corner secondaries stay quiet — flat secondary stone, not the new texture.
+	ButtonStyles.apply_amber(btn_play)
+	ButtonStyles.apply_stone(btn_character,    ButtonStyles.CHARACTER)
+	ButtonStyles.apply_stone(btn_stage,        ButtonStyles.STAGE)
+	ButtonStyles.apply_stone(btn_difficulty,   ButtonStyles.DIFFICULTY)
+	ButtonStyles.apply_stone(btn_shop,         ButtonStyles.SHOP)
+	ButtonStyles.apply_stone(btn_codex,        ButtonStyles.CODEX)
+	ButtonStyles.apply_stone(btn_leaderboard,  ButtonStyles.LEADERBOARD)
+	# Secondary actions stay quiet.
 	ButtonStyles.apply_stone_secondary(btn_language, ButtonStyles.LANGUAGE)
 	ButtonStyles.apply_stone_secondary(btn_settings, ButtonStyles.NEUTRAL)
 	ButtonStyles.apply_stone_secondary(btn_credits,  ButtonStyles.CREDITS)
 
 func _apply_button_icons() -> void:
-	# Phase UI-3: navigation icons sit left of each menu button label. The
-	# helper silently no-ops on any missing texture so we can ship the rework
-	# even if a single asset is held back.
 	_set_button_icon(btn_character,   String(NAV_ICON_PATHS["heroes"]))
 	_set_button_icon(btn_stage,       String(NAV_ICON_PATHS["stages"]))
 	_set_button_icon(btn_difficulty,  String(NAV_ICON_PATHS["difficulty"]))
@@ -185,60 +158,23 @@ func _apply_button_icons() -> void:
 	_set_button_icon(btn_codex,       String(NAV_ICON_PATHS["story"]))
 	_set_button_icon(btn_leaderboard, String(NAV_ICON_PATHS["leaderboard"]))
 	_set_button_icon(btn_settings,    ICON_SETTINGS_PATH)
-	# Gold coin icon next to the gold counter — pixel-art accent in the status
-	# strip so the gold number doesn't sit on a bare text label.
-	if ResourceLoader.exists(ICON_GOLD_PATH):
-		var coin := load(ICON_GOLD_PATH)
-		if coin is Texture2D:
-			gold_coin_icon.texture = coin
-			gold_coin_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		else:
-			gold_coin_icon.visible = false
-	else:
-		gold_coin_icon.visible = false
+	gold_coin_icon.texture = load(ICON_GOLD_PATH)
 
 func _set_button_icon(button: Button, path: String) -> void:
-	if not ResourceLoader.exists(path):
-		return
-	var tex := load(path)
-	if not (tex is Texture2D):
-		return
-	button.icon = tex
-	# Keep icon at its native pixel size so the icon+text group can be visually
-	# centered together. expand_icon=true forces the icon to fill the button
-	# height and pins it to the left edge — looks unbalanced on wide buttons.
+	button.icon = load(path)
+	# Icon and text sit together in the middle; a filling icon would stick to the
+	# left edge of a wide button.
 	button.expand_icon = false
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	# Modest cap so cropped icons (some came in slightly larger after auto-fit)
-	# stay readable next to a 32pt label.
-	button.add_theme_constant_override("icon_max_width", 44)
+	button.add_theme_constant_override("icon_max_width", 28 if button == btn_settings else 54)
 	button.add_theme_constant_override("h_separation", 12)
-	# Lift dark silhouettes (heroes hood, watchtower, skull) so they read
-	# against the dark stone texture. Mild lift only — we don't want to wash
-	# out warmer icons (gold trophy, parchment).
-	var lift := Color(1.18, 1.20, 1.25, 1.0)
-	button.add_theme_color_override("icon_normal_color", lift)
-	button.add_theme_color_override("icon_hover_color", lift)
-	button.add_theme_color_override("icon_pressed_color", lift)
-	button.add_theme_color_override("icon_focus_color", lift)
-	button.add_theme_color_override("icon_disabled_color", Color(0.7, 0.7, 0.78, 0.85))
 
 func _apply_status_card_style() -> void:
-	# 상태 카드는 메뉴 위에 떠 있어야 하므로 톤을 살짝 더 어둡게 + 모서리는 작게(6 이하).
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.078, 0.094, 0.137, 0.88)
-	sb.border_color = Color(0.38, 0.45, 0.58, 0.95)
-	sb.border_width_top = 3
-	sb.border_width_left = 2
-	sb.border_width_right = 2
-	sb.border_width_bottom = 2
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 16
-	sb.content_margin_right = 16
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 12
+	var sb := UIKit.card_style()
+	sb.set_content_margin_all(12)
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
 	status_card.add_theme_stylebox_override("panel", sb)
 
 func _refresh() -> void:
@@ -252,9 +188,6 @@ func _refresh() -> void:
 	status_label.text = Localization.tr_key("label_status") % [ch_name, st_name, df_name]
 	var df: Dictionary = Difficulty.get_data(GameData.difficulty)
 	status_label.add_theme_color_override("font_color", df["color"])
-	if character_showcase:
-		character_showcase.character_key = String(GameData.selected_character)
-		character_showcase.refresh()
 	btn_play.text = Localization.tr_key("btn_play")
 	btn_character.text = Localization.tr_key("btn_characters")
 	btn_stage.text = Localization.tr_key("btn_stages")
@@ -446,11 +379,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dialog_layer.add_child(center)
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.078, 0.094, 0.137, 0.97)
-	sb.border_color = Color(0.560, 0.660, 0.800, 0.85)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(12)
+	var sb := UIKit.card_style()
 	sb.set_content_margin_all(28)
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
