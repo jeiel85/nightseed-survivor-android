@@ -58,6 +58,7 @@ fi
 if [ "$MODE" = "tests" ] || [ "$MODE" = "all" ]; then
   run verify-save-resume "VERIFY_SAVE_RESUME: ALL OK" -s tests/verify_save_resume.gd
   run verify-ui-wiring "VERIFY_UI_WIRING: ALL OK" -s tests/verify_ui_wiring.gd
+  run verify-shop "VERIFY_SHOP: ALL OK" -s tests/verify_shop.gd
   run verify-sprite-art "VERIFY_SPRITE_ART: ALL OK" -s tests/verify_sprite_art.gd
 fi
 
