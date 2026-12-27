@@ -12,6 +12,7 @@ signal enemy_killed(xp: int, gold: int, pos: Vector2)
 # 앞쪽 스폰 링으로 재배치해 차단한다 (recycle_exempt = 보스/미니보스 제외).
 const RECYCLE_DISTANCE: float = 1050.0
 const RECYCLE_CHECK_INTERVAL: float = 1.0
+const CROWD_PER_MINUTE: float = 0.4
 
 var player: Node2D
 var _enemy_pool: Array = []
@@ -91,6 +92,10 @@ func spawn_ring(count: int) -> void:
 	for i in range(count):
 		_do_spawn(_enemy_pool[randi() % _enemy_pool.size()], phase + TAU * float(i) / float(count))
 
+## The last minutes are a horde: numbers grow with time on top of the waves.
+func crowd() -> float:
+	return 1.0 + maxf(GameData.run_elapsed / 60.0 - 1.5, 0.0) * CROWD_PER_MINUTE
+
 func _on_timer_timeout() -> void:
 	if _enemy_pool.is_empty() or not is_instance_valid(player):
 		return
@@ -98,7 +103,7 @@ func _on_timer_timeout() -> void:
 	if current >= max_enemies:
 		return
 	var available := max_enemies - current
-	var count := mini(_spawn_count, available)
+	var count := mini(roundi(_spawn_count * crowd()), available)
 	for _i in range(count):
 		var scene: PackedScene = _enemy_pool[randi() % _enemy_pool.size()]
 		_do_spawn(scene)

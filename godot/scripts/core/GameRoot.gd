@@ -93,10 +93,11 @@ func _ready() -> void:
 	add_child(BattleFx.new())
 	chest_ui = ChestUI.new()
 	add_child(chest_ui)
-	# Last, so its button sees a touch before the joystick does.
 	moon_burst = MoonBurst.new()
 	moon_burst.player = player
-	add_child(moon_burst)
+	player.add_child(moon_burst)
+	hud.place_gauge(moon_burst.gauge)
+	hud.pause_pressed.connect(_toggle_pause_menu)
 	_apply_stage_background()
 	enemy_spawner.setup(player)
 	wave_manager.setup(enemy_spawner, GameData.selected_stage)

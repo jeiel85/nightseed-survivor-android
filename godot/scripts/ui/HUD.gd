@@ -36,6 +36,7 @@ func _ready() -> void:
 	_init_hp_bar_style()
 	_init_xp_bar_style()
 	_init_shade()
+	_add_pause_button()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 
@@ -108,6 +109,32 @@ func _add_slot(data: Dictionary, level: String, evolved: bool) -> void:
 	l.add_theme_color_override("font_outline_color", UIKit.OUTLINE_NAVY)
 	l.add_theme_constant_override("outline_size", 6)
 	slot.add_child(l)
+
+signal pause_pressed
+
+func _add_pause_button() -> void:
+	var b := Button.new()
+	b.name = "BtnPause"
+	b.focus_mode = Control.FOCUS_NONE
+	ButtonStyles.apply_stone_secondary(b, ButtonStyles.STONE_BORDER)
+	$TopBar.add_child(b)
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -90.0
+	b.offset_top = 214.0
+	b.offset_right = -22.0
+	b.offset_bottom = 282.0
+	b.draw.connect(func() -> void:
+		for x in [23.0, 38.0]:
+			b.draw_rect(Rect2(x, 21, 8, 26), UIKit.TEXT_PRIMARY))
+	b.pressed.connect(func() -> void: pause_pressed.emit())
+
+func place_gauge(gauge: Control) -> void:
+	$TopBar.add_child(gauge)
+	gauge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	gauge.offset_left = -94.0
+	gauge.offset_top = 126.0
+	gauge.offset_right = -18.0
+	gauge.offset_bottom = 202.0
 
 var _banner_tween: Tween
 

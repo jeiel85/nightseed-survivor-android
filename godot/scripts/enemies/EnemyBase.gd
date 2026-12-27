@@ -41,10 +41,10 @@ func _ready() -> void:
 	# 2026-06 난이도 리워크: 무기 복리 성장이 적 성장을 추월해 후반이
 	# 자동사냥 수준으로 무력화되던 것을 계수 상향으로 보정.
 	# HP rises faster than linear: evolved weapons do too.
-	# At 3 min: ~2.56x HP, 1.24x speed, 1.60x damage, 1.42x XP reward.
-	# At 5 min: ~4.20x HP, 1.40x speed, 2.00x damage, 1.70x XP reward.
+	# At 3 min: ~2.29x HP, 1.24x speed, 1.60x damage, 1.42x XP reward.
+	# At 5 min: ~3.45x HP, 1.40x speed, 2.00x damage, 1.70x XP reward.
 	var minutes: float = max(GameData.run_elapsed, 0.0) / 60.0
-	var hp_t: float = 1.0 + minutes * 0.34 + minutes * minutes * 0.06
+	var hp_t: float = 1.0 + minutes * 0.34 + minutes * minutes * 0.03
 	var spd_t: float = 1.0 + minutes * 0.08
 	var dmg_t: float = 1.0 + minutes * 0.20
 	var xp_t: float = 1.0 + minutes * 0.14
@@ -61,6 +61,8 @@ func _update_visual() -> void:
 	if not is_instance_valid(visual_sprite):
 		return
 	var width: float = 16.0 * body_size / 7.0 * ART_SCALE
+	# Wide, flat figures (bats) would look tiny if only their width counted.
+	width *= clampf(sqrt(float(visual_sprite.texture.get_width()) / visual_sprite.texture.get_height()), 1.0, 1.4)
 	_sprite_scale = SpriteArt.scale_for(visual_sprite.texture, width)
 	visual_sprite.scale = Vector2(_sprite_scale, _sprite_scale)
 	# Feet stay near the bottom of the body circle, so tall figures rise above it.

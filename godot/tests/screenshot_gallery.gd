@@ -64,6 +64,8 @@ func _battle(stage: String, index: int, full: bool) -> void:
 	if not full:
 		return
 	gr.moon_burst.charge = 999
+	await create_timer(0.1).timeout
+	await _shot("19_moon_ready")
 	gr.moon_burst.fire()
 	await create_timer(0.12).timeout
 	await _shot("20_ultimate")

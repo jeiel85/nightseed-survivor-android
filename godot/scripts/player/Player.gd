@@ -247,4 +247,4 @@ func add_kill() -> void:
 func get_xp_needed() -> int:
 	# Levels come fast while the build takes shape, then slow down so that the
 	# last minutes are about the fight and not about cards.
-	return 5 + current_level * 4 + int(0.4 * pow(maxi(current_level - 6, 0), 2.0))
+	return 5 + current_level * 4 + int(0.6 * pow(maxi(current_level - 6, 0), 2.0))
