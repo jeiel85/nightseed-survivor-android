@@ -32,7 +32,7 @@ GitHub Pages는 브랜딩 페이지와 웹 빌드를 함께 배포합니다. 실
 - 모바일 세로 화면, 터치 조이스틱, PC WASD/방향키 지원
 - Android, Windows, Linux, Web 빌드용 GitHub Actions 파이프라인
 
-최근 작업은 메인 메뉴 픽셀아트 리워크, 한국어 게임명 정리, LevelUp 카드 픽셀아트 패널, Galmuri 11 픽셀 폰트, 다국어 레이아웃 안전화입니다. 자세한 이력은 [CHANGELOG.md](CHANGELOG.md)와 [HISTORY.md](HISTORY.md)를 참고하세요.
+최근 작업은 그림·전투·화면 전면 개편(2026-12)입니다. 내용은 [CHANGELOG.md](CHANGELOG.md)를 봅니다.
 
 ## 게임 구성
 
@@ -173,7 +173,7 @@ play_store/                # 스토어 등록정보와 릴리즈 노트
 ## 라이선스 / 자산
 
 - 엔진: [Godot Engine 4.7.2](https://godotengine.org/) (MIT)
-- 스프라이트: Codex(OpenAI) 이미지 생성으로 제작한 픽셀아트 (2026-11). 투사체 fallback 1장만 [Kenney Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) (CC0 1.0)
+- 그림: Codex(OpenAI) 이미지 생성으로 제작 (2026-12, 프롬프트는 `docs/prompts/survivor_v2/`)
 - 폰트: [Galmuri](https://github.com/quiple/galmuri) (OFL), [Pretendard](https://github.com/orioncactus/pretendard) (OFL)
 - Play Games Services 플러그인: [godot-sdk-integrations/godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services) (MIT)
 - AdMob 플러그인: [poing-studios/godot-admob-plugin](https://github.com/poing-studios/godot-admob-plugin)

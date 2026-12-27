@@ -61,8 +61,8 @@ if [ "$MODE" = "tests" ] || [ "$MODE" = "all" ]; then
   # A whole battle with no input, played to its end at 8x: level-ups, enemy
   # deaths, boss, result. Only the absence of runtime errors is judged here.
   run sim-afk "SIM_AFK_RESULT" -s tests/sim_afk_run.gd -- normal 8 afk
-  # The same battle with a fleeing bot that uses the ultimate, chests and drops.
-  run sim-kite "SIM_AFK_RESULT" -s tests/sim_afk_run.gd -- normal 8 kite
+  # The same battle with a bot that plays: gems, evolutions, ultimate, chests, drops.
+  run sim-play "SIM_AFK_RESULT" -s tests/sim_afk_run.gd -- normal 6 play
 fi
 
 if [ "$status" -ne 0 ]; then

@@ -44,7 +44,7 @@ func _check_enemy(n: String) -> void:
 	if sprite == null or sprite.texture == null:
 		_failures.append("%s: no sprite texture" % n)
 	else:
-		_check_size(n, sprite.texture, 16.0 * float(enemy.get("body_size")) / 7.0 * EnemyBase.ART_SCALE)
+		_check_size(n, sprite.texture, 16.0 * float(enemy.get("body_size")) / 7.0 * float(load("res://scripts/enemies/EnemyBase.gd").get_script_constant_map()["ART_SCALE"]))
 	enemy.free()
 
 func _check_size(label: String, tex: Texture2D, shown: float) -> void:

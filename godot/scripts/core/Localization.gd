@@ -266,7 +266,7 @@ const STRINGS: Dictionary = {
 	# --- Credits (v0.38.0) ---
 	"credits_title":          {"en": "NIGHTSEED SURVIVOR", "ko": "잔불의 밤"},
 	"credits_art_header":     {"en": "★ ART", "ko": "★ 그림"},
-	"credits_art_body":       {"en": "Pixel art: made with OpenAI Codex image generation.\nOrb projectile sprite: Kenney — Tiny Dungeon (CC0 1.0).", "ko": "픽셀 아트: OpenAI Codex 이미지 생성으로 제작\n구체 투사체 스프라이트: Kenney Tiny Dungeon (CC0 1.0)"},
+	"credits_art_body":       {"en": "Art: made with OpenAI Codex image generation.", "ko": "그림: OpenAI Codex 이미지 생성으로 제작"},
 	"credits_font_header":    {"en": "★ FONT", "ko": "★ 글꼴"},
 	"credits_font_body":      {"en": "Pretendard, Galmuri 11 — SIL Open Font License 1.1", "ko": "Pretendard, Galmuri 11 — SIL Open Font License 1.1"},
 	"credits_engine_header":  {"en": "★ ENGINE", "ko": "★ 엔진"},
