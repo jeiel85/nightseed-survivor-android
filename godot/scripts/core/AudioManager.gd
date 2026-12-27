@@ -19,6 +19,9 @@ var _players: Array = []
 var _next_idx: int = 0
 var _last_played: Dictionary = {}
 var _chain: int = 0
+# Nobody listens to a headless run, and the engine reports whatever is still
+# playing at shutdown as a leaked resource, which would hide a real one.
+var _silent: bool = DisplayServer.get_name() == "headless"
 
 var bgm_streams: Dictionary = {}
 var _bgm_player: AudioStreamPlayer
@@ -53,14 +56,6 @@ func _ready() -> void:
 	# _ready()된다 (autoload 등록 순서). 안전하게 _apply_user_volumes_from_data()로
 	# 한 번 동기화하여 첫 메뉴 BGM이 사용자 설정 볼륨으로 재생되도록 한다.
 	_apply_user_volumes_from_data()
-
-# A stream still playing when the engine shuts down is reported as leaked.
-func _exit_tree() -> void:
-	for p in _players + [_bgm_player]:
-		p.stop()
-		p.stream = null
-	sounds.clear()
-	bgm_streams.clear()
 
 func _apply_user_volumes_from_data() -> void:
 	if GameData == null:
@@ -100,6 +95,8 @@ func play(snd: String, volume_db: float = 0.0) -> void:
 		_chain = _chain + 1 if now - int(_last_played.get(snd, -1000)) < CHAIN_MSEC else 0
 		pitch = pow(2.0, CHAIN_STEPS[mini(_chain, CHAIN_STEPS.size() - 1)] / 12.0)
 	_last_played[snd] = now
+	if _silent:
+		return
 	var p: AudioStreamPlayer = _get_player()
 	if p == null:
 		return
@@ -129,6 +126,8 @@ func play_bgm(name: String, volume_db: float = -10.0, fade_sec: float = 0.6) -> 
 	_bgm_tween.tween_property(_bgm_player, "volume_db", final_db, fade_sec * 0.7)
 
 func _swap_bgm(name: String, target_volume: float) -> void:
+	if _silent:
+		return
 	_bgm_player.stop()
 	_bgm_player.stream = bgm_streams[name]
 	_bgm_player.volume_db = -40.0
