@@ -247,10 +247,11 @@ jobs:
           cp branding/assets/pages.png build/gh-pages-root/assets/pages.png
           cp play_store/feature_graphic_1024x500.png build/gh-pages-root/assets/feature_graphic.png
           cp play_store/screenshot_1_menu.png build/gh-pages-root/assets/screenshot_1.png
-          cp play_store/screenshot_2_gameplay.png build/gh-pages-root/assets/screenshot_2.png
-          cp play_store/screenshot_3_levelup.png build/gh-pages-root/assets/screenshot_3.png
-          cp play_store/screenshot_4_boss.png build/gh-pages-root/assets/screenshot_4.png
-          cp play_store/screenshot_5_victory.png build/gh-pages-root/assets/screenshot_5.png
+          cp play_store/screenshot_2_ultimate.png build/gh-pages-root/assets/screenshot_2.png
+          cp play_store/screenshot_3_cursed_tomb.png build/gh-pages-root/assets/screenshot_3.png
+          cp play_store/screenshot_4_levelup.png build/gh-pages-root/assets/screenshot_4.png
+          cp play_store/screenshot_5_chest.png build/gh-pages-root/assets/screenshot_5.png
+          cp play_store/screenshot_6_twilight.png build/gh-pages-root/assets/screenshot_6.png
 
           ls -la build/gh-pages-root/
           ls -la build/gh-pages-root/live/

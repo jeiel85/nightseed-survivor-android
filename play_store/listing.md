@@ -169,7 +169,7 @@ Source: github.com/jeiel85/nightseed-survivor-android
 |---|---|---|---|
 | App icon (high-res) | 512×512 PNG | `icon_512.png` | ✅ |
 | Feature graphic | 1024×500 PNG/JPEG | `feature_graphic_1024x500.png` | ✅ |
-| Phone screenshots ×5 | 1080×1920 (9:16 portrait) | `screenshot_1..5_*.png` | ✅ |
+| Phone screenshots ×6 | 1080×1920 (9:16 portrait) | `screenshot_1..6_*.png` | ✅ |
 | Privacy policy URL | hosted URL | `https://jeiel85.github.io/nightseed-survivor-android/privacy.html` | ✅ (콘솔에 등록된 주소가 옛 주소인지 확인) |
 | App bundle (AAB) | signed release .aab | GitHub Release의 `nightseed-survivor-release.aab` | 태그마다 CI가 생성 |
 | Promo video | YouTube URL | — | optional |
@@ -260,7 +260,7 @@ When filling out the IARC questionnaire in Play Console:
 - [ ] App name + short/full description (copy from sections above)
 - [ ] App icon → `play_store/icon_512.png`
 - [ ] Feature graphic → `play_store/feature_graphic_1024x500.png`
-- [ ] Phone screenshots → `play_store/screenshot_1..5_*.png`
+- [ ] Phone screenshots → `play_store/screenshot_1..6_*.png`
 - [ ] Privacy policy → `https://jeiel85.github.io/nightseed-survivor-android/privacy.html`
 - [ ] App category: Action
 - [ ] Tags: Survival, Roguelite, Casual

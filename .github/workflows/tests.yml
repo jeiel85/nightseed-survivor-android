@@ -70,8 +70,8 @@ jobs:
         run: |
           mkdir -p headless-logs
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0
-          timeout 420 xvfb-run -a -s "-screen 0 720x1280x24" ~/godot-bin/godot --path godot \
-            --rendering-driver opengl3 --audio-driver Dummy --resolution 540x960 -s tests/screenshot_gallery.gd 2>&1 | tee headless-logs/screenshots.log
+          timeout 900 xvfb-run -a -s "-screen 0 1080x1920x24" ~/godot-bin/godot --path godot \
+            --rendering-driver opengl3 --audio-driver Dummy --resolution 1080x1920 -s tests/screenshot_gallery.gd 2>&1 | tee headless-logs/screenshots.log
           grep -q "GALLERY: DONE" headless-logs/screenshots.log
 
       - name: Upload screens
