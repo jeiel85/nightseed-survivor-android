@@ -84,6 +84,7 @@ func _run() -> void:
 	_test_localization()
 	await _test_run_round_trip()
 	await _test_run_rules()
+	await _test_battle_rewards()
 	await _test_result_banking()
 	await _test_menu_discard()
 	await _test_credits()
@@ -500,6 +501,9 @@ func _test_run_round_trip() -> void:
 	var gr: Node = await _goto(GAME_SCENE)
 	_check(gr != null and gr.get("player") != null, "GameRoot loads")
 	_build_run(gr)
+	gr.level_up_ui.rerolls_left = 1
+	gr._chests_opened = 2
+	gr.moon_burst.restore(17, 3)
 	var expected_weapons: Dictionary = _weapon_snapshot(gr.player.weapon_manager)
 	var expected_passives: Dictionary = (gr.player.weapon_manager.passives as Dictionary).duplicate()
 	var expected_speed: float = gr.player.move_speed
@@ -555,6 +559,10 @@ func _test_run_round_trip() -> void:
 	_eq(gr._revive_used, true, "revive flag restored")
 	_eq(gr._run_evolved, true, "evolved flag restored")
 	_eq(gr._unbanked_gold(), 68, "only the unbanked part is still owed")
+	_eq(gr.level_up_ui.rerolls_left, 1, "rerolls left restored")
+	_eq(gr._chests_opened, 2, "opened chests restored")
+	_eq(gr.moon_burst.charge, 17, "moon charge restored")
+	_eq(gr.moon_burst.uses, 3, "moon uses restored")
 
 	# --- resume #2: two level-ups were waiting when the run was saved ---
 	gr.level_up_ui.show_for_player(gr.player)
@@ -812,3 +820,45 @@ func _test_credits() -> void:
 	_check(all_text.find("%d.%d" % [int(engine["major"]), int(engine["minor"])]) >= 0, "credits name the running engine version")
 	_check(String(credits.PRIVACY_URL).begins_with("https://"), "privacy policy link is https")
 	_check((credits.btn_privacy as Button).text != "", "privacy button has a label")
+
+# --- chests, evolutions and the moon burst ---
+
+func _test_battle_rewards() -> void:
+	_section = "battle rewards"
+	_reset_meta()
+	rp.clear()
+	var gr: Node = await _goto(GAME_SCENE)
+	var wm = gr.player.weapon_manager
+	for weapon_name in ["Fire Wisp", "Thorn Ring", "Star Needle"]:
+		gr._on_upgrade_chosen("new:" + weapon_name)
+	# An evolution that is due comes out of the chest first.
+	for _i in range(4):
+		gr._on_upgrade_chosen("up:Fire Wisp")
+	for _i in range(3):
+		gr._on_upgrade_chosen("passive:power_core")
+	_eq(gr._pick_chest_upgrade(), "evolve:Fire Wisp", "a due evolution is what the chest gives")
+	for weapon_name in ["Fire Wisp", "Thorn Ring", "Star Needle"]:
+		gr._on_upgrade_chosen("evolve:" + weapon_name)
+		_check(_weapon(wm, weapon_name).evolved, "%s evolves" % weapon_name)
+		_check(gr._describe_upgrade("evolve:" + weapon_name)["title"] != "", "%s has an evolved name" % weapon_name)
+	_check(not String(gr._pick_chest_upgrade()).contains("Fire Wisp"), "an evolved weapon is not offered again")
+
+	var gold_before: int = gr.player.session_gold
+	gr._open_chest()
+	_check(gr.chest_ui.visible and paused, "the chest pauses the battle")
+	_eq(gr.chest_ui._rewards.size(), 4, "the first chest holds three upgrades and gold")
+	_check(gr.player.session_gold > gold_before, "chest gold is added at once")
+	gr.chest_ui._close()
+	_check(not paused, "closing the chest resumes the battle")
+
+	var burst = gr.moon_burst
+	burst.restore(0, 0)
+	for _i in range(burst.cost() + 5):
+		burst.add_kill()
+	_check(burst.is_ready(), "kills fill the moon")
+	_eq(burst.charge, burst.cost(), "a full moon does not overfill")
+	var first_cost: int = burst.cost()
+	burst.fire()
+	_eq(burst.charge, 0, "the burst empties the moon")
+	_check(burst.cost() > first_cost, "the next burst costs more")
+	rp.clear()

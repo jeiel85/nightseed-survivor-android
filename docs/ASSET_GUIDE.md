@@ -19,7 +19,7 @@
 
 - 출처: `ui/story/*`와 `ui/panel/banner_stage_clear.png`를 뺀 전부가 Codex(OpenAI) 이미지 생성이다. 프롬프트 원문은 [prompts/survivor_v2/](prompts/survivor_v2/)에 있다.
 - 폰트: 본문은 Pretendard, 없는 글자만 Galmuri 11 (`assets/fonts/ui_font.tres`). 둘 다 SIL OFL.
-- 소리: 절차 합성 (`SoundFx.gd`), 외부 음원 없음.
+- 소리: `scripts/synthesize_audio.py`로 합성한 `assets/audio/*.ogg` 17개, 외부 음원 없음.
 
 ## 2. 크기와 불러오기
 

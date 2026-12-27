@@ -178,4 +178,4 @@ play_store/                # 스토어 등록정보와 릴리즈 노트
 - Play Games Services 플러그인: [godot-sdk-integrations/godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services) (MIT)
 - AdMob 플러그인: [poing-studios/godot-admob-plugin](https://github.com/poing-studios/godot-admob-plugin)
 - Web COI 서비스 워커: [gzuidhof/coi-serviceworker](https://github.com/gzuidhof/coi-serviceworker) (MIT)
-- 오디오는 외부 음원 없이 GDScript 절차 생성 사운드를 사용합니다.
+- 오디오는 외부 음원 없이 `scripts/synthesize_audio.py`로 합성했습니다.

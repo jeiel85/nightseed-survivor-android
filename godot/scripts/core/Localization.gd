@@ -274,7 +274,7 @@ const STRINGS: Dictionary = {
 	"credits_libs_header":    {"en": "★ OPEN SOURCE", "ko": "★ 오픈소스"},
 	"credits_libs_body":      {"en": "Godot AdMob Plugin (Poing Studios) — MIT\nGodot Play Game Services 3.1.0 (Jacob Ibáñez Sánchez) — MIT\ncoi-serviceworker (gzuidhof) — MIT, web build only", "ko": "Godot AdMob Plugin (Poing Studios) — MIT\nGodot Play Game Services 3.1.0 (Jacob Ibáñez Sánchez) — MIT\ncoi-serviceworker (gzuidhof) — MIT, 웹 빌드 전용"},
 	"credits_audio_header":   {"en": "★ AUDIO", "ko": "★ 소리"},
-	"credits_audio_body":     {"en": "All sound effects and music are synthesized at runtime. No external audio assets.", "ko": "효과음과 음악은 모두 실행 중에 합성합니다. 외부 오디오 자산은 없습니다."},
+	"credits_audio_body":     {"en": "All sound effects and music are synthesized for this game. No external recordings.", "ko": "효과음과 음악은 모두 이 게임을 위해 합성했습니다. 외부 음원은 없습니다."},
 	"credits_game_header":    {"en": "★ GAME", "ko": "★ 게임"},
 	"credits_game_body":      {"en": "Code & design: jeiel85\nSource: github.com/jeiel85/nightseed-survivor-android", "ko": "코드·디자인: jeiel85\n소스: github.com/jeiel85/nightseed-survivor-android"},
 	"credits_privacy_header": {"en": "★ PRIVACY", "ko": "★ 개인정보"},

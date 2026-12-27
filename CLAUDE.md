@@ -96,4 +96,4 @@
 - 폰트: Pretendard(본문) + Galmuri 11(없는 글자 대체), 둘 다 SIL OFL
 - PGS 플러그인: godot-sdk-integrations/godot-play-game-services v3.1.0 (MIT)
 - COI service worker: gzuidhof/coi-serviceworker (MIT)
-- 사운드/음악: 절차 합성 (자산 0)
+- 사운드/음악: `scripts/synthesize_audio.py`로 합성한 OGG (외부 음원 없음)
