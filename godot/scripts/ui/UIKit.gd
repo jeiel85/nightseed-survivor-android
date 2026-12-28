@@ -40,6 +40,13 @@ static func marked_style(mark: Color) -> StyleBoxFlat:
 	sb.content_margin_left = 26
 	return sb
 
+## Outline around whatever the keyboard is on. Godot leaves it out after a tap.
+static func focus_style() -> StyleBoxFlat:
+	var sb := flat(INK)
+	sb.draw_center = false
+	sb.set_border_width_all(3)
+	return sb
+
 static func label(text: String, size: int, color: Color = INK, title: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text

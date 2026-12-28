@@ -45,6 +45,7 @@ func _ready() -> void:
 		_scroll = ScrollContainer.new()
 		_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+		_scroll.follow_focus = true
 		_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_column.add_child(_scroll)
 		_scroll.add_child(body)
@@ -107,10 +108,24 @@ func _gap(height: float) -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(c)
 
+# Empties the page to be filled again. Someone on a keyboard stays at the same
+# place in the new list.
 func _clear_body() -> void:
+	var held := get_viewport().gui_get_focus_owner()
+	if held != null and held.has_focus(true) and body.is_ancestor_of(held):
+		_focus_at.call_deferred(_focusable().find(held))
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
+
+func _focusable() -> Array:
+	return body.find_children("*", "Control", true, false).filter(
+		func(c: Control) -> bool: return c.focus_mode == Control.FOCUS_ALL)
+
+func _focus_at(index: int) -> void:
+	var all := _focusable()
+	if not all.is_empty():
+		(all[clampi(index, 0, all.size() - 1)] as Control).grab_focus()
 
 func _on_back_pressed() -> void:
 	Transition.change_scene("res://scenes/ui/MainMenu.tscn")

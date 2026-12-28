@@ -52,6 +52,39 @@ const TEXTURES := [
 ]
 
 func _initialize() -> void:
+	_run()
+
+func _press(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.pressed = down
+		root.push_input(event)
+	await process_frame
+	await process_frame
+
+# On a PC the stage has to be reachable with Tab and Enter alone.
+func _keyboard(failures: Array) -> void:
+	await process_frame
+	var data: Node = root.get_node("/root/GameData")
+	data.save_path = "user://verify_ui_wiring.json"
+	data.unlocked_stages = ["forest", "frozen_wastes"]
+	data.selected_stage = "forest"
+	var page: Control = load("res://scenes/ui/StageSelect.tscn").instantiate()
+	root.add_child(page)
+	await process_frame
+	await _press(KEY_TAB)
+	await _press(KEY_TAB)
+	await _press(KEY_ENTER)
+	if data.selected_stage != "frozen_wastes":
+		failures.append("KEYBOARD: Tab, Tab, Enter chose %s" % data.selected_stage)
+	var held := root.gui_get_focus_owner()
+	if held == null or String(held.name) != "frozen_wastes":
+		failures.append("KEYBOARD: the focus was lost after choosing (%s)" % held)
+	page.free()
+	DirAccess.remove_absolute(data.save_path)
+
+func _run() -> void:
 	var failures: Array = []
 	for scene_path in CHECKS:
 		var packed = load(scene_path)
@@ -67,6 +100,7 @@ func _initialize() -> void:
 		var tex = load(tex_path)
 		if tex == null or not (tex is Texture2D):
 			failures.append("TEXTURE FAIL: %s" % tex_path)
+	await _keyboard(failures)
 	if failures.is_empty():
 		print("VERIFY_UI_WIRING: ALL OK")
 	else:

@@ -87,8 +87,9 @@ func _vibration() -> void:
 	check.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	check.add_theme_icon_override("checked", UIKit.knob_texture(88, 48, true))
 	check.add_theme_icon_override("unchecked", UIKit.knob_texture(88, 48, false))
-	for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		check.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	check.add_theme_stylebox_override("focus", UIKit.focus_style())
 	check.toggled.connect(func(on: bool) -> void:
 		GameData.vibration_enabled = on
 		GameData.save_data()

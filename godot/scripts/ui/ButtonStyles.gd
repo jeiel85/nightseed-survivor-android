@@ -21,7 +21,7 @@ static func _boxes(button: Button, normal: StyleBox, hover: StyleBox, pressed: S
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.add_theme_stylebox_override("disabled", disabled)
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("focus", UIKit.focus_style())
 
 static func _ink(button: Button, color: Color) -> void:
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:

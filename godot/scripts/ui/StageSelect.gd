@@ -35,7 +35,6 @@ func _strip(stage: Dictionary) -> Button:
 	strip.name = id
 	strip.custom_minimum_size = Vector2(0, 188)
 	strip.clip_contents = true
-	strip.focus_mode = Control.FOCUS_NONE
 	# A drag that starts on a strip still scrolls the list.
 	strip.mouse_filter = Control.MOUSE_FILTER_PASS
 	ButtonStyles.plain(strip)
