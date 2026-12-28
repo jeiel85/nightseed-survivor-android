@@ -136,24 +136,19 @@ func _feature_graphic() -> void:
 	board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	await process_frame
 	var view := board.get_viewport_rect().size
-	var night := ColorRect.new()
-	night.color = Color(0.027, 0.027, 0.039)
-	night.size = view
-	board.add_child(night)
 	var camp := TitleCamp.new()
-	camp.size = Vector2(view.x * 0.56, view.y)
-	camp.position = Vector2(view.x * 0.44, 0)
+	camp.size = Vector2(view.x * 1.48, view.y)
 	board.add_child(camp)
 	camp.dress("vagrant", "forest")
-	camp.place(Vector2(camp.size.x * 0.58, view.y * 0.74), view.y / 560.0)
+	camp.place(Vector2(camp.size.x * 0.5 + view.y * 0.1, view.y * 0.74), view.y / 580.0)
 	var title := Label.new()
 	title.text = "잔불의\n밤"
 	title.add_theme_font_override("font", load("res://assets/fonts/title_font.tres"))
-	title.add_theme_font_size_override("font_size", int(view.y * 0.36))
+	title.add_theme_font_size_override("font_size", int(view.y * 0.29))
 	title.add_theme_constant_override("line_spacing", int(view.y * -0.04))
 	title.add_theme_color_override("font_color", Color(0.925, 0.886, 0.816))
 	board.add_child(title)
-	title.position = Vector2(view.x * 0.06, view.y * 0.08)
+	title.position = Vector2(view.x * 0.055, view.y * 0.15)
 	await create_timer(1.2).timeout
 	await _shot("29_feature_graphic")
 	board.queue_free()
