@@ -14,7 +14,6 @@ const DEFAULT_LANG: String = "en"
 
 const STRINGS: Dictionary = {
 	# --- Main menu ---
-	"app_title":           {"en": "NIGHTSEED\nSURVIVOR", "ko": "잔불의\n밤"},
 	"app_title":           {"en": "Nightseed\nSurvivor", "ko": "잔불의 밤"},
 	"menu_slot_hero":      {"en": "Hero", "ko": "캐릭터"},
 	"menu_slot_stage":     {"en": "Stage", "ko": "스테이지"},
