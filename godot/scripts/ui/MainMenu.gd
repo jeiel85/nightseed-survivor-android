@@ -3,15 +3,6 @@ extends Control
 ## Title screen. The picture is TitleCamp; everything to press sits below it as
 ## plain type on the dark, with one solid button for the main action.
 
-const TITLE_FONT := preload("res://assets/fonts/title_font.tres")
-
-const INK := Color(0.925, 0.886, 0.816)
-const INK_QUIET := Color(0.925, 0.886, 0.816, 0.58)
-const EMBER := Color(0.86, 0.41, 0.16)
-const CHAR := Color(0.09, 0.045, 0.025)
-const NIGHT := Color(0.027, 0.027, 0.039)
-const MARGIN := 44.0
-const MAX_WIDTH := 712.0
 
 @onready var camp: TitleCamp = $Camp
 @onready var shade: TextureRect = $Shade
@@ -81,20 +72,20 @@ func _notification(what: int) -> void:
 # --- Look ---
 
 func _apply_look() -> void:
-	title.add_theme_color_override("font_color", INK)
-	gold_label.add_theme_color_override("font_color", INK)
-	_solid(_resume_btn)
-	_resume_label.add_theme_color_override("font_color", Color(CHAR, 0.82))
+	title.add_theme_color_override("font_color", UIKit.INK)
+	gold_label.add_theme_color_override("font_color", UIKit.INK)
+	ButtonStyles.solid(_resume_btn)
+	_resume_label.add_theme_color_override("font_color", Color(UIKit.CHAR, 0.82))
 	for slot: Button in [btn_character, btn_stage, btn_difficulty]:
-		_plain(slot)
-		slot.get_node("Caption").add_theme_color_override("font_color", INK_QUIET)
-		slot.get_node("Value").add_theme_color_override("font_color", INK)
+		ButtonStyles.plain(slot)
+		slot.get_node("Caption").add_theme_color_override("font_color", UIKit.INK_QUIET)
+		slot.get_node("Value").add_theme_color_override("font_color", UIKit.INK)
 	for link: Button in [btn_shop, btn_story, btn_leaderboard, btn_settings]:
-		_plain(link)
+		ButtonStyles.plain(link)
 	btn_shop.draw.connect(_draw_upgrade_mark)
 	var fade := Gradient.new()
-	fade.set_color(0, Color(NIGHT, 0.0))
-	fade.set_color(1, NIGHT)
+	fade.set_color(0, Color(UIKit.NIGHT, 0.0))
+	fade.set_color(1, UIKit.NIGHT)
 	var tex := GradientTexture2D.new()
 	tex.gradient = fade
 	tex.width = 4
@@ -102,40 +93,15 @@ func _apply_look() -> void:
 	tex.fill_to = Vector2(0, 1)
 	shade.texture = tex
 
-static func _flat(color: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = color
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 28
-	sb.content_margin_right = 28
-	return sb
-
-# The one filled button on the screen.
-static func _solid(button: Button) -> void:
-	button.add_theme_stylebox_override("normal", _flat(EMBER))
-	button.add_theme_stylebox_override("hover", _flat(EMBER.lightened(0.06)))
-	button.add_theme_stylebox_override("pressed", _flat(EMBER.darkened(0.22)))
-	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(state, CHAR)
-
-# Type on the dark; the press shows as a faint plate.
-static func _plain(button: Button) -> void:
-	for state in ["normal", "hover", "focus"]:
-		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	button.add_theme_stylebox_override("pressed", _flat(Color(INK, 0.10)))
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(state, INK)
-
 func _draw_upgrade_mark() -> void:
 	if not _can_upgrade:
 		return
 	var font := btn_shop.get_theme_font("font")
 	var width := font.get_string_size(btn_shop.text, HORIZONTAL_ALIGNMENT_LEFT, -1, btn_shop.get_theme_font_size("font_size")).x
-	btn_shop.draw_circle(Vector2(btn_shop.size.x * 0.5 + width * 0.5 + 11.0, btn_shop.size.y * 0.5 - 13.0), 5.0, EMBER)
+	btn_shop.draw_circle(Vector2(btn_shop.size.x * 0.5 + width * 0.5 + 11.0, btn_shop.size.y * 0.5 - 13.0), 5.0, UIKit.EMBER)
 
 func _layout() -> void:
-	var side := maxf(MARGIN, (size.x - MAX_WIDTH) * 0.5)
+	var side := maxf(MenuPage.MARGIN, (size.x - MenuPage.MAX_WIDTH) * 0.5)
 	var width := size.x - side * 2.0
 	var bottom_height := bottom.get_combined_minimum_size().y
 	bottom.offset_left = side
@@ -143,13 +109,13 @@ func _layout() -> void:
 	bottom.offset_bottom = -20.0
 	bottom.offset_top = -20.0 - bottom_height
 	var floor_y := size.y - 20.0 - bottom_height
-	var top := _top_inset()
+	var top := MenuPage.top_inset(size.y)
 	gold_label.position = Vector2(side, top + 26.0)
 	gold_label.size = Vector2(width, 36.0)
 	# As large as the longest line allows.
 	var line_width := 0.0
 	for line in title.text.split("\n"):
-		line_width = maxf(line_width, TITLE_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x)
+		line_width = maxf(line_width, UIKit.TITLE_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x)
 	var font_size := mini(164, int(100.0 * width / maxf(line_width, 1.0)))
 	title.add_theme_font_size_override("font_size", font_size)
 	title.position = Vector2(side - 4.0, top + 72.0)
@@ -164,19 +130,11 @@ func _layout() -> void:
 	if ground == null:
 		ground = ColorRect.new()
 		ground.name = "Ground"
-		ground.color = NIGHT
+		ground.color = UIKit.NIGHT
 		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		shade.add_child(ground)
 	ground.position = Vector2(0, 134.0)
 	ground.size = Vector2(size.x, bottom_height + 20.0)
-
-# Room for a notch or a punch-hole camera, in this screen's units.
-func _top_inset() -> float:
-	var win := DisplayServer.window_get_size()
-	if win.y <= 0:
-		return 0.0
-	var inset := clampf(float(DisplayServer.get_display_safe_area().position.y), 0.0, win.y * 0.12)
-	return inset * size.y / win.y if OS.has_feature("mobile") else 0.0
 
 func _refresh() -> void:
 	title.text = Localization.tr_key("app_title")
@@ -216,9 +174,9 @@ func _refresh_resume_cta() -> void:
 	btn_play.text = Localization.tr_key("btn_start_new_run" if saved else "btn_play")
 	btn_play.add_theme_font_size_override("font_size", 30 if saved else 54)
 	if saved:
-		_plain(btn_play)
+		ButtonStyles.plain(btn_play)
 	else:
-		_solid(btn_play)
+		ButtonStyles.solid(btn_play)
 		return
 	_resume_btn.text = Localization.tr_key("btn_resume_run")
 	var seconds := int(summary.get("elapsed", 0))
@@ -332,7 +290,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dialog_layer.add_child(center)
 	var panel := PanelContainer.new()
-	var sb := _flat(Color(0.082, 0.075, 0.078))
+	var sb := UIKit.flat(Color(0.082, 0.075, 0.078))
 	sb.set_content_margin_all(32)
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
@@ -342,9 +300,9 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	panel.add_child(vbox)
 	var heading := Label.new()
 	heading.text = title_text
-	heading.add_theme_font_override("font", TITLE_FONT)
+	heading.add_theme_font_override("font", UIKit.TITLE_FONT)
 	heading.add_theme_font_size_override("font_size", 40)
-	heading.add_theme_color_override("font_color", INK)
+	heading.add_theme_color_override("font_color", UIKit.INK)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(heading)
@@ -353,7 +311,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 		body.name = "Body"
 		body.text = body_text
 		body.add_theme_font_size_override("font_size", 24)
-		body.add_theme_color_override("font_color", INK_QUIET)
+		body.add_theme_color_override("font_color", UIKit.INK_QUIET)
 		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(body)
@@ -368,7 +326,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	btn_cancel.custom_minimum_size = Vector2(0, 72)
 	btn_cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_cancel.add_theme_font_size_override("font_size", 28)
-	_plain(btn_cancel)
+	ButtonStyles.plain(btn_cancel)
 	btn_cancel.pressed.connect(_close_confirm)
 	btn_row.add_child(btn_cancel)
 	var btn_confirm := Button.new()
@@ -377,7 +335,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	btn_confirm.custom_minimum_size = Vector2(0, 72)
 	btn_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_confirm.add_theme_font_size_override("font_size", 28)
-	_solid(btn_confirm)
+	ButtonStyles.solid(btn_confirm)
 	btn_confirm.pressed.connect(on_confirm)
 	btn_row.add_child(btn_confirm)
 

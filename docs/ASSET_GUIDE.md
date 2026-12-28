@@ -15,9 +15,8 @@
 | 무기·패시브 아이콘 10 | `icon_*`, `shop_*` | 176 | 38~108 |
 | UI 아이콘 | `ui/icon_*` | 144 | 28~95 |
 | 메인 화면 | `title/hero_*.png`, `title/campfire.png` | 높이 441~487, 폭 640 | 300, 폭 330 × 화면 배율 (`TitleCamp.gd`) |
-| 스토리 화면 | `ui/story/*` | — | `StoryUI.gd` (2026-05 그림 그대로) |
 
-- 출처: `ui/story/*`와 `ui/panel/banner_stage_clear.png`를 뺀 전부가 Codex(OpenAI) 이미지 생성이다. 프롬프트 원문은 [prompts/survivor_v2/](prompts/survivor_v2/)에 있다.
+- 출처: 전부 Codex(OpenAI) 이미지 생성이다. 앱 아이콘은 원화(`icon.txt`)의 배경에 불빛 색을 깔아 만든다. 프롬프트 원문은 [prompts/survivor_v2/](prompts/survivor_v2/)에 있다.
 - 폰트: 본문은 Pretendard, 없는 글자만 Galmuri 11 (`assets/fonts/ui_font.tres`). 메인 화면의 제목·버튼은 송명 (`title_font.tres`). 모두 SIL OFL.
 - 소리: `scripts/synthesize_audio.py`로 합성한 `assets/audio/*.ogg` 17개, 외부 음원 없음.
 

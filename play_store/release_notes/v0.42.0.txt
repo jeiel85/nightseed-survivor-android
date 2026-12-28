@@ -1,0 +1,10 @@
+<ko-KR>
+• 메인 화면과 앱 아이콘을 새로 만들었습니다
+• 모닥불 옆의 캐릭터를 보며 고르고, 스테이지마다 바닥과 적을 미리 봅니다
+• 상점, 설정, 스토리, 결과 화면을 읽기 쉽게 정리했습니다
+</ko-KR>
+<en-US>
+• New title screen and app icon
+• Pick your hero by the campfire, and see each stage's ground and enemies before you go
+• Cleaner shop, settings, story and result screens
+</en-US>

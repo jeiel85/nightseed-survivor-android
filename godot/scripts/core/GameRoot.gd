@@ -384,7 +384,7 @@ func _show_result(victory: bool) -> void:
 		result_backdrop.color = Color(0.22, 0.12, 0.04, 0.82) if victory else Color(0.18, 0.04, 0.04, 0.84)
 	if victory:
 		result_title.text = Localization.tr_key("result_victory")
-		result_title.modulate = Color(1.0, 0.83, 0.4)
+		result_title.modulate = UIKit.INK
 		result_subtitle.text = Localization.tr_key("result_fragment_recovered")
 		result_subtitle.modulate = Color(1, 1, 1, 1)
 		AudioManager.play("victory", 0.0)
@@ -394,9 +394,10 @@ func _show_result(victory: bool) -> void:
 			story_banner.play_lines(clear_lines)
 	else:
 		result_title.text = Localization.tr_key("result_gameover")
-		result_title.modulate = Color(1.0, 0.3, 0.3)
+		result_title.modulate = Color(0.93, 0.36, 0.24)
 		result_subtitle.text = ""
 		AudioManager.play("defeat", 0.0)
+	result_subtitle.visible = result_subtitle.text != ""
 	_play_title_pop()
 	var tm := int(_survival_time)
 	_render_stats_with_gold(0, tm)
@@ -408,13 +409,13 @@ func _show_result(victory: bool) -> void:
 	result_achievements.visible = result_achievements.text != ""
 	btn_restart.text = Localization.tr_key("btn_play_again") if victory else Localization.tr_key("btn_retry")
 	btn_menu.text = Localization.tr_key("btn_main_menu")
-	ButtonStyles.apply_amber(btn_restart)
-	ButtonStyles.apply_stone(btn_menu, ButtonStyles.STONE_BORDER)
-	ButtonStyles.apply(btn_revive, ButtonStyles.REWARD_AD)
-	ButtonStyles.apply(btn_double_gold, ButtonStyles.REWARD_AD)
+	ButtonStyles.solid(btn_restart)
+	ButtonStyles.plain(btn_menu)
+	ButtonStyles.surface(btn_revive)
+	ButtonStyles.surface(btn_double_gold)
 
 func _apply_result_panel_art() -> void:
-	result_panel_box.add_theme_stylebox_override("panel", UIKit.card_style())
+	result_panel_box.add_theme_stylebox_override("panel", UIKit.panel_style())
 	if is_instance_valid(result_gold_icon) and ResourceLoader.exists(RESULT_GOLD_ICON_PATH):
 		var coins := load(RESULT_GOLD_ICON_PATH)
 		if coins is Texture2D:
@@ -702,7 +703,7 @@ func _build_pause_menu() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pause_layer.add_child(center)
 	var panel := PanelContainer.new()
-	var sb := UIKit.card_style()
+	var sb := UIKit.panel_style()
 	sb.set_content_margin_all(30)
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
@@ -713,13 +714,14 @@ func _build_pause_menu() -> void:
 	var title := Label.new()
 	title.text = Localization.tr_key("pause_title")
 	title.add_theme_font_size_override("font_size", 36)
-	title.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	title.add_theme_font_override("font", UIKit.TITLE_FONT)
+	title.add_theme_color_override("font_color", UIKit.INK)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
 	var hint := Label.new()
 	hint.text = Localization.tr_key("pause_save_hint")
 	hint.add_theme_font_size_override("font_size", 20)
-	hint.add_theme_color_override("font_color", Color(0.78, 0.86, 1, 0.85))
+	hint.add_theme_color_override("font_color", UIKit.INK_QUIET)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(hint)
@@ -727,14 +729,14 @@ func _build_pause_menu() -> void:
 	btn_resume.text = Localization.tr_key("btn_resume")
 	btn_resume.custom_minimum_size = Vector2(0, 64)
 	btn_resume.add_theme_font_size_override("font_size", 26)
-	ButtonStyles.apply(btn_resume, ButtonStyles.VICTORY)
+	ButtonStyles.solid(btn_resume)
 	btn_resume.pressed.connect(_close_pause_menu)
 	vbox.add_child(btn_resume)
 	var btn_menu_p := Button.new()
 	btn_menu_p.text = Localization.tr_key("btn_quit_to_menu")
 	btn_menu_p.custom_minimum_size = Vector2(0, 56)
 	btn_menu_p.add_theme_font_size_override("font_size", 22)
-	ButtonStyles.apply(btn_menu_p, ButtonStyles.NEUTRAL)
+	ButtonStyles.plain(btn_menu_p)
 	btn_menu_p.pressed.connect(_on_pause_quit_pressed)
 	vbox.add_child(btn_menu_p)
 

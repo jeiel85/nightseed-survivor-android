@@ -95,7 +95,11 @@ func _add_slot(data: Dictionary, level: String, evolved: bool) -> void:
 	var slot := Control.new()
 	slot.custom_minimum_size = Vector2(46, 46)
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_child(UIKit.plate(Color(0.95, 0.5, 1.0) if evolved else UIKit.CARD_RIM, evolved))
+	var plate := Panel.new()
+	plate.add_theme_stylebox_override("panel", UIKit.flat(Color(UIKit.SURFACE, 0.85)))
+	plate.set_anchors_preset(Control.PRESET_FULL_RECT)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(plate)
 	slot.add_child(icon)
 	loadout.add_child(slot)
 	var l := Label.new()
@@ -106,7 +110,7 @@ func _add_slot(data: Dictionary, level: String, evolved: bool) -> void:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	l.add_theme_font_size_override("font_size", 17)
 	l.add_theme_color_override("font_color", Color(1.0, 0.7, 1.0) if evolved else Color.WHITE)
-	l.add_theme_color_override("font_outline_color", UIKit.OUTLINE_NAVY)
+	l.add_theme_color_override("font_outline_color", Color(UIKit.NIGHT, 0.92))
 	l.add_theme_constant_override("outline_size", 6)
 	slot.add_child(l)
 
@@ -116,7 +120,7 @@ func _add_pause_button() -> void:
 	var b := Button.new()
 	b.name = "BtnPause"
 	b.focus_mode = Control.FOCUS_NONE
-	ButtonStyles.apply_stone_secondary(b, ButtonStyles.STONE_BORDER)
+	ButtonStyles.surface(b)
 	$TopBar.add_child(b)
 	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	b.offset_left = -90.0
@@ -125,7 +129,7 @@ func _add_pause_button() -> void:
 	b.offset_bottom = 282.0
 	b.draw.connect(func() -> void:
 		for x in [23.0, 38.0]:
-			b.draw_rect(Rect2(x, 21, 8, 26), UIKit.TEXT_PRIMARY))
+			b.draw_rect(Rect2(x, 21, 8, 26), UIKit.INK))
 	b.pressed.connect(func() -> void: pause_pressed.emit())
 
 func place_gauge(gauge: Control) -> void:

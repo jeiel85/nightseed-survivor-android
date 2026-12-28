@@ -69,7 +69,7 @@ func _ready() -> void:
 	_reroll_btn.icon = load("res://assets/sprites/ui/icon_hud/icon_hud_reroll.png")
 	_reroll_btn.add_theme_constant_override("icon_max_width", 46)
 	_reroll_btn.add_theme_font_size_override("font_size", 26)
-	ButtonStyles.apply_stone(_reroll_btn, ButtonStyles.DIFFICULTY)
+	ButtonStyles.surface(_reroll_btn)
 	_reroll_btn.pressed.connect(_on_reroll_pressed)
 	$Background/VBox.add_child(_reroll_btn)
 
@@ -294,11 +294,9 @@ func _update_cards() -> void:
 
 # The whole card is the button; nothing inside it may swallow the tap.
 func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
-	var color: Color = opt["color"]
 	var kind: String = String(opt.get("kind", ""))
-	var glow: Color = GLOW_BY_KIND.get(kind, UIKit.TITLE_GOLD)
-	card.add_theme_stylebox_override("panel", UIKit.card_style(color))
-	UIKit.set_card_glow(card, true, glow)
+	var glow: Color = GLOW_BY_KIND.get(kind, UIKit.EMBER)
+	card.add_theme_stylebox_override("panel", UIKit.marked_style(glow))
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	for connection in card.gui_input.get_connections():
 		card.gui_input.disconnect(connection["callable"])
@@ -313,7 +311,6 @@ func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
 	var frame := Control.new()
 	frame.custom_minimum_size = Vector2(136, 136)
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	frame.add_child(UIKit.plate(color, true))
 	row.add_child(frame)
 	var icon := TextureRect.new()
 	icon.texture = load(String(opt["icon"]))
@@ -329,19 +326,19 @@ func _setup_card(card: PanelContainer, opt: Dictionary, idx: int) -> void:
 	row.add_child(text)
 	var top := HBoxContainer.new()
 	text.add_child(top)
-	_add_line(top, String(opt.get("title", "")), 34, Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add_line(top, String(opt.get("title", "")), 34, UIKit.INK).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_add_line(top, String(opt.get("tag_text", "")), 24, glow)
-	_add_line(text, String(opt.get("level_line", "")), 24, UIKit.TITLE_GOLD)
+	_add_line(text, String(opt.get("level_line", "")), 24, UIKit.EMBER_TEXT)
 	var desc: String = String(opt.get("desc", ""))
 	var stats: String = String(opt.get("stats", ""))
-	_add_line(text, desc, 24, UIKit.TEXT_PRIMARY)
+	_add_line(text, desc, 24, UIKit.INK)
 	if stats != desc:
-		_add_line(text, stats, 22, UIKit.TEXT_MUTED)
+		_add_line(text, stats, 22, UIKit.INK_QUIET)
 	var hint: String = _evolution_hint(String(opt["id"]))
 	if hint != "":
-		_add_line(text, "★ " + hint, 22, TAG_EVOLVE_COLOR)
+		_add_line(text, hint, 22, TAG_EVOLVE_COLOR)
 	else:
-		_add_line(text, _format_role_tags(opt.get("roles", [])), 20, UIKit.TEXT_MUTED)
+		_add_line(text, _format_role_tags(opt.get("roles", [])), 20, UIKit.INK_QUIET)
 	_propagate_mouse_ignore(card)
 
 func _add_line(parent: Control, content: String, font_size: int, color: Color) -> Label:

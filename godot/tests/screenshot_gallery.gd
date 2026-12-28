@@ -36,6 +36,10 @@ func _run() -> void:
 		change_scene_to_file("res://scenes/ui/%s.tscn" % MENUS[i])
 		await create_timer(1.2).timeout
 		await _shot("%02d_%s" % [i, MENUS[i]])
+		if MENUS[i] == "CharacterSelect":
+			current_scene._show("spirit_sister")
+			await create_timer(0.3).timeout
+			await _shot("01b_CharacterSelect_locked")
 	# The shop exists only on Android; here it is told what Play would tell it.
 	var shop := root.get_node("/root/Shop")
 	shop.file_path = SCRATCH + "/store.cfg"
