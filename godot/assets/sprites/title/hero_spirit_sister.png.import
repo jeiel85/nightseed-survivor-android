@@ -2,16 +2,15 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crr5y1m2bqb77"
-path="res://.godot/imported/icon_nav_story.png-5a49859317d8bb7cf8163a61dca88794.ctex"
+path="res://.godot/imported/hero_spirit_sister.png-9160a6c841c39e90490cf562d7ae1e76.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/icon_nav/icon_nav_story.png"
-dest_files=["res://.godot/imported/icon_nav_story.png-5a49859317d8bb7cf8163a61dca88794.ctex"]
+source_file="res://assets/sprites/title/hero_spirit_sister.png"
+dest_files=["res://.godot/imported/hero_spirit_sister.png-9160a6c841c39e90490cf562d7ae1e76.ctex"]
 
 [params]
 

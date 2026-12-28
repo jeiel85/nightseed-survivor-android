@@ -2,16 +2,15 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6xtcjqens5tv"
-path="res://.godot/imported/icon_nav_difficulty.png-ac9b123dcb7fd3416be6a05fae084202.ctex"
+path="res://.godot/imported/campfire.png-99af0211ce31222bab150b9d814c9d66.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/icon_nav/icon_nav_difficulty.png"
-dest_files=["res://.godot/imported/icon_nav_difficulty.png-ac9b123dcb7fd3416be6a05fae084202.ctex"]
+source_file="res://assets/sprites/title/campfire.png"
+dest_files=["res://.godot/imported/campfire.png-99af0211ce31222bab150b9d814c9d66.ctex"]
 
 [params]
 

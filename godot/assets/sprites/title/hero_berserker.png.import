@@ -2,16 +2,15 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1ncjanu63lvx"
-path="res://.godot/imported/icon_settings_gear.png-8485040d26288b81a34ab852e1059845.ctex"
+path="res://.godot/imported/hero_berserker.png-5cf635bca0f211c8d309a38b4f2f0ec1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/icon_top/icon_settings_gear.png"
-dest_files=["res://.godot/imported/icon_settings_gear.png-8485040d26288b81a34ab852e1059845.ctex"]
+source_file="res://assets/sprites/title/hero_berserker.png"
+dest_files=["res://.godot/imported/hero_berserker.png-5cf635bca0f211c8d309a38b4f2f0ec1.ctex"]
 
 [params]
 

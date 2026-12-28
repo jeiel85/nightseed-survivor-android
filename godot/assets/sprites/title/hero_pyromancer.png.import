@@ -2,16 +2,15 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wd8aejp221jn"
-path="res://.godot/imported/icon_nav_leaderboard.png-9ab43ec9c17fec27c1b5db7595477f70.ctex"
+path="res://.godot/imported/hero_pyromancer.png-7378d1db0732c61280e7970b8f67e2ab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/icon_nav/icon_nav_leaderboard.png"
-dest_files=["res://.godot/imported/icon_nav_leaderboard.png-9ab43ec9c17fec27c1b5db7595477f70.ctex"]
+source_file="res://assets/sprites/title/hero_pyromancer.png"
+dest_files=["res://.godot/imported/hero_pyromancer.png-7378d1db0732c61280e7970b8f67e2ab.ctex"]
 
 [params]
 

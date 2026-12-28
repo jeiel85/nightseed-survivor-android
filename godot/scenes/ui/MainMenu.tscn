@@ -1,198 +1,176 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="1_m"]
+[ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/TitleCamp.gd" id="2"]
+[ext_resource type="FontVariation" path="res://assets/fonts/title_font.tres" id="3"]
+
 [node name="MainMenu" type="Control"]
-script = ExtResource("1_m")
+script = ExtResource("1")
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Floor" type="ColorRect" parent="."]
+[node name="Night" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.082, 0.055, 0.098, 1)
+color = Color(0.027, 0.027, 0.039, 1)
 
-[node name="BackgroundImage" type="TextureRect" parent="."]
+[node name="Camp" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2")
+
+[node name="Shade" type="TextureRect" parent="."]
+anchor_right = 1.0
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 6
 
-[node name="Embers" type="Control" parent="."]
+[node name="Title" type="Label" parent="."]
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("3")
+theme_override_constants/line_spacing = -14
+
+[node name="Gold" type="Label" parent="."]
+mouse_filter = 2
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 25
+
+[node name="Bottom" type="VBoxContainer" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+theme_override_constants/separation = 0
+
+[node name="Loadout" type="HBoxContainer" parent="Bottom"]
+theme_override_constants/separation = 22
+
+[node name="BtnCharacter" type="Button" parent="Bottom/Loadout"]
+custom_minimum_size = Vector2(1, 92)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+
+[node name="Caption" type="Label" parent="Bottom/Loadout/BtnCharacter"]
+anchor_right = 1.0
+offset_top = 10.0
+offset_bottom = 38.0
+mouse_filter = 2
+clip_text = true
+theme_override_font_sizes/font_size = 21
+
+[node name="Value" type="Label" parent="Bottom/Loadout/BtnCharacter"]
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 84.0
+mouse_filter = 2
+clip_text = true
+text_overrun_behavior = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 30
+
+[node name="BtnStage" type="Button" parent="Bottom/Loadout"]
+custom_minimum_size = Vector2(1, 92)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+
+[node name="Caption" type="Label" parent="Bottom/Loadout/BtnStage"]
+anchor_right = 1.0
+offset_top = 10.0
+offset_bottom = 38.0
+mouse_filter = 2
+clip_text = true
+theme_override_font_sizes/font_size = 21
+
+[node name="Value" type="Label" parent="Bottom/Loadout/BtnStage"]
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 84.0
+mouse_filter = 2
+clip_text = true
+text_overrun_behavior = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 30
+
+[node name="BtnDifficulty" type="Button" parent="Bottom/Loadout"]
+custom_minimum_size = Vector2(1, 92)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.85
+
+[node name="Caption" type="Label" parent="Bottom/Loadout/BtnDifficulty"]
+anchor_right = 1.0
+offset_top = 10.0
+offset_bottom = 38.0
+mouse_filter = 2
+clip_text = true
+theme_override_font_sizes/font_size = 21
+
+[node name="Value" type="Label" parent="Bottom/Loadout/BtnDifficulty"]
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 84.0
+mouse_filter = 2
+clip_text = true
+text_overrun_behavior = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 30
+
+[node name="Gap" type="Control" parent="Bottom"]
+custom_minimum_size = Vector2(0, 22)
+mouse_filter = 2
+
+[node name="ResumeBox" type="VBoxContainer" parent="Bottom"]
+
+[node name="BtnResume" type="Button" parent="Bottom/ResumeBox"]
+custom_minimum_size = Vector2(1, 112)
+alignment = 0
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 46
+
+[node name="Info" type="Label" parent="Bottom/ResumeBox/BtnResume"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = -28.0
 mouse_filter = 2
-
-[node name="VBox" type="VBoxContainer" parent="."]
-anchor_left = 0.5
-anchor_top = 0.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -336.0
-offset_top = 34.0
-offset_right = 336.0
-offset_bottom = -84.0
-theme_override_constants/separation = 12
-
-[node name="TitleWrap" type="Control" parent="VBox"]
-custom_minimum_size = Vector2(0, 210)
-mouse_filter = 2
-
-[node name="TitleImage" type="TextureRect" parent="VBox/TitleWrap"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Subtitle" type="Label" parent="VBox"]
-custom_minimum_size = Vector2(0, 40)
-text = "5-Minute Survival Action"
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(0.74, 0.76, 0.92, 1)
-
-[node name="Spacer" type="Control" parent="VBox"]
-custom_minimum_size = Vector2(0, 6)
-size_flags_vertical = 3
-size_flags_stretch_ratio = 2.0
-
-[node name="StatusCard" type="PanelContainer" parent="VBox"]
-custom_minimum_size = Vector2(1, 100)
-size_flags_horizontal = 3
-
-[node name="StatusVBox" type="VBoxContainer" parent="VBox/StatusCard"]
-theme_override_constants/separation = 4
-
-[node name="GoldRow" type="HBoxContainer" parent="VBox/StatusCard/StatusVBox"]
-theme_override_constants/separation = 12
-
-[node name="GoldCoinIcon" type="TextureRect" parent="VBox/StatusCard/StatusVBox/GoldRow"]
-custom_minimum_size = Vector2(48, 48)
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="GoldLabel" type="Label" parent="VBox/StatusCard/StatusVBox/GoldRow"]
-size_flags_horizontal = 3
-text = "Gold: 0"
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_font_sizes/font_size = 34
-
-[node name="NextGoalLabel" type="Label" parent="VBox/StatusCard/StatusVBox/GoldRow"]
-size_flags_horizontal = 3
-text = ""
 horizontal_alignment = 2
 vertical_alignment = 1
-clip_text = true
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.78, 0.84, 1, 1)
+theme_override_font_sizes/font_size = 23
 
-[node name="StatusLabel" type="Label" parent="VBox/StatusCard/StatusVBox"]
-custom_minimum_size = Vector2(0, 30)
-text = "Vagrant  ·  Forest of Echoes  ·  Normal"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-theme_override_font_sizes/font_size = 24
+[node name="BtnPlay" type="Button" parent="Bottom"]
+custom_minimum_size = Vector2(1, 112)
+theme_override_fonts/font = ExtResource("3")
 
-[node name="BtnPlay" type="Button" parent="VBox"]
-custom_minimum_size = Vector2(1, 124)
+[node name="Gap2" type="Control" parent="Bottom"]
+custom_minimum_size = Vector2(0, 26)
+mouse_filter = 2
+
+[node name="Line" type="ColorRect" parent="Bottom"]
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.925, 0.886, 0.816, 0.16)
+
+[node name="Nav" type="HBoxContainer" parent="Bottom"]
+theme_override_constants/separation = 0
+
+[node name="BtnShop" type="Button" parent="Bottom/Nav"]
+custom_minimum_size = Vector2(1, 88)
 size_flags_horizontal = 3
-text = "PLAY"
-clip_text = true
-theme_override_font_sizes/font_size = 50
-
-[node name="PrimaryRow" type="HBoxContainer" parent="VBox"]
-custom_minimum_size = Vector2(1, 84)
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="BtnCharacter" type="Button" parent="VBox/PrimaryRow"]
-custom_minimum_size = Vector2(1, 84)
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "HEROES"
 clip_text = true
 theme_override_font_sizes/font_size = 27
 
-[node name="BtnStage" type="Button" parent="VBox/PrimaryRow"]
-custom_minimum_size = Vector2(1, 84)
+[node name="BtnStory" type="Button" parent="Bottom/Nav"]
+custom_minimum_size = Vector2(1, 88)
 size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "STAGES"
 clip_text = true
 theme_override_font_sizes/font_size = 27
 
-[node name="SecondaryRow" type="HBoxContainer" parent="VBox"]
-custom_minimum_size = Vector2(1, 84)
+[node name="BtnLeaderboard" type="Button" parent="Bottom/Nav"]
+custom_minimum_size = Vector2(1, 88)
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="BtnDifficulty" type="Button" parent="VBox/SecondaryRow"]
-custom_minimum_size = Vector2(1, 84)
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "DIFFICULTY"
 clip_text = true
 theme_override_font_sizes/font_size = 27
 
-[node name="BtnShop" type="Button" parent="VBox/SecondaryRow"]
-custom_minimum_size = Vector2(1, 84)
+[node name="BtnSettings" type="Button" parent="Bottom/Nav"]
+custom_minimum_size = Vector2(1, 88)
 size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "SHOP"
 clip_text = true
 theme_override_font_sizes/font_size = 27
 
-[node name="TertiaryRow" type="HBoxContainer" parent="VBox"]
-custom_minimum_size = Vector2(1, 84)
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="BtnCodex" type="Button" parent="VBox/TertiaryRow"]
-custom_minimum_size = Vector2(1, 84)
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "STORY"
-clip_text = true
-theme_override_font_sizes/font_size = 27
-
-[node name="BtnLeaderboard" type="Button" parent="VBox/TertiaryRow"]
-custom_minimum_size = Vector2(1, 84)
-size_flags_horizontal = 3
-size_flags_vertical = 3
-text = "★ RANK"
-clip_text = true
-theme_override_font_sizes/font_size = 27
-
-[node name="TopRightRow" type="HBoxContainer" parent="."]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -68.0
-offset_right = -24.0
-offset_bottom = -18.0
-theme_override_constants/separation = 8
-
-[node name="BtnLanguage" type="Button" parent="TopRightRow"]
-custom_minimum_size = Vector2(1, 48)
-size_flags_horizontal = 3
-text = "English"
-clip_text = true
-theme_override_font_sizes/font_size = 22
-
-[node name="BtnSettings" type="Button" parent="TopRightRow"]
-custom_minimum_size = Vector2(1, 48)
-size_flags_horizontal = 3
-text = "Settings"
-clip_text = true
-theme_override_font_sizes/font_size = 22
-
-[node name="BtnCredits" type="Button" parent="TopRightRow"]
-custom_minimum_size = Vector2(1, 48)
-size_flags_horizontal = 3
-text = "Credits"
-clip_text = true
-theme_override_font_sizes/font_size = 22

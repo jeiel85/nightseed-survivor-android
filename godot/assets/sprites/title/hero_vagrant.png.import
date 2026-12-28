@@ -2,16 +2,15 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyck1sn83eeam"
-path="res://.godot/imported/icon_nav_stages.png-6cc94bd7086a65ee3e42882f8cfa254c.ctex"
+path="res://.godot/imported/hero_vagrant.png-03e008de3d0822cc135f1083cedc87a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/icon_nav/icon_nav_stages.png"
-dest_files=["res://.godot/imported/icon_nav_stages.png-6cc94bd7086a65ee3e42882f8cfa254c.ctex"]
+source_file="res://assets/sprites/title/hero_vagrant.png"
+dest_files=["res://.godot/imported/hero_vagrant.png-03e008de3d0822cc135f1083cedc87a2.ctex"]
 
 [params]
 

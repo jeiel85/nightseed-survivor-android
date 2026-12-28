@@ -22,8 +22,12 @@ var _store_button: Button
 var _privacy_button: Button
 var _consent_button: Button
 
+var _language_button: Button
+var _credits_button: Button
+
 func _ready() -> void:
 	AudioManager.play_bgm("menu")
+	_build_about_row()
 	if Shop.supported:
 		_build_store_rows()
 	_apply_localized_text()
@@ -72,7 +76,28 @@ func _apply_localized_text() -> void:
 	sfx_label.text = Localization.tr_key("settings_sfx")
 	vibration_label.text = Localization.tr_key("settings_vibration")
 	btn_back.text = Localization.tr_key("btn_back")
+	_language_button.text = Localization.tr_key("btn_language_fmt") % Localization.current_label()
+	_credits_button.text = Localization.tr_key("btn_credits_short")
 	_refresh_store()
+
+func _build_about_row() -> void:
+	var row := HBoxContainer.new()
+	row.name = "AboutRow"
+	row.add_theme_constant_override("separation", 20)
+	_language_button = Button.new()
+	_language_button.name = "BtnLanguage"
+	_language_button.pressed.connect(func() -> void: Localization.cycle_language())
+	_credits_button = Button.new()
+	_credits_button.name = "BtnCredits"
+	_credits_button.pressed.connect(func() -> void: Transition.change_scene("res://scenes/ui/CreditsUI.tscn"))
+	for button in [_language_button, _credits_button]:
+		button.custom_minimum_size = Vector2(0, 72)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 24)
+		ButtonStyles.apply_stone_secondary(button)
+		row.add_child(button)
+	$VBox.add_child(row)
+	$VBox.move_child(row, vibration_label.get_parent().get_index() + 1)
 
 func _build_store_rows() -> void:
 	var row := HBoxContainer.new()

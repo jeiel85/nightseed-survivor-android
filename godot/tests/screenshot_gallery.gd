@@ -56,6 +56,20 @@ func _run() -> void:
 	var stages: Array = ["forest", "frozen_wastes", "twilight_sanctum", "inferno_chasm", "cursed_tomb"]
 	for i in range(stages.size()):
 		await _battle(stages[i], 10 + i, i == 0)
+	# The title with a run to go back to, on a tablet and on a tall phone.
+	var persist := root.get_node("/root/RunPersist")
+	persist.capture_from(current_scene)
+	persist.commit()
+	root.get_node("/root/GameData").set("selected_character", "spirit_sister")
+	for shape in [["26_MainMenu_tablet", Vector2i(1080, 1728)], ["27_MainMenu_tall", Vector2i(864, 1920)]]:
+		root.size = shape[1]
+		change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+		await create_timer(1.4).timeout
+		await _shot(shape[0])
+	current_scene._on_play_pressed()
+	await create_timer(0.4).timeout
+	await _shot("28_MainMenu_confirm")
+	await _feature_graphic()
 	print("GALLERY: DONE")
 	quit(0)
 
@@ -111,3 +125,30 @@ func _close_levelups(gr: Node) -> void:
 			return
 		gr.level_up_ui._on_card_selected(0, true)
 		await create_timer(0.1).timeout
+
+# The store's 1024x500 banner, from the title picture itself.
+func _feature_graphic() -> void:
+	current_scene.queue_free()
+	await process_frame
+	root.size = Vector2i(1024, 500)
+	var board := Control.new()
+	root.add_child(board)
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	await process_frame
+	var view := board.get_viewport_rect().size
+	var camp := TitleCamp.new()
+	camp.size = Vector2(view.x * 1.48, view.y)
+	board.add_child(camp)
+	camp.dress("vagrant", "forest")
+	camp.place(Vector2(camp.size.x * 0.5 + view.y * 0.1, view.y * 0.74), view.y / 580.0)
+	var title := Label.new()
+	title.text = "잔불의\n밤"
+	title.add_theme_font_override("font", load("res://assets/fonts/title_font.tres"))
+	title.add_theme_font_size_override("font_size", int(view.y * 0.29))
+	title.add_theme_constant_override("line_spacing", int(view.y * -0.04))
+	title.add_theme_color_override("font_color", Color(0.925, 0.886, 0.816))
+	board.add_child(title)
+	title.position = Vector2(view.x * 0.055, view.y * 0.15)
+	await create_timer(1.2).timeout
+	await _shot("29_feature_graphic")
+	board.queue_free()
