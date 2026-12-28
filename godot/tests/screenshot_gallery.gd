@@ -56,6 +56,19 @@ func _run() -> void:
 	var stages: Array = ["forest", "frozen_wastes", "twilight_sanctum", "inferno_chasm", "cursed_tomb"]
 	for i in range(stages.size()):
 		await _battle(stages[i], 10 + i, i == 0)
+	# The title with a run to go back to, on a tablet and on a tall phone.
+	var persist := root.get_node("/root/RunPersist")
+	persist.capture_from(current_scene)
+	persist.commit()
+	root.get_node("/root/GameData").set("selected_character", "spirit_sister")
+	for shape in [["26_MainMenu_tablet", Vector2i(1080, 1728)], ["27_MainMenu_tall", Vector2i(864, 1920)]]:
+		root.size = shape[1]
+		change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+		await create_timer(1.4).timeout
+		await _shot(shape[0])
+	current_scene._on_play_pressed()
+	await create_timer(0.4).timeout
+	await _shot("28_MainMenu_confirm")
 	print("GALLERY: DONE")
 	quit(0)
 

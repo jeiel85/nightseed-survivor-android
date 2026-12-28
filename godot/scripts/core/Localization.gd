@@ -15,21 +15,22 @@ const DEFAULT_LANG: String = "en"
 const STRINGS: Dictionary = {
 	# --- Main menu ---
 	"app_title":           {"en": "NIGHTSEED\nSURVIVOR", "ko": "잔불의\n밤"},
-	"app_subtitle":        {"en": "5-Minute Survival Action", "ko": "5분 생존 액션"},
+	"app_title":           {"en": "Nightseed\nSurvivor", "ko": "잔불의 밤"},
+	"menu_slot_hero":      {"en": "Hero", "ko": "캐릭터"},
+	"menu_slot_stage":     {"en": "Stage", "ko": "스테이지"},
+	"menu_slot_difficulty": {"en": "Difficulty", "ko": "난이도"},
 	"label_gold":          {"en": "Gold:  %d", "ko": "골드:  %d"},
-	"label_status":        {"en": "%s  ·  %s  ·  %s", "ko": "%s  ·  %s  ·  %s"},
-	"btn_play":            {"en": "PLAY",        "ko": "시작"},
+	"btn_play":            {"en": "Play",        "ko": "시작"},
 	"btn_characters":      {"en": "HEROES",      "ko": "캐릭터"},
 	"btn_stages":          {"en": "STAGES",      "ko": "스테이지"},
-	"btn_shop":            {"en": "SHOP",        "ko": "상점"},
+	"btn_shop":            {"en": "Shop",        "ko": "상점"},
 	"btn_difficulty_fmt":  {"en": "DIFFICULTY:  %s", "ko": "난이도:  %s"},
-	"btn_difficulty_short_fmt": {"en": "%s",       "ko": "%s"},
 	"btn_leaderboard":     {"en": "★ LEADERBOARDS", "ko": "★ 순위표"},
-	"btn_leaderboard_short": {"en": "★ RANK",    "ko": "★ 순위표"},
+	"btn_leaderboard_short": {"en": "Ranks",     "ko": "순위표"},
 	"btn_credits":         {"en": "Credits & Licenses", "ko": "크레딧 / 라이선스"},
 	"btn_credits_short":   {"en": "Credits", "ko": "크레딧"},
 	"btn_codex":           {"en": "CODEX", "ko": "용어집"},
-	"btn_story":           {"en": "STORY", "ko": "스토리"},
+	"btn_story":           {"en": "Story", "ko": "스토리"},
 	"btn_to_codex":        {"en": "Codex →", "ko": "용어집 →"},
 	"btn_back_to_menu":    {"en": "← Back to Menu", "ko": "← 메뉴로"},
 	"story_title":         {"en": "Story", "ko": "스토리"},
@@ -48,8 +49,6 @@ const STRINGS: Dictionary = {
 	"btn_language_fmt":    {"en": "Language:  %s", "ko": "언어:  %s"},
 	"lang_ko_label":       {"en": "한국어", "ko": "한국어"},
 	"lang_en_label":       {"en": "English", "ko": "English"},
-	"menu_next_goal_fmt":   {"en": "%d g to upgrade",       "ko": "다음 강화까지 %d 골드"},
-	"menu_next_goal_ready": {"en": "★ Upgrade ready",       "ko": "★ 강화 가능 · 상점에서 확인"},
 	"menu_next_goal_maxed": {"en": "All maxed",             "ko": "모든 강화 완료"},
 
 	# --- HUD ---
@@ -295,7 +294,7 @@ const STRINGS: Dictionary = {
 	"credits_privacy_btn":    {"en": "Privacy Policy", "ko": "개인정보처리방침"},
 
 	# --- Run resume / cloud save (v0.29.0) ---
-	"btn_resume_run":       {"en": "▶ Continue run", "ko": "▶ 이어하기"},
+	"btn_resume_run":       {"en": "Continue", "ko": "이어하기"},
 	"resume_run_info_fmt":  {"en": "%s · Lv.%d · %d:%02d", "ko": "%s · Lv.%d · %d:%02d"},
 	"resume_run_discard":   {"en": "Starting a new run discards this saved run.", "ko": "새 게임을 시작하면 이어하기 데이터는 삭제됩니다."},
 	"resume_run_discard_title": {"en": "Start a new run?", "ko": "새 게임을 시작할까요?"},

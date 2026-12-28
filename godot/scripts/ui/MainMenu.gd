@@ -1,64 +1,55 @@
 extends Control
 
-const TITLE_ART := preload("res://assets/sprites/title_art.webp")
-const ICON_GOLD_PATH           := "res://assets/sprites/ui/icon_reward/icon_reward_coins.png"
-const ICON_SETTINGS_PATH       := "res://assets/sprites/ui/icon_top/icon_settings_gear.png"
-const TITLE_KO_PATH            := "res://assets/logo/title_ko.png"
-const TITLE_EN_PATH            := "res://assets/logo/title_en.png"
-const NAV_ICON_PATHS := {
-	"heroes":      "res://assets/sprites/ui/icon_nav/icon_nav_heroes.png",
-	"stages":      "res://assets/sprites/ui/icon_nav/icon_nav_stages.png",
-	"difficulty":  "res://assets/sprites/ui/icon_nav/icon_nav_difficulty.png",
-	"shop":        "res://assets/sprites/ui/icon_nav/icon_nav_shop.png",
-	"story":       "res://assets/sprites/ui/icon_nav/icon_nav_story.png",
-	"leaderboard": "res://assets/sprites/ui/icon_nav/icon_nav_leaderboard.png",
-}
+## Title screen. The picture is TitleCamp; everything to press sits below it as
+## plain type on the dark, with one solid button for the main action.
 
-@onready var background_image: TextureRect = $BackgroundImage
-@onready var embers: Control = $Embers
-@onready var title_image: TextureRect = $VBox/TitleWrap/TitleImage
-@onready var subtitle_label: Label = $VBox/Subtitle
-@onready var status_card: PanelContainer = $VBox/StatusCard
-@onready var gold_coin_icon: TextureRect = $VBox/StatusCard/StatusVBox/GoldRow/GoldCoinIcon
-@onready var gold_label: Label = $VBox/StatusCard/StatusVBox/GoldRow/GoldLabel
-@onready var next_goal_label: Label = $VBox/StatusCard/StatusVBox/GoldRow/NextGoalLabel
-@onready var status_label: Label = $VBox/StatusCard/StatusVBox/StatusLabel
-@onready var btn_play: Button = $VBox/BtnPlay
-@onready var btn_character: Button = $VBox/PrimaryRow/BtnCharacter
-@onready var btn_stage: Button = $VBox/PrimaryRow/BtnStage
-@onready var btn_difficulty: Button = $VBox/SecondaryRow/BtnDifficulty
-@onready var btn_shop: Button = $VBox/SecondaryRow/BtnShop
-@onready var btn_codex: Button = $VBox/TertiaryRow/BtnCodex
-@onready var btn_leaderboard: Button = $VBox/TertiaryRow/BtnLeaderboard
-@onready var btn_language: Button = $TopRightRow/BtnLanguage
-@onready var btn_settings: Button = $TopRightRow/BtnSettings
-@onready var btn_credits: Button = $TopRightRow/BtnCredits
+const TITLE_FONT := preload("res://assets/fonts/title_font.tres")
 
-var _resume_btn: Button = null
-var _resume_label: Label = null
+const INK := Color(0.925, 0.886, 0.816)
+const INK_QUIET := Color(0.925, 0.886, 0.816, 0.58)
+const EMBER := Color(0.86, 0.41, 0.16)
+const CHAR := Color(0.09, 0.045, 0.025)
+const NIGHT := Color(0.027, 0.027, 0.039)
+const MARGIN := 44.0
+const MAX_WIDTH := 712.0
+
+@onready var camp: TitleCamp = $Camp
+@onready var shade: TextureRect = $Shade
+@onready var title: Label = $Title
+@onready var gold_label: Label = $Gold
+@onready var bottom: VBoxContainer = $Bottom
+@onready var btn_character: Button = $Bottom/Loadout/BtnCharacter
+@onready var btn_stage: Button = $Bottom/Loadout/BtnStage
+@onready var btn_difficulty: Button = $Bottom/Loadout/BtnDifficulty
+@onready var btn_play: Button = $Bottom/BtnPlay
+@onready var btn_shop: Button = $Bottom/Nav/BtnShop
+@onready var btn_story: Button = $Bottom/Nav/BtnStory
+@onready var btn_leaderboard: Button = $Bottom/Nav/BtnLeaderboard
+@onready var btn_settings: Button = $Bottom/Nav/BtnSettings
+@onready var _resume_btn: Button = $Bottom/ResumeBox/BtnResume
+@onready var _resume_label: Label = $Bottom/ResumeBox/BtnResume/Info
+
 # The confirm dialog on screen, if any (quit app / discard saved run). Built
 # fresh each time it opens, so its text always matches the current language.
 var _dialog_layer: CanvasLayer = null
+# An upgrade can be bought right now: a small ember next to "Shop".
+var _can_upgrade := false
 
 func _ready() -> void:
 	AudioManager.play_bgm("menu")
-	_apply_background()
-	_apply_title_styles()
-	_apply_button_styles()
-	_apply_button_icons()
-	_apply_status_card_style()
-	_build_resume_cta()
+	_apply_look()
 	_refresh()
+	resized.connect(_layout)
+	bottom.minimum_size_changed.connect(_layout)
 	btn_play.pressed.connect(_on_play_pressed)
+	_resume_btn.pressed.connect(_on_resume_pressed)
 	btn_character.pressed.connect(_on_character_pressed)
 	btn_stage.pressed.connect(_on_stage_pressed)
-	btn_shop.pressed.connect(_on_shop_pressed)
 	btn_difficulty.pressed.connect(_on_difficulty_pressed)
+	btn_shop.pressed.connect(_on_shop_pressed)
+	btn_story.pressed.connect(_on_story_pressed)
 	btn_leaderboard.pressed.connect(_on_leaderboard_pressed)
-	btn_codex.pressed.connect(_on_codex_pressed)
-	btn_language.pressed.connect(_on_language_pressed)
 	btn_settings.pressed.connect(_on_settings_pressed)
-	btn_credits.pressed.connect(_on_credits_pressed)
 	btn_leaderboard.visible = LeaderboardManager.is_supported() or OS.get_name() == "Android"
 	if Localization:
 		Localization.language_changed.connect(_on_language_changed)
@@ -87,139 +78,153 @@ func _notification(what: int) -> void:
 		if cs and cs.has_method("flush"):
 			cs.flush()
 
-func _apply_title_styles() -> void:
-	subtitle_label.add_theme_color_override("font_color", Color(0.76, 0.84, 1.0, 1.0))
-	subtitle_label.add_theme_color_override("font_outline_color", Color(0.043, 0.078, 0.149, 0.85))
-	subtitle_label.add_theme_constant_override("outline_size", 8)
+# --- Look ---
 
-func _refresh_title_texture() -> void:
-	# Pick KO logo for Korean, EN logo for everything else (en + future langs).
-	var lang := "en"
-	if Localization and "current_lang" in Localization:
-		lang = String(Localization.current_lang)
-	var path := TITLE_KO_PATH if lang == "ko" else TITLE_EN_PATH
-	if ResourceLoader.exists(path):
-		var tex := load(path)
-		if tex is Texture2D:
-			title_image.texture = tex
-			title_image.visible = true
-			return
-	# Fallback: keep TitleImage hidden if textures missing — Subtitle alone
-	# still labels the screen well enough for early dev.
-	title_image.visible = false
+func _apply_look() -> void:
+	title.add_theme_color_override("font_color", INK)
+	gold_label.add_theme_color_override("font_color", INK)
+	_solid(_resume_btn)
+	_resume_label.add_theme_color_override("font_color", Color(CHAR, 0.82))
+	for slot: Button in [btn_character, btn_stage, btn_difficulty]:
+		_plain(slot)
+		slot.get_node("Caption").add_theme_color_override("font_color", INK_QUIET)
+		slot.get_node("Value").add_theme_color_override("font_color", INK)
+	for link: Button in [btn_shop, btn_story, btn_leaderboard, btn_settings]:
+		_plain(link)
+	btn_shop.draw.connect(_draw_upgrade_mark)
+	var fade := Gradient.new()
+	fade.set_color(0, Color(NIGHT, 0.0))
+	fade.set_color(1, NIGHT)
+	var tex := GradientTexture2D.new()
+	tex.gradient = fade
+	tex.width = 4
+	tex.height = 128
+	tex.fill_to = Vector2(0, 1)
+	shade.texture = tex
 
-# The painting hangs from the top at full width; its lower third is bare dark
-# ground that runs on into the floor colour behind the buttons.
-func _apply_background() -> void:
-	background_image.texture = TITLE_ART
-	embers.draw.connect(_draw_embers)
-	embers.material = BattleFx.add_material()
-	resized.connect(_fit_background)
-	_fit_background()
+static func _flat(color: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 28
+	sb.content_margin_right = 28
+	return sb
 
-func _fit_background() -> void:
-	background_image.size = Vector2(size.x, maxf(size.x * 1.5, size.y * 0.8))
+# The one filled button on the screen.
+static func _solid(button: Button) -> void:
+	button.add_theme_stylebox_override("normal", _flat(EMBER))
+	button.add_theme_stylebox_override("hover", _flat(EMBER.lightened(0.06)))
+	button.add_theme_stylebox_override("pressed", _flat(EMBER.darkened(0.22)))
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, CHAR)
 
-func _process(_delta: float) -> void:
-	embers.queue_redraw()
+# Type on the dark; the press shows as a faint plate.
+static func _plain(button: Button) -> void:
+	for state in ["normal", "hover", "focus"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	button.add_theme_stylebox_override("pressed", _flat(Color(INK, 0.10)))
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, INK)
 
-# Sparks rising from the painted fire.
-func _draw_embers() -> void:
-	var glow := BattleFx.glow_texture()
-	var t := Time.get_ticks_msec() / 1000.0
-	var fire := Vector2(size.x * 0.51, background_image.size.y * 0.62)
-	var flicker := 210.0 + 18.0 * sin(t * 7.0) + 10.0 * sin(t * 13.0)
-	embers.draw_texture_rect(glow, Rect2(fire - Vector2.ONE * flicker, Vector2.ONE * flicker * 2.0), false, Color(1.0, 0.45, 0.12, 0.35))
-	for i in range(26):
-		var life := fmod(t * (0.13 + 0.011 * (i % 7)) + i * 0.137, 1.0)
-		var x := fire.x + sin(i * 12.9) * size.x * (0.08 + 0.36 * life) + sin(t * 1.3 + i) * 14.0
-		var y := fire.y - life * fire.y * 0.95
-		var s := (5.0 + i % 4 * 2.5) * (1.0 - life * 0.5)
-		embers.draw_texture_rect(glow, Rect2(x - s, y - s, s * 2.0, s * 2.0), false, Color(1.0, 0.62, 0.25, sin(life * PI) * 0.95))
+func _draw_upgrade_mark() -> void:
+	if not _can_upgrade:
+		return
+	var font := btn_shop.get_theme_font("font")
+	var width := font.get_string_size(btn_shop.text, HORIZONTAL_ALIGNMENT_LEFT, -1, btn_shop.get_theme_font_size("font_size")).x
+	btn_shop.draw_circle(Vector2(btn_shop.size.x * 0.5 + width * 0.5 + 11.0, btn_shop.size.y * 0.5 - 13.0), 5.0, EMBER)
 
-func _apply_button_styles() -> void:
-	ButtonStyles.apply_amber(btn_play)
-	ButtonStyles.apply_stone(btn_character,    ButtonStyles.CHARACTER)
-	ButtonStyles.apply_stone(btn_stage,        ButtonStyles.STAGE)
-	ButtonStyles.apply_stone(btn_difficulty,   ButtonStyles.DIFFICULTY)
-	ButtonStyles.apply_stone(btn_shop,         ButtonStyles.SHOP)
-	ButtonStyles.apply_stone(btn_codex,        ButtonStyles.CODEX)
-	ButtonStyles.apply_stone(btn_leaderboard,  ButtonStyles.LEADERBOARD)
-	# Secondary actions stay quiet.
-	ButtonStyles.apply_stone_secondary(btn_language, ButtonStyles.LANGUAGE)
-	ButtonStyles.apply_stone_secondary(btn_settings, ButtonStyles.NEUTRAL)
-	ButtonStyles.apply_stone_secondary(btn_credits,  ButtonStyles.CREDITS)
+func _layout() -> void:
+	var side := maxf(MARGIN, (size.x - MAX_WIDTH) * 0.5)
+	var width := size.x - side * 2.0
+	var bottom_height := bottom.get_combined_minimum_size().y
+	bottom.offset_left = side
+	bottom.offset_right = side + width
+	bottom.offset_bottom = -20.0
+	bottom.offset_top = -20.0 - bottom_height
+	var floor_y := size.y - 20.0 - bottom_height
+	var top := _top_inset()
+	gold_label.position = Vector2(side, top + 26.0)
+	gold_label.size = Vector2(width, 36.0)
+	# As large as the longest line allows.
+	var line_width := 0.0
+	for line in title.text.split("\n"):
+		line_width = maxf(line_width, TITLE_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x)
+	var font_size := mini(164, int(100.0 * width / maxf(line_width, 1.0)))
+	title.add_theme_font_size_override("font_size", font_size)
+	title.position = Vector2(side - 4.0, top + 72.0)
+	title.size = title.get_minimum_size()
+	var title_end := title.position.y + title.size.y
+	# The picture fills what is left between the title and the buttons.
+	var unit := clampf((floor_y - title_end) / 560.0, 0.72, 1.3)
+	camp.place(Vector2(size.x * 0.5 + 62.0 * unit, floor_y - 178.0 * unit), unit)
+	shade.offset_top = floor_y - 110.0
+	shade.offset_bottom = floor_y + 24.0
+	var ground := shade.get_node_or_null("Ground") as ColorRect
+	if ground == null:
+		ground = ColorRect.new()
+		ground.name = "Ground"
+		ground.color = NIGHT
+		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.add_child(ground)
+	ground.position = Vector2(0, 134.0)
+	ground.size = Vector2(size.x, bottom_height + 20.0)
 
-func _apply_button_icons() -> void:
-	_set_button_icon(btn_character,   String(NAV_ICON_PATHS["heroes"]))
-	_set_button_icon(btn_stage,       String(NAV_ICON_PATHS["stages"]))
-	_set_button_icon(btn_difficulty,  String(NAV_ICON_PATHS["difficulty"]))
-	_set_button_icon(btn_shop,        String(NAV_ICON_PATHS["shop"]))
-	_set_button_icon(btn_codex,       String(NAV_ICON_PATHS["story"]))
-	_set_button_icon(btn_leaderboard, String(NAV_ICON_PATHS["leaderboard"]))
-	_set_button_icon(btn_settings,    ICON_SETTINGS_PATH)
-	gold_coin_icon.texture = load(ICON_GOLD_PATH)
-
-func _set_button_icon(button: Button, path: String) -> void:
-	button.icon = load(path)
-	# Icon and text sit together in the middle; a filling icon would stick to the
-	# left edge of a wide button.
-	button.expand_icon = false
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.add_theme_constant_override("icon_max_width", 28 if button == btn_settings else 54)
-	button.add_theme_constant_override("h_separation", 12)
-
-func _apply_status_card_style() -> void:
-	var sb := UIKit.card_style()
-	sb.set_content_margin_all(12)
-	sb.content_margin_left = 20
-	sb.content_margin_right = 20
-	status_card.add_theme_stylebox_override("panel", sb)
+# Room for a notch or a punch-hole camera, in this screen's units.
+func _top_inset() -> float:
+	var win := DisplayServer.window_get_size()
+	if win.y <= 0:
+		return 0.0
+	var inset := clampf(float(DisplayServer.get_display_safe_area().position.y), 0.0, win.y * 0.12)
+	return inset * size.y / win.y if OS.has_feature("mobile") else 0.0
 
 func _refresh() -> void:
-	_refresh_title_texture()
-	subtitle_label.text = Localization.tr_key("app_subtitle")
+	title.text = Localization.tr_key("app_title")
 	gold_label.text = Localization.tr_key("label_gold") % GameData.gold
-	next_goal_label.text = _next_goal_text()
-	var ch_name: String = Characters.display_name(GameData.selected_character)
-	var st_name: String = Stages.display_name(GameData.selected_stage)
-	var df_name: String = Difficulty.display_name(GameData.difficulty)
-	status_label.text = Localization.tr_key("label_status") % [ch_name, st_name, df_name]
-	var df: Dictionary = Difficulty.get_data(GameData.difficulty)
-	status_label.add_theme_color_override("font_color", df["color"])
-	btn_play.text = Localization.tr_key("btn_play")
-	btn_character.text = Localization.tr_key("btn_characters")
-	btn_stage.text = Localization.tr_key("btn_stages")
+	_set_slot(btn_character, "menu_slot_hero", Characters.display_name(GameData.selected_character))
+	_set_slot(btn_stage, "menu_slot_stage", Stages.display_name(GameData.selected_stage))
+	_set_slot(btn_difficulty, "menu_slot_difficulty", Difficulty.display_name(GameData.difficulty))
 	btn_shop.text = Localization.tr_key("btn_shop")
-	btn_difficulty.text = Localization.tr_key("btn_difficulty_short_fmt") % df_name
-	btn_difficulty.add_theme_color_override("font_color", df["color"])
+	btn_story.text = Localization.tr_key("btn_story")
 	btn_leaderboard.text = Localization.tr_key("btn_leaderboard_short")
-	btn_codex.text = Localization.tr_key("btn_story")
-	btn_language.text = Localization.current_label()
 	btn_settings.text = Localization.tr_key("btn_settings")
-	btn_credits.text = Localization.tr_key("btn_credits_short")
+	_can_upgrade = _upgrade_affordable()
+	btn_shop.queue_redraw()
+	var tone = Stages.get_stage(GameData.selected_stage).get("bg", {})
+	camp.dress(GameData.selected_character, String(tone.get("ground", "forest")))
 	_refresh_resume_cta()
+	_layout()
 
-# Show "next upgrade ready" if any shop upgrade is affordable now, otherwise
-# "X gold to next upgrade" using the cheapest upgrade still below max. Falls
-# back to "all maxed" once every upgrade is at 10. Keeps menu motivation in
-# view without adding new data sources.
-func _next_goal_text() -> String:
-	var cheapest: int = -1
+func _set_slot(slot: Button, caption_key: String, value: String) -> void:
+	slot.get_node("Caption").text = Localization.tr_key(caption_key)
+	slot.get_node("Value").text = value
+
+func _upgrade_affordable() -> bool:
 	for key in GameData.permanent_upgrades.keys():
 		var cost: int = GameData.get_upgrade_cost(key)
-		if cost <= 0:
-			continue
-		if cheapest < 0 or cost < cheapest:
-			cheapest = cost
-	if cheapest < 0:
-		return Localization.tr_key("menu_next_goal_maxed")
-	if GameData.gold >= cheapest:
-		next_goal_label.add_theme_color_override("font_color", Color(0.95, 0.85, 0.35, 1.0))
-		return Localization.tr_key("menu_next_goal_ready")
-	next_goal_label.add_theme_color_override("font_color", Color(0.78, 0.84, 1, 1))
-	return Localization.tr_key("menu_next_goal_fmt") % (cheapest - GameData.gold)
+		if cost > 0 and GameData.gold >= cost:
+			return true
+	return false
+
+# With a run to go back to, that is the main button and "new game" steps back
+# to plain type.
+func _refresh_resume_cta() -> void:
+	var summary := RunPersist.get_save_summary() if RunPersist.has_save() else {}
+	var saved: bool = not summary.is_empty()
+	_resume_btn.get_parent().visible = saved
+	btn_play.custom_minimum_size.y = 76.0 if saved else 112.0
+	btn_play.text = Localization.tr_key("btn_start_new_run" if saved else "btn_play")
+	btn_play.add_theme_font_size_override("font_size", 30 if saved else 54)
+	if saved:
+		_plain(btn_play)
+	else:
+		_solid(btn_play)
+		return
+	_resume_btn.text = Localization.tr_key("btn_resume_run")
+	var seconds := int(summary.get("elapsed", 0))
+	_resume_label.text = Localization.tr_key("resume_run_info_fmt") % [
+		Stages.display_name(String(summary.get("stage", ""))),
+		int(summary.get("level", 1)), seconds / 60, seconds % 60]
 
 func _on_language_changed(_lang: String) -> void:
 	_close_confirm()
@@ -267,13 +272,7 @@ func _on_difficulty_pressed() -> void:
 	GameData.cycle_difficulty()
 	_refresh()
 
-func _on_credits_pressed() -> void:
-	Transition.change_scene("res://scenes/ui/CreditsUI.tscn")
-
-func _on_codex_pressed() -> void:
-	# Button keeps the codex variable name for layout stability, but the
-	# main-menu route now opens StoryUI (which hosts a "용어집 →" link to
-	# CodexUI inside it). User-facing label is "스토리".
+func _on_story_pressed() -> void:
 	Transition.change_scene("res://scenes/ui/StoryUI.tscn")
 
 func _on_leaderboard_pressed() -> void:
@@ -282,58 +281,12 @@ func _on_leaderboard_pressed() -> void:
 		return
 	LeaderboardManager.show_all_leaderboards()
 
-func _on_language_pressed() -> void:
-	Localization.cycle_language()
-
 func _on_settings_pressed() -> void:
 	Transition.change_scene("res://scenes/ui/SettingsUI.tscn")
 
-# --- Resume CTA (v0.29.0) ---
-
-func _build_resume_cta() -> void:
-	# Inject above the existing Play button so it's the first thing the eye
-	# lands on when there's an in-progress run. Hidden when no save exists.
-	var parent := btn_play.get_parent()
-	if parent == null:
-		return
-	var container := VBoxContainer.new()
-	container.name = "ResumeBox"
-	container.add_theme_constant_override("separation", 4)
-	parent.add_child(container)
-	parent.move_child(container, btn_play.get_index())
-	_resume_btn = Button.new()
-	_resume_btn.custom_minimum_size = Vector2(0, 72)
-	_resume_btn.add_theme_font_size_override("font_size", 28)
-	ButtonStyles.apply(_resume_btn, ButtonStyles.VICTORY)
-	_resume_btn.pressed.connect(_on_resume_pressed)
-	container.add_child(_resume_btn)
-	_resume_label = Label.new()
-	_resume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_resume_label.add_theme_font_size_override("font_size", 18)
-	_resume_label.add_theme_color_override("font_color", Color(0.85, 0.9, 1, 0.85))
-	container.add_child(_resume_label)
-	_refresh_resume_cta()
-
-func _refresh_resume_cta() -> void:
-	if _resume_btn == null:
-		return
-	if not RunPersist.has_save():
-		_resume_btn.get_parent().visible = false
-		return
-	var summary := RunPersist.get_save_summary()
-	if summary.is_empty():
-		_resume_btn.get_parent().visible = false
-		return
-	_resume_btn.get_parent().visible = true
-	_resume_btn.text = Localization.tr_key("btn_resume_run")
-	var stage_name := Stages.display_name(String(summary.get("stage", "")))
-	var lvl := int(summary.get("level", 1))
-	var seconds := int(summary.get("elapsed", 0))
-	_resume_label.text = Localization.tr_key("resume_run_info_fmt") % [stage_name, lvl, seconds / 60, seconds % 60]
-
 # --- Confirm dialogs (quit app on Android Back / discard saved run) ---
 #
-# 게임 톤에 맞춰 PanelContainer + ButtonStyles 기반 커스텀 모달을 직접 그린다.
+# 게임 톤에 맞춰 PanelContainer 기반 커스텀 모달을 직접 그린다.
 # AcceptDialog는 OS-window 위젯이라 다른 메뉴와 시각적으로 어긋났음.
 # CanvasLayer로 분리해두면 메인 메뉴의 다른 입력을 자연스럽게 차단할 수 있다.
 
@@ -379,27 +332,28 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dialog_layer.add_child(center)
 	var panel := PanelContainer.new()
-	var sb := UIKit.card_style()
-	sb.set_content_margin_all(28)
+	var sb := _flat(Color(0.082, 0.075, 0.078))
+	sb.set_content_margin_all(32)
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
 	var vbox := VBoxContainer.new()
 	vbox.custom_minimum_size = Vector2(440, 0)
 	vbox.add_theme_constant_override("separation", 18)
 	panel.add_child(vbox)
-	var title := Label.new()
-	title.text = title_text
-	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", Color(1, 1, 1, 1))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vbox.add_child(title)
+	var heading := Label.new()
+	heading.text = title_text
+	heading.add_theme_font_override("font", TITLE_FONT)
+	heading.add_theme_font_size_override("font_size", 34)
+	heading.add_theme_color_override("font_color", INK)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(heading)
 	if body_text != "":
 		var body := Label.new()
 		body.name = "Body"
 		body.text = body_text
 		body.add_theme_font_size_override("font_size", 20)
-		body.add_theme_color_override("font_color", Color(0.85, 0.9, 1, 0.9))
+		body.add_theme_color_override("font_color", INK_QUIET)
 		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(body)
@@ -414,7 +368,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	btn_cancel.custom_minimum_size = Vector2(0, 72)
 	btn_cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_cancel.add_theme_font_size_override("font_size", 24)
-	ButtonStyles.apply(btn_cancel, ButtonStyles.NEUTRAL)
+	_plain(btn_cancel)
 	btn_cancel.pressed.connect(_close_confirm)
 	btn_row.add_child(btn_cancel)
 	var btn_confirm := Button.new()
@@ -423,7 +377,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	btn_confirm.custom_minimum_size = Vector2(0, 72)
 	btn_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_confirm.add_theme_font_size_override("font_size", 24)
-	ButtonStyles.apply(btn_confirm, ButtonStyles.DEFEAT)
+	_solid(btn_confirm)
 	btn_confirm.pressed.connect(on_confirm)
 	btn_row.add_child(btn_confirm)
 
