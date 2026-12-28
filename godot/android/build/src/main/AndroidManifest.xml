@@ -38,7 +38,7 @@
             android:value="@string/game_services_project_id" />
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-7262251786684458~8740027261" />
         <meta-data
             android:name="org.godotengine.plugin.v2.NightseedStore"
             android:value="com.godot.game.StorePlugin" />

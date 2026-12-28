@@ -13,10 +13,9 @@ extends Node
 ##   - rewarded_dismissed(tag) — fires when the user closes before the reward
 ##   - rewarded_failed(tag, reason) — fires on load/show error
 ##
-## ENABLED gates everything. While ENABLED=true with the Google test ad-unit
-## ID below, the plugin serves test ads only — this is the configuration we
-## ship to the closed-testing track until the real AdMob IDs are issued.
-## See docs/ADMOB_SETUP.md for the swap procedure.
+## ENABLED gates everything. The ad unit below is the real one: never watch or
+## tap its ads on our own devices unless they are registered as test devices
+## in AdMob. See docs/ADMOB_SETUP.md.
 
 signal rewarded_granted(tag: String)
 signal rewarded_dismissed(tag: String)
@@ -26,11 +25,9 @@ signal rewarded_failed(tag: String, reason: String)
 # plugin. Production builds with real IDs keep this true.
 const ENABLED: bool = true
 
-# Google's official Rewarded test unit ID — safe to call repeatedly, never
-# generates revenue, and avoids the policy violation that comes with hitting
-# real units during development. Replace with the real
-# ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ when AdMob issues it.
-const REWARDED_UNIT_ID: String = "ca-app-pub-3940256099942544/5224354917"
+# Real unit since v0.40.0. For local checks swap in Google's sample unit,
+# ca-app-pub-3940256099942544/5224354917.
+const REWARDED_UNIT_ID: String = "ca-app-pub-7262251786684458/7817827831"
 
 const SAMPLE_PUBLISHER: String = "ca-app-pub-3940256099942544/"
 
