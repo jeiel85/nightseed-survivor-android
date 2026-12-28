@@ -337,13 +337,13 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
 	var vbox := VBoxContainer.new()
-	vbox.custom_minimum_size = Vector2(440, 0)
+	vbox.custom_minimum_size = Vector2(560, 0)
 	vbox.add_theme_constant_override("separation", 18)
 	panel.add_child(vbox)
 	var heading := Label.new()
 	heading.text = title_text
 	heading.add_theme_font_override("font", TITLE_FONT)
-	heading.add_theme_font_size_override("font_size", 34)
+	heading.add_theme_font_size_override("font_size", 40)
 	heading.add_theme_color_override("font_color", INK)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -352,7 +352,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 		var body := Label.new()
 		body.name = "Body"
 		body.text = body_text
-		body.add_theme_font_size_override("font_size", 20)
+		body.add_theme_font_size_override("font_size", 24)
 		body.add_theme_color_override("font_color", INK_QUIET)
 		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -367,7 +367,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	btn_cancel.text = Localization.tr_key("btn_cancel")
 	btn_cancel.custom_minimum_size = Vector2(0, 72)
 	btn_cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_cancel.add_theme_font_size_override("font_size", 24)
+	btn_cancel.add_theme_font_size_override("font_size", 28)
 	_plain(btn_cancel)
 	btn_cancel.pressed.connect(_close_confirm)
 	btn_row.add_child(btn_cancel)
@@ -376,7 +376,7 @@ func _show_confirm(title_text: String, body_text: String, confirm_text: String, 
 	btn_confirm.text = confirm_text
 	btn_confirm.custom_minimum_size = Vector2(0, 72)
 	btn_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_confirm.add_theme_font_size_override("font_size", 24)
+	btn_confirm.add_theme_font_size_override("font_size", 28)
 	_solid(btn_confirm)
 	btn_confirm.pressed.connect(on_confirm)
 	btn_row.add_child(btn_confirm)

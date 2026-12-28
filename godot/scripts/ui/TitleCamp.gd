@@ -12,6 +12,9 @@ const CAMPFIRE := preload("res://assets/sprites/title/campfire.png")
 const LIGHT_SHADER := preload("res://shaders/campfire_light.gdshader")
 const FLAME_SHADER := preload("res://shaders/low_flame.gdshader")
 
+# The hero faces the fire; what hunts stays half in the dark.
+const HERO_LIGHT := Color(1.35, 1.3, 1.25)
+const FOE_SHADE := Color(0.62, 0.6, 0.66)
 const RED := Color(1.0, 0.27, 0.18)
 const BREATH_SECONDS := 9.0
 const FLARE_SECONDS := 2.6
@@ -114,7 +117,7 @@ func _shadow(feet: Vector2, width: float) -> void:
 
 func _stand(tex: Texture2D, feet: Vector2, h: float, stretch: float = 1.0) -> void:
 	var w := h * tex.get_width() / tex.get_height()
-	draw_texture_rect(tex, Rect2(feet - Vector2(w * 0.5, h * stretch), Vector2(w, h * stretch)), false)
+	draw_texture_rect(tex, Rect2(feet - Vector2(w * 0.5, h * stretch), Vector2(w, h * stretch)), false, HERO_LIGHT)
 
 func _draw() -> void:
 	if _ground == null or _hero == null:
@@ -135,9 +138,9 @@ func _draw() -> void:
 			_shadow(Vector2(r.get_center().x, r.end.y - 4.0 * _unit), r.size.x * 0.7)
 		var tex: Texture2D = _art[FOES[i]["art"]]
 		if FOES[i].get("flip", false):
-			draw_texture_rect(tex, Rect2(r.position, Vector2(-r.size.x, r.size.y)), false)
+			draw_texture_rect(tex, Rect2(r.position, Vector2(-r.size.x, r.size.y)), false, FOE_SHADE)
 		else:
-			draw_texture_rect(tex, r, false)
+			draw_texture_rect(tex, r, false, FOE_SHADE)
 	var feet := _fire + Vector2(-196, -8) * _unit
 	_shadow(feet - Vector2(0, 5) * _unit, 170.0 * _unit)
 	_stand(_hero, feet, 300.0 * _unit, 1.0 + 0.007 * sin(_time * 1.9))

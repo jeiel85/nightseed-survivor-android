@@ -69,6 +69,7 @@ func _run() -> void:
 	current_scene._on_play_pressed()
 	await create_timer(0.4).timeout
 	await _shot("28_MainMenu_confirm")
+	await _feature_graphic()
 	print("GALLERY: DONE")
 	quit(0)
 
@@ -124,3 +125,35 @@ func _close_levelups(gr: Node) -> void:
 			return
 		gr.level_up_ui._on_card_selected(0, true)
 		await create_timer(0.1).timeout
+
+# The store's 1024x500 banner, from the title picture itself.
+func _feature_graphic() -> void:
+	current_scene.queue_free()
+	await process_frame
+	root.size = Vector2i(1024, 500)
+	var board := Control.new()
+	root.add_child(board)
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	await process_frame
+	var view := board.get_viewport_rect().size
+	var night := ColorRect.new()
+	night.color = Color(0.027, 0.027, 0.039)
+	night.size = view
+	board.add_child(night)
+	var camp := TitleCamp.new()
+	camp.size = Vector2(view.x * 0.56, view.y)
+	camp.position = Vector2(view.x * 0.44, 0)
+	board.add_child(camp)
+	camp.dress("vagrant", "forest")
+	camp.place(Vector2(camp.size.x * 0.58, view.y * 0.74), view.y / 560.0)
+	var title := Label.new()
+	title.text = "잔불의\n밤"
+	title.add_theme_font_override("font", load("res://assets/fonts/title_font.tres"))
+	title.add_theme_font_size_override("font_size", int(view.y * 0.36))
+	title.add_theme_constant_override("line_spacing", int(view.y * -0.04))
+	title.add_theme_color_override("font_color", Color(0.925, 0.886, 0.816))
+	board.add_child(title)
+	title.position = Vector2(view.x * 0.06, view.y * 0.08)
+	await create_timer(1.2).timeout
+	await _shot("29_feature_graphic")
+	board.queue_free()
