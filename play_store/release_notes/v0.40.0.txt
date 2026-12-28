@@ -1,0 +1,18 @@
+<ko-KR>
+🌙 잔불의 밤
+
+• 이동만으로 싸우는 5분 생존 게임입니다
+• 적을 고리 안으로 끌어들이면 달의 폭발이 터집니다
+• 보물 상자와 다섯 가지 무기 진화가 있습니다
+• 부활과 골드 2배 광고는 원할 때만, 하루 10번까지 봅니다
+• 광고 제거를 한 번 구매하면 광고 없이 씁니다
+</ko-KR>
+<en-US>
+🌙 Nightseed Survivor
+
+• A five-minute survival game: just move, attacks are automatic
+• Lure enemies into the ring to set off the Moonburst
+• Treasure chests and five weapon evolutions
+• Optional ads for revive and double gold, up to 10 a day
+• One purchase removes the ads
+</en-US>

@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## v0.40.0 - 2026-12-28 (실제 광고로 전환)
+
+### Changed
+
+- 보상형 광고를 Google 시험용에서 실제 광고 단위로 바꿨습니다. 앱 ID는 `config.gd`와 `AndroidManifest.xml`, 광고 단위는 `AdManager.gd`에 있습니다.
+- 개인정보처리방침에 실제 광고를 쓰기 시작한 버전을 적었습니다.
+- Android / Android AAB `versionCode` 44 → 45, `versionName` 0.39.0 → 0.40.0.
+
 ## v0.39.0 - 2026-12-27 (그림 · 전투 · 화면 전면 개편)
 
 ### Added
