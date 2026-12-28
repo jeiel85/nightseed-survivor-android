@@ -53,7 +53,7 @@ func _ready() -> void:
 	_hint = Label.new()
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_theme_font_size_override("font_size", 24)
-	_hint.add_theme_color_override("font_color", UIKit.TEXT_MUTED)
+	_hint.add_theme_color_override("font_color", UIKit.INK_QUIET)
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hint)
 
@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 
 func _reveal(r: Dictionary) -> void:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UIKit.card_style(r["color"]))
+	card.add_theme_stylebox_override("panel", UIKit.marked_style(r["color"]))
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
@@ -117,7 +117,7 @@ func _reveal(r: Dictionary) -> void:
 	var text := VBoxContainer.new()
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(text)
-	for part in [[r["title"], 30, Color.WHITE], [r["line"], 22, UIKit.TITLE_GOLD]]:
+	for part in [[r["title"], 30, UIKit.INK], [r["line"], 22, UIKit.EMBER_TEXT]]:
 		var l := Label.new()
 		l.text = part[0]
 		l.add_theme_font_size_override("font_size", part[1])

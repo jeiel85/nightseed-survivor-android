@@ -37,7 +37,6 @@ const CHECKS := {
 }
 
 const TEXTURES := [
-	"res://assets/sprites/ui/story/icon_story_lock.png",
 	"res://assets/sprites/ui/icon_reward/icon_reward_coins.png",
 	"res://assets/sprites/ui/icon_hud/icon_hud_timer.png",
 	"res://assets/sprites/ui/icon_hud/icon_hud_kills.png",
@@ -50,9 +49,6 @@ const TEXTURES := [
 	"res://assets/sprites/title/hero_hunter.png",
 	"res://assets/sprites/title/hero_berserker.png",
 	"res://assets/sprites/title/hero_pyromancer.png",
-	"res://assets/sprites/ui/story/seal_forest.png",
-	"res://assets/sprites/ui/story/icon_story_book.png",
-	"res://assets/sprites/ui/story/chain_story_locked.png",
 ]
 
 func _initialize() -> void:

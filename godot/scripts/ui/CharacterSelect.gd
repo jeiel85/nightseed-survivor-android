@@ -1,198 +1,158 @@
-extends Control
+extends MenuPage
 
-@onready var gold_label: Label = $VBox/GoldLabel
-@onready var items_container: VBoxContainer = $VBox/Scroll/Items
-@onready var btn_back: Button = $VBox/BtnBack
+## The heroes by the campfire. Tapping one in the row below brings them to the
+## fire; an unlocked one is chosen at once, a locked one shows its price.
 
-@onready var title_label: Label = $VBox/Title
+const ART := "res://assets/sprites/title/hero_%s.png"
+const DARK := Color(0.16, 0.15, 0.18)
 
-func _ready() -> void:
-	AudioManager.play_bgm("menu")
-	btn_back.pressed.connect(_on_back_pressed)
-	if title_label:
-		title_label.text = Localization.tr_key("choose_character")
-	btn_back.text = Localization.tr_key("btn_back")
-	UIKit.apply_screen_chrome(self, title_label, btn_back)
-	if gold_label:
-		gold_label.add_theme_color_override("font_color", UIKit.TITLE_GOLD)
-	_build_cards()
-	_refresh_gold()
+var _shown := ""
+var _camp: TitleCamp
+var _name: Label
+var _desc: Label
+var _stats: HBoxContainer
+var _traits: VBoxContainer
+var _row: HBoxContainer
+var _unlock: Button
+var _chosen: Label
 
-func _build_cards() -> void:
-	for child in items_container.get_children():
-		child.queue_free()
+func _title_key() -> String:
+	return "choose_character"
+
+func _shows_gold() -> bool:
+	return true
+
+func _scrolls() -> bool:
+	return false
+
+func _build() -> void:
+	_shown = GameData.selected_character
+	_camp = TitleCamp.new()
+	_camp.watched = false
+	_camp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_camp.custom_minimum_size = Vector2(0, 300)
+	_camp.resized.connect(func() -> void:
+		var unit := clampf(_camp.size.y / 440.0, 0.7, 1.35)
+		_camp.place(Vector2(_camp.size.x * 0.5 + 78.0 * unit, _camp.size.y - 96.0 * unit), unit))
+	body.add_child(_camp)
+	_name = UIKit.label("", 46, UIKit.INK, true)
+	body.add_child(_name)
+	_desc = UIKit.paragraph("", 24, UIKit.INK_QUIET)
+	body.add_child(_desc)
+	_gap(18)
+	_stats = HBoxContainer.new()
+	_stats.add_theme_constant_override("separation", 12)
+	body.add_child(_stats)
+	_gap(16)
+	_traits = VBoxContainer.new()
+	_traits.add_theme_constant_override("separation", 14)
+	body.add_child(_traits)
+	_gap(20)
+	var foot := Control.new()
+	foot.custom_minimum_size = Vector2(0, 88)
+	body.add_child(foot)
+	_unlock = Button.new()
+	_unlock.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_unlock.add_theme_font_override("font", UIKit.TITLE_FONT)
+	_unlock.add_theme_font_size_override("font_size", 34)
+	ButtonStyles.solid(_unlock)
+	_unlock.pressed.connect(_on_unlock_pressed)
+	foot.add_child(_unlock)
+	_chosen = UIKit.label("", 27, UIKit.EMBER_TEXT)
+	_chosen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_chosen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chosen.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	foot.add_child(_chosen)
+	_gap(12)
+	_row = HBoxContainer.new()
+	_row.add_theme_constant_override("separation", 8)
+	body.add_child(_row)
 	for key in Characters.ORDER:
-		items_container.add_child(_make_card(key))
+		_row.add_child(_thumb(key))
+	_gap(10)
 
-func _make_card(key: String) -> PanelContainer:
-	var data: Dictionary = Characters.DATA[key]
-	var unlocked: bool = GameData.is_character_unlocked(key)
-	var selected: bool = GameData.selected_character == key
-	var card := PanelContainer.new()
-	card.name = "Card_" + key
-	card.custom_minimum_size = Vector2(0, 240)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UIKit.card_style(data["color"]))
-	UIKit.set_card_glow(card, selected)
+func _thumb(key: String) -> Button:
+	var b := Button.new()
+	b.name = key
+	b.custom_minimum_size = Vector2(0, 132)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_contents = true
+	ButtonStyles.plain(b)
+	b.add_theme_stylebox_override("normal", UIKit.flat(UIKit.SURFACE))
+	b.add_theme_stylebox_override("hover", UIKit.flat(UIKit.SURFACE))
+	b.pressed.connect(_show.bind(key))
+	var face := UIKit.picture(ART % key, Vector2.ZERO)
+	face.name = "Face"
+	face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	face.offset_top = 8
+	face.offset_bottom = -8
+	b.add_child(face)
+	b.draw.connect(func() -> void:
+		if _shown == key:
+			b.draw_rect(Rect2(0, b.size.y - 5, b.size.x, 5), UIKit.EMBER))
+	return b
 
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 14)
-	card.add_child(hbox)
-
-	# Portrait
-	var portrait := _make_portrait(data, unlocked, selected)
-	hbox.add_child(portrait)
-
-	var info := VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 4)
-	hbox.add_child(info)
-
-	var name_lbl := Label.new()
-	name_lbl.text = Characters.display_name(key)
-	name_lbl.add_theme_font_size_override("font_size", 28)
-	name_lbl.add_theme_color_override("font_color", UIKit.TITLE_GOLD if selected else UIKit.TEXT_PRIMARY)
-	info.add_child(name_lbl)
-
-	var desc_lbl := Label.new()
-	desc_lbl.text = Characters.display_desc(key)
-	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.add_theme_font_size_override("font_size", 18)
-	info.add_child(desc_lbl)
-
-	var stats_lbl := Label.new()
-	stats_lbl.text = Localization.tr_key("label_start_fmt") % LevelUpUI.weapon_display_name(String(data["starting_weapon"]))
-	stats_lbl.add_theme_font_size_override("font_size", 18)
-	stats_lbl.add_theme_color_override("font_color", data["color"])
-	info.add_child(stats_lbl)
-
-	var stat_summary := Label.new()
-	stat_summary.text = Characters.stat_summary(key)
-	stat_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stat_summary.add_theme_font_size_override("font_size", 16)
-	info.add_child(stat_summary)
-
-	# Signature passive — single line: name + condensed effect. Color matches
-	# the character so the trait reads as part of their identity.
-	var passive_name: String = Characters.display_passive_name(key)
-	if passive_name != "":
-		var signature_lbl := Label.new()
-		signature_lbl.text = Localization.tr_key("label_signature_fmt") % passive_name
-		signature_lbl.add_theme_font_size_override("font_size", 16)
-		var sig_c: Color = data["color"]
-		signature_lbl.add_theme_color_override("font_color", sig_c.lightened(0.15))
-		info.add_child(signature_lbl)
-		var passive_desc: String = Characters.display_passive_desc(key)
-		if passive_desc != "":
-			var sig_desc := Label.new()
-			sig_desc.text = passive_desc
-			sig_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			sig_desc.add_theme_font_size_override("font_size", 14)
-			sig_desc.add_theme_color_override("font_color", Color(0.78, 0.82, 0.88))
-			info.add_child(sig_desc)
-
-	var btn := Button.new()
-	btn.name = "ActionBtn"
-	# 모바일 터치 영역 최소 48dp 권장 — 720x1280 viewport 기준 88px ≈ 59dp.
-	btn.custom_minimum_size = Vector2(0, 88)
-	btn.add_theme_font_size_override("font_size", 22)
-	_setup_button(btn, key, data)
-	info.add_child(btn)
-
-	return card
-
-func _make_portrait(data: Dictionary, unlocked: bool, selected: bool) -> Control:
-	var portrait := Control.new()
-	portrait.name = "Portrait"
-	portrait.custom_minimum_size = Vector2(168, 0)
-
-	portrait.add_child(UIKit.plate(data["color"], selected))
-
-	# Centered character sprite
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.offset_top = 4
-	center.offset_bottom = -28
-	portrait.add_child(center)
-
-	var sprite := TextureRect.new()
-	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sprite.custom_minimum_size = Vector2(150, 170)
-	if data.has("sprite"):
-		sprite.texture = load(String(data["sprite"]))
-	if not unlocked:
-		# Dark silhouette for locked characters
-		sprite.modulate = Color(0.2, 0.22, 0.34, 1.0)
-	center.add_child(sprite)
-
-	# Weapon icon thumb (bottom-right)
-	var wname: String = String(data.get("starting_weapon", ""))
-	if wname != "":
-		var icon_path: String = "res://assets/sprites/icon_" + wname.to_lower().replace(" ", "_") + ".png"
-		if ResourceLoader.exists(icon_path):
-			var weapon_icon := TextureRect.new()
-			weapon_icon.texture = load(icon_path)
-			weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			weapon_icon.custom_minimum_size = Vector2(48, 48)
-			weapon_icon.anchor_left = 1.0
-			weapon_icon.anchor_top = 1.0
-			weapon_icon.anchor_right = 1.0
-			weapon_icon.anchor_bottom = 1.0
-			weapon_icon.offset_left = -54
-			weapon_icon.offset_top = -54
-			weapon_icon.offset_right = -6
-			weapon_icon.offset_bottom = -6
-			if not unlocked:
-				weapon_icon.modulate = Color(0.5, 0.5, 0.5, 0.6)
-			portrait.add_child(weapon_icon)
-
-	# Lock indicator
-	if not unlocked:
-		portrait.add_child(UIKit.lock_icon())
-
-	return portrait
-
-func _setup_button(btn: Button, key: String, data: Dictionary) -> void:
-	for c in btn.pressed.get_connections():
-		btn.pressed.disconnect(c["callable"])
-	if not GameData.is_character_unlocked(key):
-		var cost: int = int(data["unlock_cost"])
-		btn.text = Localization.tr_key("btn_unlock_fmt") % cost
-		btn.disabled = GameData.gold < cost
-		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
-		btn.pressed.connect(func(): _on_unlock_pressed(key, cost))
-	elif GameData.selected_character == key:
-		btn.text = Localization.tr_key("btn_selected")
-		btn.disabled = true
-		ButtonStyles.apply_stone(btn, ButtonStyles.LEADERBOARD)
-	else:
-		btn.text = Localization.tr_key("btn_select")
-		btn.disabled = false
-		ButtonStyles.apply_stone(btn, ButtonStyles.CHARACTER)
-		btn.pressed.connect(func(): _on_select_pressed(key))
-
-func _on_unlock_pressed(key: String, cost: int) -> void:
-	if GameData.try_unlock_character(key, cost):
+func _show(key: String) -> void:
+	_shown = key
+	if GameData.is_character_unlocked(key):
 		GameData.select_character(key)
-		_refresh_all()
+	_apply_text()
 
-func _on_select_pressed(key: String) -> void:
-	if GameData.select_character(key):
-		_refresh_all()
+func _apply_text() -> void:
+	super()
+	var data: Dictionary = Characters.DATA[_shown]
+	var open: bool = GameData.is_character_unlocked(_shown)
+	var ground = Stages.get_stage(GameData.selected_stage).get("bg", {})
+	_camp.hero_tint = Color.WHITE if open else DARK
+	_camp.dress(_shown, String(ground.get("ground", "forest")))
+	_name.text = Characters.display_name(_shown)
+	_desc.text = Characters.display_desc(_shown)
+	for box in [_stats, _traits]:
+		for child in box.get_children():
+			box.remove_child(child)
+			child.queue_free()
+	for stat in [["stat_hp", str(int(data["max_hp"]))], ["stat_speed", str(int(data["move_speed"]))],
+			["stat_cooldown", "×%.2f" % float(data["cooldown_mult"])], ["stat_magnet", str(int(data["xp_radius"]))]]:
+		var cell := VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_constant_override("separation", 0)
+		cell.add_child(UIKit.label(Localization.tr_key(stat[0]), 21, UIKit.INK_QUIET))
+		cell.add_child(UIKit.label(stat[1], 32, UIKit.INK, true))
+		_stats.add_child(cell)
+	var weapon := String(data["starting_weapon"])
+	_traits.add_child(UIKit.line())
+	_traits.add_child(_trait(Localization.tr_key("hero_weapon"), LevelUpUI.weapon_display_name(weapon), "", String(LevelUpUI.WEAPON_DATA[weapon]["icon"])))
+	_traits.add_child(_trait(Localization.tr_key("hero_trait"), Characters.display_passive_name(_shown), Characters.display_passive_desc(_shown), ""))
+	var cost := int(data["unlock_cost"])
+	_unlock.visible = not open
+	_unlock.text = Localization.tr_key("btn_unlock_fmt") % cost
+	_unlock.disabled = GameData.gold < cost
+	_chosen.visible = open
+	_chosen.text = Localization.tr_key("btn_selected")
+	for b in _row.get_children():
+		(b.get_node("Face") as Control).modulate = Color.WHITE if GameData.is_character_unlocked(b.name) else DARK
+		b.queue_redraw()
 
-func _refresh_all() -> void:
-	_refresh_gold()
-	# Rebuild all cards so portrait (border, lock icon, silhouette) reflects new state
-	_build_cards()
+func _trait(caption: String, value: String, text: String, icon: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var cap := UIKit.label(caption, 21, UIKit.INK_QUIET)
+	cap.custom_minimum_size = Vector2(110, 38)
+	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(cap)
+	if icon != "":
+		row.add_child(UIKit.picture(icon, Vector2(44, 44)))
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	col.add_theme_constant_override("separation", 2)
+	col.add_child(UIKit.label(value, 28, UIKit.INK, true))
+	if text != "":
+		col.add_child(UIKit.paragraph(text, 21, UIKit.INK_QUIET))
+	row.add_child(col)
+	return row
 
-func _refresh_gold() -> void:
-	gold_label.text = Localization.tr_key("label_gold") % GameData.gold
-
-func _on_back_pressed() -> void:
-	Transition.change_scene("res://scenes/ui/MainMenu.tscn")
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_on_back_pressed()
+func _on_unlock_pressed() -> void:
+	if GameData.try_unlock_character(_shown, int(Characters.DATA[_shown]["unlock_cost"])):
+		_show(_shown)

@@ -26,7 +26,7 @@ var _active_tween: Tween
 
 func _ready() -> void:
 	layer = 30
-	panel.add_theme_stylebox_override("panel", UIKit.card_style())
+	panel.add_theme_stylebox_override("panel", UIKit.panel_style())
 	panel.modulate.a = 0.0
 	panel.visible = false
 

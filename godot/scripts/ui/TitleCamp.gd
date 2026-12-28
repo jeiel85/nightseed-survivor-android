@@ -30,6 +30,10 @@ const FOES := [
 	{"art": "enemy_caster", "at": Vector2(0.80, 142), "h": 160.0, "eyes": Vector3(0.48, 0.577, 0.43), "color": RED, "flip": true},
 ]
 
+## Off on the hero screen: only the fire and whoever sits by it.
+var watched := true
+var hero_tint := Color.WHITE
+
 var _ground: Texture2D
 var _hero: Texture2D
 var _art := {}
@@ -117,7 +121,7 @@ func _shadow(feet: Vector2, width: float) -> void:
 
 func _stand(tex: Texture2D, feet: Vector2, h: float, stretch: float = 1.0) -> void:
 	var w := h * tex.get_width() / tex.get_height()
-	draw_texture_rect(tex, Rect2(feet - Vector2(w * 0.5, h * stretch), Vector2(w, h * stretch)), false, HERO_LIGHT)
+	draw_texture_rect(tex, Rect2(feet - Vector2(w * 0.5, h * stretch), Vector2(w, h * stretch)), false, HERO_LIGHT * hero_tint)
 
 func _draw() -> void:
 	if _ground == null or _hero == null:
@@ -132,7 +136,7 @@ func _draw() -> void:
 			draw_texture_rect(_ground, Rect2(x, y, tile, tile), false)
 			x += tile
 		y += tile
-	for i in range(FOES.size()):
+	for i in range(FOES.size() if watched else 0):
 		var r := _foe_rect(i)
 		if String(FOES[i]["art"]) != "enemy_bat":
 			_shadow(Vector2(r.get_center().x, r.end.y - 4.0 * _unit), r.size.x * 0.7)
@@ -153,7 +157,7 @@ func _draw_glow() -> void:
 	var p := _power()
 	var bed := Vector2(210, 110) * _unit * (0.9 + 0.1 * p)
 	_glow.draw_texture_rect(glow, Rect2(_fire - bed + Vector2(0, -14) * _unit, bed * 2.0), false, Color(1.0, 0.34, 0.07, 0.24 * p))
-	for i in range(FOES.size()):
+	for i in range(FOES.size() if watched else 0):
 		if _time > _next_blink[i]:
 			continue
 		var foe: Dictionary = FOES[i]
