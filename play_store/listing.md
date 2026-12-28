@@ -12,7 +12,7 @@
 | Package | com.nightseed.survivor |
 | Category | Games → Action |
 | Tags | Survival, Roguelite, Action, Casual |
-| Content rating | Everyone 10+ (cartoon violence, no gore/text) |
+| Content rating | Everyone 10+ (ESRB) / PEGI 7 / 12세 이상 (KO) |
 | Pricing | Free, optional rewarded ads (AdMob), one IAP that removes them (`remove_ads`) |
 | Google services | AdMob rewarded ads, Play Games (sign-in, leaderboards, cloud save) — Android build only |
 | Min Android | 7.0 (API 24) — AdMob plugin requirement, see CLAUDE.md |
@@ -200,13 +200,15 @@ Name, email, contacts, photos, files, microphone, camera, precise location, mess
 
 ---
 
-## Content Rating Questionnaire — likely answers
+## Content Rating Questionnaire — submitted answers
 
-When filling out the IARC questionnaire in Play Console:
+IARC questionnaire submitted in Play Console on 2026-12-28:
 
 | Question | Answer |
 |---|---|
-| Violence | Mild (cartoon, fantasy enemies, no blood/gore) |
+| Violence | Yes: unrealistic fantasy violence against human-looking enemies (casters, knights, an archer), monsters and animals (boar, bat) |
+| Blood | Small, rare stains on a sword and a shield; no gore |
+| Fear | Scary elements, often (dark, menacing tone); no horror |
 | Sexual content | None |
 | Profanity | None |
 | Drugs / alcohol | None |
@@ -218,7 +220,9 @@ When filling out the IARC questionnaire in Play Console:
 | Digital purchases | Yes (one purchase that removes ads) |
 | Unrestricted internet access | No (no browser; only Google's ad and Play Games services) |
 
-**Expected rating: Everyone 10+ (ESRB) / PEGI 7 / 전체이용가 (KO).**
+**Rating received: Everyone 10+ (ESRB) / PEGI 7 / 12세 이상 (KO).** Australia PG, Brazil 14, Taiwan 15+, Indonesia 15+, Saudi Arabia 12.
+
+Submit the questionnaire again when enemies, blood, fear or purchases change.
 
 ---
 
@@ -255,7 +259,7 @@ When filling out the IARC questionnaire in Play Console:
 - [ ] **Privacy policy URL** (above)
 - [ ] **App access**: Game is fully accessible, no login required (Play Games sign-in is optional)
 - [ ] **Ads**: Yes
-- [ ] **Content rating**: Complete IARC questionnaire (answers above) → Everyone 10+
+- [ ] **Content rating**: Complete IARC questionnaire (answers above) → Everyone 10+ / 12세 이상 (KO)
 - [ ] **Target audience and content**: Age 13+ (including younger ages brings the Families policy into play for the ads SDK)
 - [ ] **News app**: No
 - [ ] **COVID-19 contact tracing**: No
