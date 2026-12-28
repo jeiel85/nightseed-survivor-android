@@ -397,6 +397,7 @@ func _show_result(victory: bool) -> void:
 		result_title.modulate = Color(0.93, 0.36, 0.24)
 		result_subtitle.text = ""
 		AudioManager.play("defeat", 0.0)
+	result_subtitle.visible = result_subtitle.text != ""
 	_play_title_pop()
 	var tm := int(_survival_time)
 	_render_stats_with_gold(0, tm)

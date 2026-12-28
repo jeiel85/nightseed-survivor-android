@@ -62,6 +62,9 @@ func _ready() -> void:
 	_apply_text()
 	Localization.language_changed.connect(func(_lang: String) -> void: _apply_text())
 	resized.connect(_fit)
+	# Wrapped text first reports the height it would have at no width at all;
+	# without this the column would keep that size.
+	_column.minimum_size_changed.connect(_fit, CONNECT_DEFERRED)
 	_fit()
 
 func _title_key() -> String:

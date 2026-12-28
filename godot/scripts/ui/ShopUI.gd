@@ -42,7 +42,7 @@ func _row(key: String, icon: String) -> Control:
 	buy.add_theme_font_size_override("font_size", 26)
 	buy.text = Localization.tr_key("price_gold_fmt") % cost if cost > 0 else Localization.tr_key("btn_max")
 	buy.disabled = cost <= 0 or GameData.gold < cost
-	ButtonStyles.solid(buy)
+	ButtonStyles.surface(buy)
 	buy.pressed.connect(func() -> void:
 		if GameData.try_upgrade(key):
 			_apply_text())

@@ -46,7 +46,7 @@ func _strip(stage: Dictionary) -> Button:
 	var ground := UIKit.picture(GROUND % String(stage["bg"]["ground"]), Vector2.ZERO)
 	ground.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ground.modulate = Color(1.0, 0.88, 0.74) if chosen else (Color(0.56, 0.54, 0.56) if open else Color(0.24, 0.24, 0.28))
+	ground.modulate = Color(1.0, 0.88, 0.74) if chosen else (Color(0.66, 0.63, 0.64) if open else Color(0.42, 0.42, 0.48))
 	strip.add_child(ground)
 	var foes: Array = FOES.get(id, [])
 	for i in range(foes.size()):
@@ -56,7 +56,7 @@ func _strip(stage: Dictionary) -> Button:
 		foe.offset_right = -148 + i * 128
 		foe.offset_top = 14 + i * 26
 		foe.offset_bottom = -20 + i * 14
-		foe.modulate = Color.WHITE if chosen else (Color(0.66, 0.64, 0.68) if open else Color(0.10, 0.10, 0.13))
+		foe.modulate = Color.WHITE if chosen else (Color(0.66, 0.64, 0.68) if open else Color(0.17, 0.17, 0.21))
 		strip.add_child(foe)
 	strip.add_child(_shade())
 	var text := VBoxContainer.new()
@@ -85,11 +85,14 @@ func _strip(stage: Dictionary) -> Button:
 		buy.custom_minimum_size = Vector2(230, 64)
 		buy.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		buy.add_theme_font_size_override("font_size", 24)
-		ButtonStyles.solid(buy)
+		ButtonStyles.surface(buy)
 		buy.pressed.connect(func() -> void:
 			if GameData.try_unlock_stage(id, cost):
 				GameData.select_stage(id)
 				_apply_text())
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(0, 4)
+		text.add_child(gap)
 		text.add_child(buy)
 	if chosen:
 		var mark := ColorRect.new()
