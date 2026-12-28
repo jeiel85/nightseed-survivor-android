@@ -156,7 +156,7 @@ func _layout() -> void:
 	title.size = title.get_minimum_size()
 	var title_end := title.position.y + title.size.y
 	# The picture fills what is left between the title and the buttons.
-	var unit := clampf((floor_y - title_end) / 560.0, 0.72, 1.3)
+	var unit := clampf((floor_y - title_end) / 560.0, 0.72, 1.16)
 	camp.place(Vector2(size.x * 0.5 + 62.0 * unit, floor_y - 178.0 * unit), unit)
 	shade.offset_top = floor_y - 110.0
 	shade.offset_bottom = floor_y + 24.0
@@ -180,7 +180,7 @@ func _top_inset() -> float:
 
 func _refresh() -> void:
 	title.text = Localization.tr_key("app_title")
-	gold_label.text = Localization.tr_key("label_gold") % GameData.gold
+	gold_label.text = Localization.tr_key("menu_gold_fmt") % GameData.gold
 	_set_slot(btn_character, "menu_slot_hero", Characters.display_name(GameData.selected_character))
 	_set_slot(btn_stage, "menu_slot_stage", Stages.display_name(GameData.selected_stage))
 	_set_slot(btn_difficulty, "menu_slot_difficulty", Difficulty.display_name(GameData.difficulty))

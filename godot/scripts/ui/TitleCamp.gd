@@ -9,7 +9,6 @@ extends Control
 const HERO_PATH := "res://assets/sprites/title/hero_%s.png"
 const GROUND_PATH := "res://assets/sprites/ground_%s.webp"
 const CAMPFIRE := preload("res://assets/sprites/title/campfire.png")
-const ROCK := preload("res://assets/sprites/decor_rock.png")
 const LIGHT_SHADER := preload("res://shaders/campfire_light.gdshader")
 const FLAME_SHADER := preload("res://shaders/low_flame.gdshader")
 
@@ -17,15 +16,15 @@ const RED := Color(1.0, 0.27, 0.18)
 const BREATH_SECONDS := 9.0
 const FLARE_SECONDS := 2.6
 
-# at: feet, from the fire in units of half the picture's width / of `_unit`.
+# at: feet; x from the middle in halves of the picture's width, y from the fire in `_unit`.
 # eyes: left x, right x and y inside the sprite.
 const FOES := [
-	{"art": "enemy_bat", "at": Vector2(-0.30, -380), "h": 84.0, "eyes": Vector3(0.457, 0.56, 0.615), "color": RED},
-	{"art": "enemy_bat", "at": Vector2(0.52, -345), "h": 72.0, "eyes": Vector3(0.457, 0.56, 0.615), "color": RED},
-	{"art": "enemy_caster", "at": Vector2(-0.84, -205), "h": 176.0, "eyes": Vector3(0.48, 0.577, 0.43), "color": RED},
-	{"art": "enemy_hound", "at": Vector2(0.80, -140), "h": 172.0, "eyes": Vector3(0.417, 0.62, 0.612), "color": Color(0.43, 0.8, 1.0)},
-	{"art": "enemy_dasher", "at": Vector2(-0.80, 178), "h": 158.0, "eyes": Vector3(0.42, 0.637, 0.50), "color": Color(1.0, 0.66, 0.16), "flip": true},
-	{"art": "enemy_caster", "at": Vector2(0.88, 130), "h": 160.0, "eyes": Vector3(0.48, 0.577, 0.43), "color": RED, "flip": true},
+	{"art": "enemy_bat", "at": Vector2(-0.02, -292), "h": 84.0, "eyes": Vector3(0.457, 0.56, 0.615), "color": RED},
+	{"art": "enemy_bat", "at": Vector2(0.50, -262), "h": 72.0, "eyes": Vector3(0.457, 0.56, 0.615), "color": RED},
+	{"art": "enemy_caster", "at": Vector2(-0.82, -180), "h": 176.0, "eyes": Vector3(0.48, 0.577, 0.43), "color": RED},
+	{"art": "enemy_hound", "at": Vector2(0.72, -92), "h": 172.0, "eyes": Vector3(0.417, 0.62, 0.612), "color": Color(0.43, 0.8, 1.0)},
+	{"art": "enemy_dasher", "at": Vector2(-0.76, 150), "h": 158.0, "eyes": Vector3(0.42, 0.637, 0.50), "color": Color(1.0, 0.66, 0.16), "flip": true},
+	{"art": "enemy_caster", "at": Vector2(0.80, 142), "h": 160.0, "eyes": Vector3(0.48, 0.577, 0.43), "color": RED, "flip": true},
 ]
 
 var _ground: Texture2D
@@ -64,8 +63,8 @@ func place(fire: Vector2, unit: float) -> void:
 	_fire = fire
 	_unit = unit
 	_lit.set_shader_parameter("fire", fire)
-	_flame_rect.size = Vector2(230, 170) * unit
-	_flame_rect.position = fire + Vector2(-115, -190) * unit
+	_flame_rect.size = Vector2(176, 200) * unit
+	_flame_rect.position = fire + Vector2(-88, -174) * unit
 
 func dress(hero: String, ground: String) -> void:
 	_hero = load(HERO_PATH % hero)
@@ -100,7 +99,7 @@ func _foe_rect(i: int) -> Rect2:
 	var foe: Dictionary = FOES[i]
 	var tex: Texture2D = _art[foe["art"]]
 	var h: float = foe["h"] * _unit
-	var from_fire := Vector2(foe["at"].x * minf(size.x, 860.0 * _unit) * 0.5, foe["at"].y * _unit)
+	var from_fire := Vector2(foe["at"].x * minf(size.x, 860.0 * _unit) * 0.5 + size.x * 0.5 - _fire.x, foe["at"].y * _unit)
 	# Closer in the dark, further back from a fed fire.
 	from_fire *= 0.95 + 0.07 * _breath() + 0.14 * sqrt(_flare)
 	if String(foe["art"]) == "enemy_bat":
@@ -139,10 +138,7 @@ func _draw() -> void:
 			draw_texture_rect(tex, Rect2(r.position, Vector2(-r.size.x, r.size.y)), false)
 		else:
 			draw_texture_rect(tex, r, false)
-	var rock := _fire + Vector2(236, -66) * _unit
-	_shadow(rock - Vector2(0, 8) * _unit, 110.0 * _unit)
-	_stand(ROCK, rock, 118.0 * _unit)
-	var feet := _fire + Vector2(-188, -8) * _unit
+	var feet := _fire + Vector2(-196, -8) * _unit
 	_shadow(feet - Vector2(0, 5) * _unit, 170.0 * _unit)
 	_stand(_hero, feet, 300.0 * _unit, 1.0 + 0.007 * sin(_time * 1.9))
 	var w := 330.0 * _unit
@@ -153,7 +149,7 @@ func _draw_glow() -> void:
 	var glow := BattleFx.glow_texture()
 	var p := _power()
 	var bed := Vector2(210, 110) * _unit * (0.9 + 0.1 * p)
-	_glow.draw_texture_rect(glow, Rect2(_fire - bed + Vector2(0, -14) * _unit, bed * 2.0), false, Color(1.0, 0.34, 0.07, 0.34 * p))
+	_glow.draw_texture_rect(glow, Rect2(_fire - bed + Vector2(0, -14) * _unit, bed * 2.0), false, Color(1.0, 0.34, 0.07, 0.24 * p))
 	for i in range(FOES.size()):
 		if _time > _next_blink[i]:
 			continue

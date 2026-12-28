@@ -13,6 +13,6 @@ void vertex() {
 
 void fragment() {
 	float r = length((at - fire) / vec2(1.0, 0.86)) / reach;
-	float lit = pow(clamp(1.0 - r, 0.0, 1.0), 1.6) * 2.1 * power + 0.07 * clamp(1.0 - r * 0.55, 0.0, 1.0);
-	COLOR.rgb *= vec3(1.25, 0.8, 0.5) * lit + vec3(0.016, 0.019, 0.04);
+	float lit = pow(clamp(1.0 - r, 0.0, 1.0), 1.6) * 1.7 * power + 0.07 * clamp(1.0 - r * 0.55, 0.0, 1.0);
+	COLOR.rgb *= vec3(1.25, 0.86, 0.58) * min(lit, 1.05) + vec3(0.016, 0.019, 0.04);
 }

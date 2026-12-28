@@ -47,6 +47,7 @@ theme_override_constants/separation = 22
 [node name="BtnCharacter" type="Button" parent="Bottom/Loadout"]
 custom_minimum_size = Vector2(1, 92)
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
 
 [node name="Caption" type="Label" parent="Bottom/Loadout/BtnCharacter"]
 anchor_right = 1.0
@@ -64,11 +65,12 @@ mouse_filter = 2
 clip_text = true
 text_overrun_behavior = 3
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 
 [node name="BtnStage" type="Button" parent="Bottom/Loadout"]
 custom_minimum_size = Vector2(1, 92)
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
 
 [node name="Caption" type="Label" parent="Bottom/Loadout/BtnStage"]
 anchor_right = 1.0
@@ -86,11 +88,12 @@ mouse_filter = 2
 clip_text = true
 text_overrun_behavior = 3
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 
 [node name="BtnDifficulty" type="Button" parent="Bottom/Loadout"]
 custom_minimum_size = Vector2(1, 92)
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.85
 
 [node name="Caption" type="Label" parent="Bottom/Loadout/BtnDifficulty"]
 anchor_right = 1.0
@@ -108,7 +111,7 @@ mouse_filter = 2
 clip_text = true
 text_overrun_behavior = 3
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 
 [node name="Gap" type="Control" parent="Bottom"]
 custom_minimum_size = Vector2(0, 22)

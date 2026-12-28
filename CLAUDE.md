@@ -86,14 +86,14 @@
 
 ## 미해결/대기 항목
 
-- **Play Games Services**: 2026-05-14 활성화 완료. App ID `442399975649`, 6개 리더보드 ID 코드 반영됨 ([godot/scripts/core/LeaderboardManager.gd](godot/scripts/core/LeaderboardManager.gd), [godot/android/build/res/values/game_services_ids.xml](godot/android/build/res/values/game_services_ids.xml)). Play App Signing 사용 — OAuth client 등록 SHA-1은 `DA:65:E3:75:98:2B:4D:6D:B2:26:7C:D5:A8:E7:89:15:F2:AB:EF:FB`. OAuth 동의 화면은 테스트 모드 (jeiel85@gmail.com 테스터 등록). 다음 빌드(v0.19.0+)부터 폰에서 PGS 로그인/리더보드 동작 검증 필요.
+- **Play Games Services**: 2026-05-14 활성화 완료. App ID `442399975649`, 6개 리더보드 ID 코드 반영됨 ([godot/scripts/core/LeaderboardManager.gd](godot/scripts/core/LeaderboardManager.gd), [godot/android/build/res/values/game_services_ids.xml](godot/android/build/res/values/game_services_ids.xml)). Play App Signing 사용 — OAuth client 등록 SHA-1은 `DA:65:E3:75:98:2B:4D:6D:B2:26:7C:D5:A8:E7:89:15:F2:AB:EF:FB`. OAuth 동의 화면은 2026-12-28 프로덕션으로 게시. 다음 빌드(v0.19.0+)부터 폰에서 PGS 로그인/리더보드 동작 검증 필요.
 - **AdMob**: v0.40.0부터 실제 광고 ID. 우리 기기에서 실제 광고를 보거나 누르지 말 것. 정식 출시 뒤 AdMob에서 스토어를 연결해야 광고 제한이 풀림 (`docs/ADMOB_SETUP.md`)
 - **iOS**: 안 함 (Mac + Apple Dev 계정 필요)
 
 ## 자산 라이선스 (커밋 메시지/릴리즈 노트 작성 시 참고)
 
 - 그림: Codex(OpenAI) 이미지 생성 (2026-12, 프롬프트 `docs/prompts/survivor_v2/`). 스토리 화면은 2026-05 AI 생성분
-- 폰트: Pretendard(본문) + Galmuri 11(없는 글자 대체), 둘 다 SIL OFL
+- 폰트: Pretendard(본문) + 송명 Song Myung(메인 화면 제목·버튼) + Galmuri 11(없는 글자 대체), 모두 SIL OFL
 - PGS 플러그인: godot-sdk-integrations/godot-play-game-services v3.1.0 (MIT)
 - COI service worker: gzuidhof/coi-serviceworker (MIT)
 - 사운드/음악: `scripts/synthesize_audio.py`로 합성한 OGG (외부 음원 없음)

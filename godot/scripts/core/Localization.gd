@@ -15,6 +15,7 @@ const DEFAULT_LANG: String = "en"
 const STRINGS: Dictionary = {
 	# --- Main menu ---
 	"app_title":           {"en": "Nightseed\nSurvivor", "ko": "잔불의 밤"},
+	"menu_gold_fmt":       {"en": "Gold %d", "ko": "골드 %d"},
 	"menu_slot_hero":      {"en": "Hero", "ko": "캐릭터"},
 	"menu_slot_stage":     {"en": "Stage", "ko": "스테이지"},
 	"menu_slot_difficulty": {"en": "Difficulty", "ko": "난이도"},
@@ -279,7 +280,7 @@ const STRINGS: Dictionary = {
 	"credits_art_header":     {"en": "★ ART", "ko": "★ 그림"},
 	"credits_art_body":       {"en": "Art: made with OpenAI Codex image generation.", "ko": "그림: OpenAI Codex 이미지 생성으로 제작"},
 	"credits_font_header":    {"en": "★ FONT", "ko": "★ 글꼴"},
-	"credits_font_body":      {"en": "Pretendard, Galmuri 11 — SIL Open Font License 1.1", "ko": "Pretendard, Galmuri 11 — SIL Open Font License 1.1"},
+	"credits_font_body":      {"en": "Pretendard, Song Myung, Galmuri 11 — SIL Open Font License 1.1", "ko": "Pretendard, Song Myung, Galmuri 11 — SIL Open Font License 1.1"},
 	"credits_engine_header":  {"en": "★ ENGINE", "ko": "★ 엔진"},
 	"credits_engine_body":    {"en": "Godot Engine %s\ngodotengine.org — MIT License", "ko": "Godot Engine %s\ngodotengine.org — MIT 라이선스"},
 	"credits_libs_header":    {"en": "★ OPEN SOURCE", "ko": "★ 오픈소스"},
